@@ -21,13 +21,17 @@ const EXIT_TIME = 0.6
 
 @onready var pivot: Control = $Pivot
 @onready var title: Label = $Pivot/Box/Title
+@onready var extra: Label = $Pivot/Box/Extra
 @onready var amount: Label = $Pivot/Box/Amount
 var tween: Tween
 
-func play(title_text: String, amount_text: String):
+#`extra_text`: a second line under the title (empty = hidden), e.g. the "never hit" bonus under the end-of-wave one
+func play(title_text: String, amount_text: String, extra_text: String = ""):
 	if tween:
 		tween.kill()
 	title.text = title_text
+	extra.text = extra_text
+	extra.visible = extra_text != ""
 	amount.text = amount_text
 	pivot.scale = Vector2.ZERO
 	pivot.rotation = 0.0

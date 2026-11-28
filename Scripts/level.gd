@@ -14,12 +14,6 @@ const base_enemy_damage = 5
 const base_enemy_number = 3
 const base_enemy_points = 10
 
-# Bonus di fine ondata sulle monete guadagnate nell'ondata (nessuna crescita per ondata: l'unica crescita è il bonus acquistabile):
-# fedeltà al massimo e moralità al massimo = +50%; moralità sotto il massimo e oltre il 50% = +25%;
-# moralità tra 0 (escluso) e il 50% (compreso) = +10%; moralità a 0 o fedeltà sotto il massimo = nessun bonus.
-const WAVE_BONUS_PERFECT = 0.5
-const WAVE_BONUS_GUARDED = 0.25
-const WAVE_BONUS_WEAK = 0.1
 # Negli ultimi secondi del conto alla rovescia ogni numero ha il suo tic
 const COUNTDOWN_TICKS = 5
 # Un'ondata con più nemiche di così le fa nascere una alla volta, a questo intervallo; fino a SPAWN_STAGGER_ABOVE nascono tutte insieme
@@ -42,6 +36,8 @@ var point_multiplier
 var currency_multiplier
 var _last_countdown_second := 0   # ultimo numero mostrato dal conto alla rovescia, per dare un tic solo al cambio
 var wave_currency = 0       # monete accreditate dalle nemiche nell'ondata in corso (gli acquisti non contano)
+var wave_start_hp = 0.0     # fedeltà e moralità del ragazzo all'inizio dell'ondata: se a fine ondata sono uguali, non è mai stato colpito
+var wave_start_shield = 0.0
 # Telo dell'ombrellone del Player: punto di partenza della partita e meta nella scenetta di game over
 var player_home: Vector2
 
@@ -55,6 +51,7 @@ func _ready():
 	hud.set_wave(wave)
 	set_hud()
 	set_variables()
+	_remember_wave_start()
 	set_signals()
 	add_child(pathfinder)
 	pathfinder.build(_world_bounds())
@@ -100,25 +97,34 @@ func check_all_eliminated():
 		SignalManager.wave_purchase_item.emit(wave)
 		update_timer_text()
 
-# Quota di monete in più rispetto a quelle guadagnate nell'ondata, secondo lo stato del ragazzo a ondata finita.
-# La fedeltà al massimo è obbligatoria; con la moralità a zero non c'è bonus.
+# Quota di monete in più rispetto a quelle guadagnate nell'ondata, secondo lo stato del ragazzo a ondata finita (WaveBonus)
 func wave_bonus_rate() -> float:
-	if target.hp < target.max_hp:
-		return 0.0
-	if target.shield >= target.max_shield:
-		return WAVE_BONUS_PERFECT
-	if target.shield > target.max_shield * 0.5:
-		return WAVE_BONUS_GUARDED
-	if target.shield > 0:
-		return WAVE_BONUS_WEAK
-	return 0.0
+	return WaveBonus.rate(target.hp, target.max_hp, target.shield, target.max_shield)
+
+# Quota in più se il ragazzo non è mai stato colpito: le barre sono uguali a quelle dell'inizio dell'ondata (il negozio si apre
+# solo tra un'ondata e l'altra, quindi nessun ripristino può nascondere un colpo)
+func wave_clean_bonus_rate() -> float:
+	var was_clean = target.hp == wave_start_hp and target.shield == wave_start_shield
+	return WaveBonus.clean_rate(wave_bonus_rate(), was_clean)
+
+func _remember_wave_start():
+	wave_start_hp = target.hp
+	wave_start_shield = target.shield
 
 func _award_wave_bonus():
 	var rate = wave_bonus_rate()
-	var bonus = roundi(wave_currency * rate)
-	if bonus > 0:
-		Global.currency += bonus
-		bonus_popup.play("Bonus ondata +%d%%" % roundi(rate * 100), "+%d monete" % bonus)
+	var clean_rate = wave_clean_bonus_rate()
+	var bonus = roundi(wave_currency * (rate + clean_rate))
+	if bonus <= 0:
+		return
+	Global.currency += bonus
+	# Una riga per ogni quota che si applica; se ce n'è una sola sta sul titolo
+	var lines = []
+	if rate > 0.0:
+		lines.append("Bonus ondata +%d%%" % roundi(rate * 100))
+	if clean_rate > 0.0:
+		lines.append("Bonus mai colpito +%d%%" % roundi(clean_rate * 100))
+	bonus_popup.play(lines[0], "+%d monete" % bonus, lines[1] if lines.size() > 1 else "")
 
 func update_timer_text():
 	var seconds := ceili(next_wave_timer.time_left)
@@ -200,6 +206,7 @@ func set_next_wave():
 	spawn_number = total_enemies
 	defeated_level = 0
 	wave_currency = 0
+	_remember_wave_start()
 	if Global.is_in_purchase:
 		Global.is_in_purchase = false
 

@@ -105,7 +105,9 @@ Quando cade l'ultima nemica, il gioco premia la difesa con una quota delle monet
 - moralità tra 0 (escluso) e il 50% (compreso): +10% (il caso "esattamente 50%" non è stato specificato dall'utente ed è trattato così);
 - moralità a 0: nessun bonus.
 
-Il bonus, se maggiore di zero, è annunciato da un popup animato al centro dello schermo con la percentuale e le monete guadagnate; non blocca il gioco.
+**Bonus "mai colpito":** +30% delle stesse monete, che si somma al bonus precedente (con +25% di fine ondata e +30% mai colpito si ricevono +55% delle monete dell'ondata). Si applica se a fine ondata fedeltà e moralità hanno gli stessi valori che avevano all'inizio dell'ondata, cioè nessuna nemica ha colpito il ragazzo (anche se lo scudo assorbe il colpo la moralità scende, quindi il colpo si vede), a prescindere dal valore delle barre. Con fedeltà e moralità entrambe al massimo non si aggiunge: il +50% basta già. Pensato per dare più monete a chi difende bene anche con la moralità non piena.
+
+Il bonus, se maggiore di zero, è annunciato da un popup animato al centro dello schermo, non blocca il gioco e mostra una riga per ogni quota che si applica ("Bonus ondata +X%", "Bonus mai colpito +Y%") e sotto il totale delle monete extra in più del normale guadagno dell'ondata; se si applica solo il bonus mai colpito, la sua riga sta sul titolo.
 
 ### Game over e menu
 
@@ -298,6 +300,7 @@ Sviluppi in corso, in test o in attesa di valutazione e approvazione.
 - **Sprite della Pesante:** modello (corpo della base allargato, chioma a parti, costume intero, pareo avvolto) e attacco approvati; le altre animazioni in attesa di valutazione dell'utente.
 - **Sprite dell'Influencer:** modello, attacco (telefono alzato, bacio dalla mano, occhiali sempre sulla testa), camminata e pose della scenetta, in attesa di valutazione dell'utente.
 - **Varianti di colore delle classi** (sezione 6): provate in gioco; da valutare in partita.
+- **Bonus "mai colpito":** +30% delle monete dell'ondata se il ragazzo non viene mai colpito, sommato al bonus di fine ondata (sezione 3, "Bonus di fine ondata"). Provato in gioco con moralità sotto il massimo (con e senza un colpo). Da provare in partita: se aiuta davvero a comprare di più e ad arrivare più avanti oltre le ondate 12-17, dove l'utente perde nelle sue prove.
 - **Coda delle nemiche attorno al ragazzo:** quando i posti attorno a lui sono tutti occupati, le nuove nemiche continuano a camminare finché non sono vicine a quelle già attaccate o in attesa, poi restano ferme lì; quando una di quelle che attaccano cade, la nemica libera che vede il posto lo prende. Obiettivo di gioco: costringere il giocatore a muoversi per sconfiggere le nemiche. Da provare in partita con tante nemiche.
 - **Pacchetti di ripristino e righe con icona nel negozio:** il premio Entrambi e sezione "Moralità e Fedeltà" a righe con icona e schede compatte (sezione 4). Il premio ha un'illustrazione dedicata e le righe Giocatore e Bonus hanno come simboli una palla di sabbia in volo e un regalo. Le cinque icone sono nel pannello. Prezzi e sblocchi da provare in partita.
 - **Varianti di colore della nemica base:** capelli e costume a colori casuali (sezione 6). Da provare in partita: scelta dei colori e leggibilità del bikini nelle pose di flirt.

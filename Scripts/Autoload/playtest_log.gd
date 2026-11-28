@@ -195,9 +195,9 @@ func _on_wave_end(wave: int) -> void:
 		return
 	var earned: int = _level.wave_currency
 	var bonus: int = Global.currency - _w["coins0"] - earned   # nessun acquisto durante l'ondata
-	_log("WAVE_END wave=%d enemies=%d kills=%d duration=%.1f first_kill=%.1f last_kill=%.1f earned_kills=%d bonus_rate=%.2f bonus=%d income=%d coins_start=%d coins_now=%d coin_mult=%.2f attacks=%d raw_damage=%d morale_lost=%d loyalty_lost=%d throws=%d hits=%d accuracy=%d%% damage_dealt=%d %s" % [
+	_log("WAVE_END wave=%d enemies=%d kills=%d duration=%.1f first_kill=%.1f last_kill=%.1f earned_kills=%d bonus_rate=%.2f clean_rate=%.2f bonus=%d income=%d coins_start=%d coins_now=%d coin_mult=%.2f attacks=%d raw_damage=%d morale_lost=%d loyalty_lost=%d throws=%d hits=%d accuracy=%d%% damage_dealt=%d %s" % [
 		wave, _level.total_enemies, _w["kills"], _now() - _w["t0"], _w["first_kill"], _w["last_kill"], earned,
-		_level.wave_bonus_rate(), bonus, earned + bonus, _w["coins0"], Global.currency, _level.currency_multiplier,
+		_level.wave_bonus_rate(), _level.wave_clean_bonus_rate(), bonus, earned + bonus, _w["coins0"], Global.currency, _level.currency_multiplier,
 		_w["attacks"], int(_w["raw"]), int(_w["morale_lost"]), int(_w["loyalty_lost"]),
 		_w["throws"], _w["hits"], roundi(100.0 * _w["hits"] / maxi(_w["throws"], 1)), int(_w["dealt"]), _state()])
 

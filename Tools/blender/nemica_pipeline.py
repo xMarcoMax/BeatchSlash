@@ -23,6 +23,8 @@ Geometria e materiali provengono dal modello nemica.blend, ricostruito dal turna
 import bpy, os, math, numpy as np
 exec(open(os.path.join(os.path.dirname(bpy.data.filepath), "blender_pipeline.py")).read()) if "build_all" not in globals() else None
 PROJ = os.path.normpath(os.path.join(BLEND_DIR, "..", "..", "Assets", "Characters", "Enemy"))
+# Atlante e SpriteFrames scritti in PROJ; una classe di nemica li sostituisce con i propri (vedi classi_pipeline.py)
+SHEET_NAME, TRES_NAME = "enemy_spritesheet.png", "enemy_frames.tres"
 DIR8 = [180, 0, 90, -90, 135, -135, 45, -45]
 FLIRT_FRAMES = 12
 SIZE, ORTHO = 64, 2.2*64/48
@@ -178,7 +180,7 @@ def build_enemy_steps(only=None):
     bpy.data.objects["SandBall"].hide_render = True
     sheet = np.zeros((len(GROUPS)*8*SIZE, max(g[2] for g in GROUPS)*SIZE, 4))
     if only is not None:
-        old = grab(os.path.join(PROJ, "enemy_spritesheet.png")); sheet[:old.shape[0], :old.shape[1]] = old
+        old = grab(os.path.join(PROJ, SHEET_NAME)); sheet[:old.shape[0], :old.shape[1]] = old
     for g, (name, fn, n, _, _) in enumerate(GROUPS):
         if only is not None and name not in only: continue
         BLUSH = name == 'blush'
@@ -190,7 +192,7 @@ def build_enemy_steps(only=None):
     BLUSH = False
     clear_pose()
     os.makedirs(PROJ, exist_ok=True)
-    save_rgba(sheet, os.path.join(PROJ, "enemy_spritesheet.png"))
+    save_rgba(sheet, os.path.join(PROJ, SHEET_NAME))
     write_enemy_frames()
     return sheet.shape
 
@@ -198,7 +200,7 @@ def build_enemy_steps(only=None):
 def write_enemy_frames():
     """Atlante e SpriteFrames condividono celle, ordine e numero di frame."""
     import re
-    path = os.path.join(PROJ, 'enemy_frames.tres')
+    path = os.path.join(PROJ, TRES_NAME)
     uid = ''
     if os.path.exists(path):
         with open(path, encoding='utf-8-sig') as existing:
@@ -207,7 +209,7 @@ def write_enemy_frames():
     groups = [(name, n, fps, loop) for name, _, n, fps, loop in GROUPS]
     directions = ['up', 'down', 'right', 'left', 'up_right', 'up_left', 'down_right', 'down_left']
     lines = [f'[gd_resource type="SpriteFrames" format=3{uid}]', '',
-             '[ext_resource type="Texture2D" path="res://Assets/Characters/Enemy/enemy_spritesheet.png" id="1"]', '']
+             '[ext_resource type="Texture2D" path="res://Assets/Characters/Enemy/' + SHEET_NAME + '" id="1"]', '']
     animations = []
     for g, (name, count, speed, loop) in enumerate(groups):
         for d, direction in enumerate(directions):

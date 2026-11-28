@@ -9,6 +9,7 @@ const HAIR = [
 	{"name": "nero", "tones": [Color("1a1620"), Color("2f2a3d"), Color("5a5370")]},
 	{"name": "castano", "tones": [Color("4a2a1a"), Color("7a4528"), Color("b0723f")]},
 	{"name": "biondo", "tones": [Color("b8863a"), Color("e0b44f"), Color("f7dc8a")]},
+	{"name": "ramato", "tones": [Color("6a2a14"), Color("a8481f"), Color("d9783e")]},
 	{"name": "rosa", "tones": [Color("a02d6a"), Color("d95a98"), Color("f7a1c8")]},
 	{"name": "azzurro", "tones": [Color("1f5f8a"), Color("2f90c0"), Color("7fd0ea")]},
 	{"name": "acqua", "tones": [Color("1d6a62"), Color("2fa093"), Color("7fd9c6")]},
@@ -38,6 +39,25 @@ static func pick() -> Dictionary:
 	return {"hair": hair, "costume": costume}
 
 
-static func apply(material: ShaderMaterial, look: Dictionary) -> void:
+#Variant of a class with its own sprites: hair and costume each drawn among the colours of its concept (`own`, its atlas look)
+#and the HAIR and COSTUME entries named by the class (only natural colours); never the same colour name on both
+static func pick_variant(own: Dictionary, hair_names: Array, costume_names: Array) -> Dictionary:
+	var hair = _own_or_named(own.hair, HAIR, hair_names)
+	var costume = _own_or_named(own.costume, COSTUME, costume_names)
+	while costume.name == hair.name:
+		costume = _own_or_named(own.costume, COSTUME, costume_names)
+	return {"hair": hair, "costume": costume}
+
+
+static func _own_or_named(own: Dictionary, entries: Array, names: Array) -> Dictionary:
+	return ([own] + entries.filter(func(entry): return entry.name in names)).pick_random()
+
+
+#`look` replaces the tones painted in the sprite sheet (`atlas`): the base atlas, or the tones of an enemy class with its own sprites
+static func apply(material: ShaderMaterial, look: Dictionary, atlas: Dictionary = {}) -> void:
+	if atlas.is_empty():
+		atlas = original()
+	material.set_shader_parameter("hair_from", PackedColorArray(atlas.hair.tones))
+	material.set_shader_parameter("costume_from", PackedColorArray(atlas.costume.tones))
 	material.set_shader_parameter("hair_to", PackedColorArray(look.hair.tones))
 	material.set_shader_parameter("costume_to", PackedColorArray(look.costume.tones))

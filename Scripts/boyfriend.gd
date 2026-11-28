@@ -42,14 +42,15 @@ func _ready():
 	area.body_entered.connect(_on_body_entered)
 	area.body_exited.connect(_on_body_exited)
 
+#Enemies attacking from their own ring (flying kisses) are never attackers in the hit zone, even when pushed inside it
 func _on_body_entered(body):
-	if body.is_in_group("enemy"):
+	if body.is_in_group("enemy") and not body.attacks_from_ring():
 		SignalManager.enemy_attacking.emit(body)
 		attackers.append(body)
 
 #An enemy pushed out of the hit zone stops attacking and walks back
 func _on_body_exited(body):
-	if body.is_in_group("enemy"):
+	if body.is_in_group("enemy") and not body.attacks_from_ring():
 		SignalManager.enemy_left_target.emit(body)
 		attackers.erase(body)
 

@@ -31,8 +31,8 @@ Aggiungere al gioco tre nuove classi di nemiche, Pesante, Veloce e Influencer, a
 | --- | --- | --- | --- | --- | --- | --- |
 | Base | 100 | ×1 | ×1 | 1,4 s | 18 | 1 |
 | Pesante | 60 | ×2,5 | ×2,5 | 2,8 s | 36 | 5 |
-| Veloce | 165 | ×0,55 | ×0,5 | 0,7 s | 13 | 5 |
-| Influencer | 90 | ×0,6 | ×0,8 | 2,0 s | 24 | 7 |
+| Veloce | 210 | ×0,55 | ×0,5 | 0,7 s | 13 | 5 |
+| Influencer | 120 | ×0,6 | ×0,8 | 2,0 s | 24 | 7 |
 
 - **Pesante:** subisce il 40% della spinta indietro dei colpi.
 - **Influencer:**
@@ -42,7 +42,7 @@ Aggiungere al gioco tre nuove classi di nemiche, Pesante, Veloce e Influencer, a
   - ogni 2 s manda un cuoricino che vola verso il ragazzo in circa 0,8 s e all'arrivo gli toglie moralità o fedeltà come un attacco normale;
   - **i cuoricini non si possono abbattere.**
 - **Frequenza:** le classi speciali sono rare all'inizio e più frequenti con le ondate. Dall'ondata 5 la probabilità che una nemica sia speciale è del 20%; sale in modo lineare fino al 40% all'ondata 15 e poi resta lì.
-- **Segnaposto:** l'icona di Godot (`res://icon.svg`) al posto dello sprite. Gli sprite veri si faranno dopo.
+- **Segnaposto:** l'icona di Godot (`res://Assets/icon.svg`) al posto dello sprite. Gli sprite veri si faranno dopo.
 - **Danno per secondo:** le classi non vanno pareggiate. Restano diverse, entro circa ±30% dalla base; le monete sono proporzionali alla minaccia e l'equilibrio passa dalla composizione delle ondate.
 
 ## 3. Scelte dell'agente
@@ -84,8 +84,8 @@ Da correggere se non vanno bene.
    - In `playtest_log.gd._on_defeated(enemy)`: l'evento `KILL` annota anche `class=<id>`.
 
 4. **Segnaposto.**
-   - Le classi diverse dalla Base usano un `SpriteFrames` costruito a runtime: copia `enemy_frames.tres` mantenendo tutti i nomi delle animazioni, il numero di fotogrammi, la velocità e il loop, ma con `icon.svg` in ogni fotogramma.
-   - Il numero di fotogrammi va mantenuto per forza: `GameOverSequence` aspetta i fotogrammi 4 e 6 di `kiss_right`, quindi con un fotogramma solo la scenetta non finirebbe mai.
+   - Le classi diverse dalla Base usano un `SpriteFrames` costruito a runtime: copia `enemy_frames.tres` mantenendo tutti i nomi delle animazioni, il numero di fotogrammi, la velocità e il loop, ma con `Assets/icon.svg` in ogni fotogramma.
+   - Il numero di fotogrammi va mantenuto perché la caduta (`dead_*`, non in loop) e le pose della scenetta di game over mantengano i loro tempi. (I fotogrammi 4 e 6 di `kiss_right` che `GameOverSequence` aspetta sono del ragazzo, non della nemica.)
    - Costruiscilo una sola volta e mettilo in cache statica.
    - Calibra la scala in modo che l'icona occupi circa l'`Hurtbox` (72×172), moltiplicata per `placeholder_scale`. La Pesante è più grande.
    - Applica `modulate = placeholder_tint` per distinguere le classi.
@@ -141,16 +141,91 @@ Le loro regole non sono ancora decise:
 
 ## 6. Stato di avanzamento
 
-Piano approvato dall'utente, esecuzione non ancora avviata.
+Piano eseguito per intero. Le classi sono in gioco con il segnaposto, in attesa della prova dell'utente in partita (punto in lavorazione nel contesto).
 
 | Compito | Stato |
 | --- | --- |
-| 1. Catalogo e scelta della classe | da fare |
-| 2. Valori per classe sulla nemica | da fare |
-| 3. Monete per classe | da fare |
-| 4. Segnaposto | da fare |
-| 5. Anello dell'Influencer | da fare |
-| 6. Cuoricini | da fare |
-| 7. Test headless | da fare |
-| 8. Prova in gioco con debug temporaneo | da fare |
-| 9. Documentazione | da fare |
+| 1. Catalogo e scelta della classe | fatto |
+| 2. Valori per classe sulla nemica | fatto |
+| 3. Monete per classe | fatto |
+| 4. Segnaposto | fatto |
+| 5. Anello dell'Influencer | fatto |
+| 6. Cuoricini | fatto |
+| 7. Test headless | fatto: `enemy_classes` 8/8, `shop_items` 13/13, `enemy_palette` 4/4 |
+| 8. Prova in gioco con debug temporaneo | fatto, righe `TEMP-DEBUG` rimosse |
+| 9. Documentazione | fatto |
+
+Note dall'esecuzione:
+- **Valori verificati in gioco all'ondata 7** (base 72 di salute e 7 di danno): Pesante 180 e 18, Veloce 40 e 4, Influencer 43 e 6. Spinta della Pesante 88 px/s contro 220. Monete nel registro `KILL`: 18, 36, 13 e 24.
+- **Anello dell'Influencer:** si ferma appena entra nel raggio di arrivo, circa 30 px prima del suo posto. Con `ring_radius` 255 si ferma a circa 276-284 px dal ragazzo (prova con sole Influencer al loro posto); in un'altra prova, con la folla mista, le nemiche da vicino stavano a circa 205-217. Sulla carta c'è quindi circa una nemica di distanza, come deciso, ma non è ancora stato visto con le due file insieme. Un anello a 300, provato con la folla mista, la teneva a circa 330, troppo indietro.
+- **Palle e cuoricini:** il cuoricino non ha forme di collisione, quindi le palle lo attraversano per costruzione; nelle prove non si è lanciato.
+- **Aspetto del cuoricino in volo:** verificati dal registro l'arrivo e il danno, non catturato in uno screenshot.
+- **Limite di 3 Influencer** rispettato in gioco: con 6 nemiche forzate Influencer, 3 sono uscite Base.
+- **Game over** provato con l'ultimo colpo dato da un cuoricino, da una Pesante e da una Veloce: la scenetta arriva fino in fondo e compare il pannello. Con la Pesante la coppia cammina più piano, con la Veloce più svelta, perché il passo segue la velocità della nemica.
+- **Tinta del segnaposto:** lo shader della nemica sovrascriveva il colore e ignorava il `modulate`; ora lo moltiplica per il colore del vertice. Per la nemica base non cambia nulla (bianco).
+- **Ragazzo:** le Influencer sono escluse dalla lista `attackers` anche se una spinta le porta dentro l'`HitZone`.
+- Il cuoricino non ha suono: non era previsto dal piano.
+
+## 7. Fase 2: modelli e sprite delle classi
+
+Richiesta dell'utente: modelli e sprite di Pesante, Veloce e Influencer. Per ora con i colori dei concept, ma con le basi per avere più colori anche per le classi. Le movenze d'attacco prendono spunto dalle illustrazioni di flirt in `Characters/Enemy/FlirtPoses/`.
+
+### Decisioni dell'utente
+
+- **Attacco della Pesante:** mano sul fianco, arriccia una ciocca e fa un lento colpo d'anca verso il ragazzo; ciclo lungo come la sua cadenza (2,8 s).
+- **Attacco della Veloce:** rimbalzo sulle punte, manda un bacio con la mano, la coda che frusta; ciclo breve come la sua cadenza (0,7 s).
+- **Attacco dell'Influencer:**
+  - tiene sempre lo smartphone alzato verso il ragazzo, come per fargli una foto o un video;
+  - abbassa gli occhiali dalla testa sul naso con fare sexy e lo guarda sopra le lenti;
+  - manda il bacio: il cuoricino parte in quel fotogramma;
+  - rimette gli occhiali sulla testa, sempre con il telefono alzato, e ricomincia.
+- **Occhiali dell'Influencer:** sulla testa come nel turnaround in camminata, idle, caduta e scenetta di game over; scendono sul naso solo nell'attacco.
+- **Cuoricino:** volo (0,8 s) e intervallo (2 s) restano come sono. Se l'Influencer era l'ultima in campo ed è caduta durante il volo, il cuoricino svanisce sul ragazzo senza danno (fatto).
+- **Colori:** quelli dei concept; si predispongono toni di partenza per classe nello shader, per future varianti.
+
+### Scheda di produzione (skill blender-director)
+
+- **Tipo:** personaggi di gioco, tre varianti della nemica base, con rig e animazioni; output sprite pixel art.
+- **Stile:** quello vincolante di `PROJECT_CONTEXT.md` §8 e `Docs/BLENDER.md` §4 (toon 4 toni, contorno #3a1418, occhi timbrati, ombra a proiezione), chibi.
+- **Budget:** come la nemica base (corpo suddiviso due volte, chioma a voxel `VOX` 0,015); nessun export 3D, solo atlanti PNG 64×64 e `SpriteFrames`.
+- **Rig:** lo stesso della base (`base_personaggio.blend`, 17 ossa); accessori legati alle ossa (telefono alla mano destra, occhiali alla testa, pareo al bacino).
+- **Scala:** la sagoma totale non vale come altezza (coda, chignon e occhiali). La scala `K` di ogni concept si fissa sul mento, così testa e altezza restano quelle della base.
+- **Skill attive:** `character-artist` e `chibi-style` (corpo e proporzioni), `reference-image-match` (turnaround come riferimento), `animation` (flirt per classe), `pixel-art-style` (render).
+- **Fasi per classe:** riferimento e brief → corpo dalle sagome → testa, viso, chioma → costume e accessori → anteprime all'utente (modello e sprite) → pose e flirt → build dell'atlante e del `.tres` → integrazione in Godot e prova in gioco.
+- **Ordine:**
+  1. Veloce: bikini sportivo e coda, la più vicina alla base;
+  2. Influencer: chioma lunga come la base, più occhiali, telefono e gioielli;
+  3. Pesante: costume intero e pareo, la più diversa.
+- **File:** `<classe>.blend` e `<classe>_modello.py` in `Tools/blender/`. La pipeline della nemica è resa parametrica (cartella, nomi di atlante e `.tres`, gruppi) invece di copiarla.
+
+### Lato Godot
+
+- Colonna `frames` nel catalogo: `SpriteFrames` della classe. Senza di essa, segnaposto.
+- Toni di partenza per classe nello shader: `HAIR_FROM`/`COSTUME_FROM` diventano parametri, e il catalogo indica i toni dell'atlante di ogni classe.
+- Flirt sincronizzato con l'attacco: il ciclo dura quanto la cadenza della classe e riparte a ogni attacco. Per l'Influencer il cuoricino parte nel fotogramma del bacio.
+
+### Stato della Fase 2
+
+| Compito | Stato |
+| --- | --- |
+| Tic del conto alla rovescia ripristinato (colpo di legno) | fatto |
+| Cuoricino senza effetto se l'Influencer era l'ultima | fatto e provato in gioco (moralità invariata, nessun attacco registrato) |
+| Scala `K` dal mento in `Concept` | fatto (`Concept(..., K=)`, `classi_modello.py`) |
+| Veloce: modello | fatto, approvato dall'utente; rifiniti spalline, strisce bianche e coda legata all'osso `hair` |
+| Veloce: animazioni e atlante | fatto e approvato dall'utente (bacio dalla bocca, braccio sinistro rilassato, gambe dritte dopo il bacio, caduta all'indietro con la coda, gambe più sottili) |
+| Influencer: modello | fatto: corpo della base adattato al concept (seno e glutei pronunciati), chioma e ciuffo del concept, coppe piene, occhiali sulla testa, telefono nel palmo |
+| Influencer: animazioni e atlante | fatto (`enemy_influencer_spritesheet.png` 1024×3072): telefono alzato verso il ragazzo, bacio con la mano sinistra al fotogramma 8, occhiali sempre sulla testa (scelta dell'utente), presa del telefono ritoccata sugli sprite; cuoricino che parte dalla mano (`kiss_from`); in attesa del parere dell'utente |
+| Pesante: modello | fatto e approvato: corpo della base allargato, chioma a parti (calotta, chignon di boccoli, riccioli), costume intero a fasce, pareo avvolto unito con l'orlo in diagonale |
+| Pesante: animazioni e atlante | fatto: posa da pin-up dritta (mano sull'anca col gomito in fuori, l'altra al ricciolo accanto al viso, leggera rotazione del bacino al fotogramma 6 di 14 in 2,8 s); modello corretto (costume a fasce pulite, braccia ingrossate sfumate, piegamenti a volume costante), pareo che segue solo bacino e gambe; animazione dell'attacco approvata dall'utente |
+| Godot: frames per classe, toni per classe, flirt sincronizzato | fatto per tutte e tre; provato in gioco (attacchi della Pesante e cuoricini dell'Influencer dalla mano, nessun errore) |
+| Cadute per classe | fatto: Pesante con le ginocchia che cedono a piedi fermi, poi all'indietro, rimbalzo e distesa sulla schiena con le braccia appena aperte (sbuffo più grande); Veloce sfinita, in ginocchio e distesa a pancia in giù; Influencer svenimento da diva, ginocchia che cedono e caduta all'indietro; corpi distesi a terra; approvate dall'utente |
+| Varianti di colore delle classi | fatto: colori del concept o varianti naturali per classe (`hair_variants`, `costume_variants`, `EnemyPalette.pick_variant`, capelli ramati aggiunti); provate in gioco; in attesa del parere dell'utente |
+
+- Anello dell'Influencer portato da 255 a 340 px su richiesta dell'utente (a 255 sembrava troppo vicina per un attacco a distanza): si ferma a circa 370 px dal ragazzo.
+- Correzioni dopo la partita di prova dell'utente:
+  - Veloce più rapida: velocità 210.
+  - Influencer più rapida (120) e più lontana (anello 450, si ferma a circa 480 px dal ragazzo; oltre finirebbe sotto la banda bassa dell'interfaccia).
+  - Cuoricino più veloce (0,45 s), con lo schiocco del bacio al lancio e nessun suono all'arrivo.
+  - Braccio dell'Influencer che torna giù piegato e dritto lungo il fianco.
+  - Nel negozio, tooltip del blocco solo sul pulsante e premi al 100% nella riga di Entrambi.
+- Partita di prova (14 ondate): speciali 24 su 74 nemiche dall'ondata 5 (32%), Pesante 10, Veloce 7, Influencer 7. Le Pesanti si accumulano perché resistono a lungo; le Veloci cadono subito. Riequilibrio deciso dall'utente: pesi Pesante 0,6, Veloce 1,4, Influencer 1; al massimo 2 Pesanti insieme; speciali dal 30% all'ondata 5 al 50% all'ondata 15.

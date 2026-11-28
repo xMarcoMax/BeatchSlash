@@ -5,7 +5,8 @@ signal enemy_attacking(enemy)
 signal enemy_left_target(enemy)
 
 #Segnali del nemico e del player
-signal defeated
+#La nemica appena sconfitta (resta nell'albero ancora per la caduta e lo sbuffo)
+signal defeated(enemy)
 signal attack_target(damage, attacker)
 
 #Segnali per l'acquisto per Target, Player, Bonus

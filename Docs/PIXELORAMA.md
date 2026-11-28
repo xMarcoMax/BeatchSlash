@@ -74,3 +74,7 @@ Aggiornamento 18/11/2026: atlante 9×7 (righe 5-6 = sabbia extra, 22 varianti to
 - `Tools/pixelorama/kiss_heart.pxo` (11×10) e `small_heart.pxo` (7×6) disegnati a mano con `draw_pixels` (palette: contorno #3a1418, ombra #a8243f, base #e8436a, luce #ff8fab, riflesso #fff6e8; luce in alto a sinistra) ed esportati a scala 1 in `Assets/Effects/Hearts/`. In gioco sono scalati ×4 come i personaggi; volo, scoppio e dissolvenza sono tween nel codice, quindi un solo frame per cuore.
 - `export_png` fallisce con "File not found" se la cartella di destinazione non esiste: crearla prima.
 - Non esiste uno strumento per cambiare scheda: per esportare un progetto aperto prima di un altro si riapre il suo `.pxo` con `open_file` (diventa la scheda corrente).
+
+## 12. Presa del telefono dell'Influencer (passaggio ripetibile)
+
+Ritocco di pixel su tutte le celle dell'atlante (`Assets/Characters/Enemy/enemy_influencer_spritesheet.png`): dove la pelle della mano tocca il telefono rosa, le dita coprono un pixel del bordo, così il telefono sembra stretto in mano e non sospeso o incollato sopra la mano. Su circa 400 celle si fa con lo script generico `game-tools/scripts/pixelorama/held_object_grip.py`, rieseguito dopo ogni build sull'atlante non ritoccato (procedura in `Docs/BLENDER.md` §17); Pixelorama resta per controllare e per ritocchi puntuali a mano su singoli fotogrammi.

@@ -1,0 +1,5 @@
+id;name;min_wave;weight;speed;health_mult;damage_mult;attack_time;coins;knockback_mult;attack;ring_radius;max_alive;placeholder_tint;placeholder_scale;frames;attack_frame;hair_tones;costume_tones;kiss_from;hair_variants;costume_variants;puff_scale
+base;Base;1;0;100;1;1;1.4;18;1;melee;185;0;;;;-1;;;;;;
+heavy;Pesante;5;0.6;60;2.5;2.5;2.8;36;0.4;melee;185;2;;;res://Assets/Characters/Enemy/enemy_heavy_frames.tres;6;55291a,8a4a2c,b8754e;1c2c94,2c44cc,5b74ea;;nero,ramato,biondo;rosso,verde,nero,viola;1.25
+fast;Veloce;5;1.4;210;0.55;0.5;0.7;13;1;melee;185;0;;;res://Assets/Characters/Enemy/enemy_fast_frames.tres;4;c98f22,f6c445,fde08a;9c2323,d02c2a,ef6a5a;;nero,castano,ramato;blu,verde,nero;
+influencer;Influencer;7;1;120;0.6;0.8;2.0;24;1;kiss;450;3;;;res://Assets/Characters/Enemy/enemy_influencer_frames.tres;8;d4952e,f2c04e,fde39a;c9c6cf,f2f0f2,ffffff;-11:-60 11:-17 52:-43 -52:-34 29:-57 -44:-50 44:-26 -29:-20;nero,castano,ramato;nero,rosso,blu;

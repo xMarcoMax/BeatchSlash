@@ -122,24 +122,24 @@ func _wave_started() -> void:
 		"throws": 0, "hits": 0, "dealt": 0}
 	var mult: float = _level.currency_multiplier
 	_log("WAVE_START wave=%d enemies=%d coins=%d pause_spent=%d coin_mult=%.2f per_kill=%d %s guard_morale=%s guard_loyalty=%s" % [
-		_wave, _level.total_enemies, Global.currency, _pause_spent, mult, roundi(mult * _level.base_enemy_currency),
+		_wave, _level.total_enemies, Global.currency, _pause_spent, mult, roundi(mult * EnemyClasses.base().coins),
 		_state(), str(b.get("guard_shield")), str(b.get("guard_health"))])
 	_pause_spent = 0
 
 
-func _on_defeated() -> void:
+func _on_defeated(enemy) -> void:
 	if _level == null or _ended:
 		return
 	_w["kills"] += 1
 	if _w["first_kill"] < 0.0:
 		_w["first_kill"] = _now() - _w["t0"]
 	_w["last_kill"] = _now() - _w["t0"]
-	_log_kill.call_deferred()  # dopo che il livello ha accreditato le monete
+	_log_kill.call_deferred(enemy.enemy_class.id)  # dopo che il livello ha accreditato le monete
 
 
-func _log_kill() -> void:
+func _log_kill(enemy_class: String) -> void:
 	if _level != null:
-		_log("KILL wave=%d n=%d/%d coins=%d wave_earned=%d" % [_wave, _w["kills"], _level.total_enemies, Global.currency, _level.wave_currency])
+		_log("KILL wave=%d n=%d/%d class=%s coins=%d wave_earned=%d" % [_wave, _w["kills"], _level.total_enemies, enemy_class, Global.currency, _level.wave_currency])
 
 
 func _on_attack(damage, _attacker) -> void:

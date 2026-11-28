@@ -13,7 +13,6 @@ const base_enemy_health = 50
 const base_enemy_damage = 5
 const base_enemy_number = 3
 const base_enemy_points = 10
-const base_enemy_currency = 18
 
 # Bonus di fine ondata sulle monete guadagnate nell'ondata (nessuna crescita per ondata: l'unica crescita è il bonus acquistabile):
 # fedeltà al massimo e moralità al massimo = +50%; moralità sotto il massimo e oltre il 50% = +25%;
@@ -134,25 +133,37 @@ func spawn_enemy():
 		var spawn_point = spawn_area.calculate_spawn_point()
 		var spawn = enemy.instantiate()
 		spawn.position = to_local(spawn_point)
-		#The first enemy of every wave keeps the colours of the concept (purple hair, green bikini)
-		if spawn_number == total_enemies:
+		#The first enemy of every wave is a base enemy with the colours of the concept (purple hair, green bikini)
+		var first_of_wave = spawn_number == total_enemies
+		var enemy_class = EnemyClasses.pick(wave, _alive_by_class(), first_of_wave)
+		if first_of_wave:
 			spawn.look = EnemyPalette.original()
 		add_child(spawn)
 		spawn.pathfinder = pathfinder
 		spawn.set_spawn_values(target,
 			Formulas.calculate("health", wave, base_enemy_health),
-			Formulas.calculate("damage", wave, base_enemy_damage)
+			Formulas.calculate("damage", wave, base_enemy_damage),
+			enemy_class
 		)
 		spawn_number -= 1
 		if total_enemies > SPAWN_STAGGER_ABOVE:
 			spawn_wait = SPAWN_INTERVAL
 
-func _on_defeated():
+#Living enemies per class id (EnemyClasses), for the max_alive limit
+func _alive_by_class() -> Dictionary:
+	var counts = {}
+	for other in get_tree().get_nodes_in_group("enemy"):
+		if other.hp > 0:
+			counts[other.enemy_class.id] = counts.get(other.enemy_class.id, 0) + 1
+	return counts
+
+#Coins of the enemy's class (EnemyClasses `coins`), same points for every class
+func _on_defeated(defeated_enemy):
 	defeated_total += 1
 	defeated_level += 1
 	remain -= 1
 	points = points + (point_multiplier * base_enemy_points)
-	var earned = roundi(currency_multiplier * base_enemy_currency)
+	var earned = roundi(currency_multiplier * defeated_enemy.enemy_class.coins)
 	Global.currency += earned
 	wave_currency += earned
 	hud.set_defeated(defeated_total)

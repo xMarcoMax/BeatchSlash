@@ -21,6 +21,10 @@ const SLOT_STEP = PI / 6.0
 #Attackers stand at about 230 px from the target, so a slot is taken by whoever is within this arc of it and this distance
 const SLOT_ARC = SLOT_STEP * 0.8
 const SLOT_RING_MAX = 320.0
+#Same margin beyond the ring for classes with a wider ring (EnemyClasses `ring_radius`)
+const SLOT_RING_MARGIN = SLOT_RING_MAX - SLOT_RADIUS
+#An enemy attacking from her ring (attack "kiss") stops and walks back to her slot when pushed this far from it
+const RING_LEAVE_DISTANCE = 60.0
 #With no free slot the enemy keeps walking until it is this close to an attacker or to an enemy already waiting, then stands still
 const WAIT_GAP = 80.0
 #Walking for STUCK_TIME seconds while shortening the path to its slot by less than this fraction of what it should: move to another slot
@@ -39,6 +43,11 @@ const PUFF_OFFSET = Vector2(0, 8)
 const PUFF = preload("res://Objects/puff.tscn")
 const DAMAGE_TEXT_COLOR = Color(1.0, 0.92, 0.35)
 const BODY_SHADER = preload("res://Assets/Characters/Enemy/enemy_body.gdshader")
+#Look of the classes without their own sprites yet (EnemyClasses `placeholder_scale` set)
+const PLACEHOLDER_TEXTURE = preload("res://Assets/icon.svg")
+
+#Placeholder SpriteFrames, built once from the real ones and shared by every placeholder enemy
+static var _placeholder_frames: SpriteFrames
 
 #Set by level.gd at spawn; without it the enemy walks straight to the target
 var pathfinder: Pathfinder
@@ -67,9 +76,13 @@ var is_attacking = false
 #the girl who leaves with him is `scripted`: GameOverSequence moves her and picks her animations
 var game_over_pose = ""
 var scripted = false
+#Row of Files/enemy_classes.csv (EnemyClasses): set by set_spawn_values, the base class otherwise
+var enemy_class: Dictionary
 
 #Set target and initial hp bar value
 func _ready():
+	if enemy_class.is_empty():
+		enemy_class = EnemyClasses.base()
 	target = get_node("../Boyfriend")
 	progress_bar.max_value = hp;
 	# One material per enemy: the flash and the hair and costume colours are its own
@@ -100,9 +113,28 @@ func set_healthbar_color():
 	else:
 		progress_bar.liquid_color = Color(0.88, 0.12, 0.18)
 
+#Melee: the damage lands at once; from the ring: a flying kiss carries it to the target.
+#With `attack_frame` the flirt jumps to its key gesture (blown kiss...) at every attack: one flirt cycle lasts attack_time
 func attack():
-	SignalManager.attack_target.emit(damage, self)
+	if enemy_class.attack_frame >= 0:
+		animations.play("flirt_" + Formulas.direction_name(target.position - position))
+		animations.frame = enemy_class.attack_frame
+	if attacks_from_ring():
+		KissProjectile.launch(self, target, damage)
+	else:
+		SignalManager.attack_target.emit(damage, self)
 	attack_cooldown.start()
+
+#Where her flying kiss starts: the hand stretched out in the attack frame for the direction she faces (EnemyClasses kiss_from)
+func kiss_offset() -> Vector2:
+	var offsets: Array = enemy_class.get("kiss_from", [])
+	if offsets.size() < EnemyClasses.DIRECTIONS.size():
+		return KissProjectile.FROM_OFFSET
+	return offsets[EnemyClasses.DIRECTIONS.find(Formulas.direction_name(target.position - position))]
+
+#Classes that attack from their own wider ring and never through the target's hit zone
+func attacks_from_ring() -> bool:
+	return enemy_class.attack == "kiss"
 
 #Follow the path to the target, going around obstacles and other enemies
 func _physics_process(delta):
@@ -113,6 +145,10 @@ func _physics_process(delta):
 			update_animation(delta)
 		return
 	stun_left = maxf(stun_left - delta, 0.0)
+	if attacks_from_ring() and hp > 0 and not is_nan(slot_angle):
+		# Attacks once on her slot, keeps attacking unless pushed RING_LEAVE_DISTANCE away from it
+		var from_slot = global_position.distance_to(_slot_point(slot_angle))
+		is_attacking = from_slot <= RING_LEAVE_DISTANCE if is_attacking else (not waiting and from_slot < WAYPOINT_RADIUS)
 	if hp <= 0 or is_attacking or stun_left > 0.0:
 		velocity = Vector2.ZERO
 		stuck_time = 0.0
@@ -181,16 +217,20 @@ func _path_remaining() -> float:
 	return remaining
 
 func _slot_point(angle) -> Vector2:
-	return target.global_position + Vector2.from_angle(angle) * SLOT_RADIUS
+	return target.global_position + Vector2.from_angle(angle) * enemy_class.ring_radius
 
-#A slot is taken by the player, by any enemy already attacking, or by a living enemy near the ring that is closer to the target than this one
+#Enemies on another ring (EnemyClasses `ring_radius`) neither take this enemy's slots nor make her wait
+func _same_ring(other) -> bool:
+	return other.enemy_class.ring_radius == enemy_class.ring_radius
+
+#A slot is taken by the player, by any enemy of the same ring already attacking, or by a living enemy of the same ring near it that is closer to the target than this one
 func _slot_taken(angle) -> bool:
 	var center = target.global_position
 	for other in get_tree().get_nodes_in_group("player"):
 		if _blocks_slot(other, center, angle):
 			return true
 	for other in get_tree().get_nodes_in_group("enemy"):
-		if other == self or other.hp <= 0:
+		if other == self or other.hp <= 0 or not _same_ring(other):
 			continue
 		var closer = other.global_position.distance_to(center) < global_position.distance_to(center)
 		if (other.is_attacking or closer) and _blocks_slot(other, center, angle):
@@ -199,7 +239,7 @@ func _slot_taken(angle) -> bool:
 
 func _blocks_slot(body, center, angle) -> bool:
 	var offset = body.global_position - center
-	return offset.length() < SLOT_RING_MAX and absf(angle_difference(offset.angle(), angle)) < SLOT_ARC
+	return offset.length() < enemy_class.ring_radius + SLOT_RING_MARGIN and absf(angle_difference(offset.angle(), angle)) < SLOT_ARC
 
 #Take the first free slot; with none free, wait on the ring on the side the enemy comes from
 func _choose_slot(excluded = NAN):
@@ -207,10 +247,10 @@ func _choose_slot(excluded = NAN):
 	waiting = is_nan(angle)
 	slot_angle = target.global_position.angle_to_point(global_position) if waiting else angle
 
-#True when an attacker or an enemy already parked is within WAIT_GAP
+#True when an attacker or an enemy already parked, of the same ring, is within WAIT_GAP
 func _near_waiting_group() -> bool:
 	for other in get_tree().get_nodes_in_group("enemy"):
-		if other != self and other.hp > 0 and (other.is_attacking or other.parked) and global_position.distance_to(other.global_position) < WAIT_GAP:
+		if other != self and other.hp > 0 and _same_ring(other) and (other.is_attacking or other.parked) and global_position.distance_to(other.global_position) < WAIT_GAP:
 			return true
 	return false
 
@@ -255,13 +295,48 @@ func update_animation(delta):
 	else:
 		animations.play("walk_" + Formulas.direction_name(facing))
 
-#Set useful values for the enemy
-func set_spawn_values(target_body, hp_value, damage_value):
+#Set useful values for the enemy: health and damage of the base enemy at this wave, scaled by her class (EnemyClasses row; the base class when empty)
+func set_spawn_values(target_body, hp_value, damage_value, class_data := {}):
 	target = target_body
-	damage = damage_value
-	hp = hp_value
-	progress_bar.max_value = hp_value
-	
+	if not class_data.is_empty():
+		enemy_class = class_data
+	speed = enemy_class.speed
+	hp = roundi(hp_value * enemy_class.health_mult)
+	# snapped: 5 * 0.8 must give 4, not 5 through a float error
+	damage = ceili(snappedf(damage_value * enemy_class.damage_mult, 0.001))
+	progress_bar.max_value = hp
+	attack_cooldown.wait_time = enemy_class.attack_time
+	if enemy_class.frames != "":
+		animations.sprite_frames = load(enemy_class.frames)
+	elif enemy_class.placeholder_scale > 0.0:
+		_use_placeholder()
+	# A class with its own sprites: its concept colours or one of its natural variants over the tones of its atlas
+	var atlas = EnemyClasses.atlas_look(enemy_class)
+	if not atlas.is_empty():
+		look = EnemyPalette.pick_variant(atlas, enemy_class.hair_variants, enemy_class.costume_variants)
+		EnemyPalette.apply(hit_material, look, atlas)
+
+#Class without its sprites yet: the tinted Godot icon in every frame of every animation, about as tall as the hurtbox.
+#Same animation names, frame counts, speeds and loops as the real sprites, so the one-shot fall and every pose keep their timing
+func _use_placeholder():
+	if _placeholder_frames == null:
+		_placeholder_frames = _placeholder_frames_from(animations.sprite_frames)
+	animations.sprite_frames = _placeholder_frames
+	var hurtbox_height = ($Hurtbox/CollisionShape2D.shape as RectangleShape2D).size.y
+	animations.scale = Vector2.ONE * hurtbox_height / PLACEHOLDER_TEXTURE.get_height() * enemy_class.placeholder_scale
+	animations.modulate = enemy_class.placeholder_tint
+
+static func _placeholder_frames_from(source: SpriteFrames) -> SpriteFrames:
+	var frames = SpriteFrames.new()
+	frames.remove_animation("default")
+	for anim in source.get_animation_names():
+		frames.add_animation(anim)
+		frames.set_animation_speed(anim, source.get_animation_speed(anim))
+		frames.set_animation_loop(anim, source.get_animation_loop(anim))
+		for i in source.get_frame_count(anim):
+			frames.add_frame(anim, PLACEHOLDER_TEXTURE, source.get_frame_duration(anim, i))
+	return frames
+
 #Damage with a white flash, a small push away from the hit and a short stun (no stun while flirting, so the attack is not cancelled)
 func take_damage(amount, from_direction = Vector2.ZERO):
 	if hp <= 0:
@@ -270,7 +345,7 @@ func take_damage(amount, from_direction = Vector2.ZERO):
 	Sfx.play(Sfx.ENEMY_DEFEAT if hp <= 0 else Sfx.ENEMY_HIT)
 	FloatingText.spawn(get_parent(), position + FloatingText.HEAD_OFFSET, "-%d" % amount, DAMAGE_TEXT_COLOR)
 	flash_left = HIT_FLASH_TIME
-	knockback = from_direction.normalized() * HIT_KNOCKBACK
+	knockback = from_direction.normalized() * HIT_KNOCKBACK * enemy_class.knockback_mult
 	if hp <= 0:
 		dead()
 	elif not is_attacking:
@@ -285,20 +360,23 @@ func dead():
 	progress_bar.hide()
 	animations.play("dead_" + Formulas.direction_name(looking))
 	dead_timer.start(DEAD_LINGER_TIME)
-	SignalManager.defeated.emit()
+	SignalManager.defeated.emit(self)
 
 #Puff of dust over the body, then delete the dead enemy
 func _on_dead_timer_timeout():
 	var puff = PUFF.instantiate()
 	puff.position = position + PUFF_OFFSET
+	if enemy_class.puff_scale > 0.0:
+		puff.scale *= enemy_class.puff_scale
 	get_parent().add_child(puff)
 	await get_tree().create_timer(PUFF_COVER_TIME).timeout
 	queue_free()
 
+#Hit zone of the target: melee attacks only (a ring attacker pushed inside keeps her own state)
 func _on_enemy_attacking(attacker):
-	if attacker == self and not Global.game_over_sequence:
+	if attacker == self and not Global.game_over_sequence and not attacks_from_ring():
 		is_attacking = true
 
 func _on_enemy_left_target(enemy):
-	if enemy == self:
+	if enemy == self and not attacks_from_ring():
 		is_attacking = false

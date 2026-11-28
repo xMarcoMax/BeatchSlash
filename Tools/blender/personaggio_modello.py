@@ -26,6 +26,9 @@ BODY_SMOOTH = 3        # passaggi di levigatura del corpo dopo l'adattamento all
 VOX = 0.015             # lato dei cubetti della chioma (spazio del rig); piu' fine blocca Blender (remesh e levigatura)
 HAIR_BEHIND = 0.35      # attorno alla testa la chioma sta dietro questa frazione della profondita' (piano delle guance)
 GIRL_H = 1.9476547      # altezza del modello base (base_personaggio.blend) = altezza della ragazza nel concept
+CONCEPT_K = None        # px del concept per unita' del rig; None = dall'altezza della sagoma (vedi Concept)
+CONCEPT_FOOT = None     # riga del concept a z = 0 (None = i piedi); CONCEPT_AXES = (cf, cs, cb) gia' noti (None = calcolati)
+CONCEPT_AXES = None
 HAIR_BLUR = 1           # raggio (in cubetti) della sfumatura del volume della chioma
 STRAND_SCALE, STRAND_STRETCH, STRAND_DEPTH = 0.12, 6.0, 0.02  # ciocche: grana del rumore, allungamento verticale, rilievo
 NECK_FROM = 1.24       # sopra questa quota (spazio del rig) il collo si allunga fino al mento
@@ -398,7 +401,7 @@ def make_girl(stage="all", concept_name="player"):
     """stage: "body", "hair", "suit" (solo materiale sul corpo attuale) o "all"; separati per restare nei
     tempi dell'MCP. L'altezza del concept corrisponde a GIRL_H, l'altezza del modello base."""
     rig = bpy.data.objects["Rig"]; body = bpy.data.objects["Body"]; head = bpy.data.objects["Head"]
-    cc = Concept(GIRL_CONCEPT, GIRL_H, girl_classify, concept_name, axis_mask=girl_body_mask)
+    cc = Concept(GIRL_CONCEPT, GIRL_H, girl_classify, concept_name, axis_mask=girl_body_mask, K=CONCEPT_K, foot=CONCEPT_FOOT, axes=CONCEPT_AXES)
     hairline, chin = girl_face_rows(cc); info = {"hairline": hairline, "chin": chin}
     if stage in ("body", "all"):
         for n in ("Bust_L", "Bust_R", "Hair"): bpy.data.objects.remove(bpy.data.objects[n])

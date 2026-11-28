@@ -66,7 +66,11 @@ def affine(vals, lo, hi):
 # ---------- concept ----------
 class Concept:
     """le tre viste del turnaround, con sagome e zone di colore; py = riga, px = colonna dell'immagine"""
-    def __init__(self, path, model_h, classify, name, axis_mask=None):
+    def __init__(self, path, model_h, classify, name, axis_mask=None, K=None, foot=None, axes=None):
+        """K: px del concept per unita' del rig; se assente = altezza della sagoma / model_h (va fissato a parte
+        quando la sagoma supera la testa: coda alta, chignon, oggetti sopra la testa). foot: riga che corrisponde a
+        z = 0 (default: i piedi del concept); axes: (cf, cs, cb) centri delle viste gia' noti, per un concept usato con
+        una scala diversa da quella del corpo (es. la sola testa)."""
         im = bpy.data.images.load(path, check_existing=False); w, h = im.size
         self.rgb = np.array(im.pixels[:]).reshape(h, w, 4)[::-1, :, :3].copy(); bpy.data.images.remove(im)
         self.name = name
@@ -81,7 +85,8 @@ class Concept:
             x += 1
         ys = np.where(self.fg.any(1))[0]
         self.top, self.foot = int(ys.min()), int(ys.max())
-        self.K = (self.foot - self.top)/model_h                 # px per unita' del rig
+        self.K = K if K else (self.foot - self.top)/model_h     # px per unita' del rig
+        if foot is not None: self.foot = int(round(foot))
         (f0, f1), (s0, s1), (b0, b1) = views[:3]
         self.views = {"front": (f0, f1), "side": (s0, s1), "back": (b0, b1)}
         self.cf, self.cb = (f0 + f1)/2, (b0 + b1)/2
@@ -101,6 +106,7 @@ class Concept:
             S = self.segs("side", self.row(z), mask=m)
             if S: mids.append(np.mean(S[0] if m is None else max(S, key=lambda q: q[1] - q[0])))
         self.cs = float(np.mean(mids))
+        if axes is not None: self.cf, self.cs, self.cb = axes
 
     def row(self, z): return int(round(self.foot - z*self.K))
 

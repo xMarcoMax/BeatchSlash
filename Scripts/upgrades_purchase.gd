@@ -22,6 +22,9 @@ const PLACEHOLDER_ROW_ICON := "res://Assets/icon.svg"
 const ROW_ICON_SIZE := 52
 
 const ITEM_COLUMNS := 3
+# Riga dei premi a scelta e ordine dei premi al suo interno
+const REWARD_ROW := "Both"
+const REWARD_ORDER := ["Shield", "Health", "Both"]
 const HEADER_COLOR_PROPERTIES := ["font_color", "font_hover_color", "font_pressed_color",
 	"font_hover_pressed_color", "font_focus_color"]
 
@@ -58,11 +61,16 @@ func populate_tab(type: String):
 		add_section(tab_sections[type], "", [{"key": type, "items": items}])
 		return
 
+	# I premi (gruppo "reward": ripristini al 100% ed Entrambi) stanno tutti nella riga di Entrambi, nell'ordine di REWARD_ORDER
 	var groups := {}
 	for item: Item in items:
-		if not groups.has(item.data["sub_category"]):
-			groups[item.data["sub_category"]] = []
-		groups[item.data["sub_category"]].append(item)
+		var key: String = REWARD_ROW if item.data.get("group", "") == "reward" else item.data["sub_category"]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(item)
+	if groups.has(REWARD_ROW):
+		groups[REWARD_ROW].sort_custom(func(a: Item, b: Item):
+			return REWARD_ORDER.find(a.data["sub_category"]) < REWARD_ORDER.find(b.data["sub_category"]))
 
 	var listed := []
 	for section: Dictionary in SECTIONS.get(type, []):

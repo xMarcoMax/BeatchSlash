@@ -30,4 +30,6 @@ Come si usa Bfxr via MCP in questo progetto: collegamento, file, metodo, errori 
 
 ## 5. Problemi e soluzioni
 
+- Tic del conto alla rovescia: il bip acuto (`blip_select`, circa 1,8 kHz) è stato scartato dall'utente perché ricorda un monitor d'ospedale. Il tic resta il Clonkr `wood_knock`; i suoni di gioco devono restare materici, da spiaggia, senza bip elettronici.
+
 - Con `output_dir` diverso dalla cartella dei suoni, il WAV va lì ma `.bfxr` e PNG di analisi restano in `Bfxr\mcp\.data\`: da ripulire a mano se il suono era solo una prova.

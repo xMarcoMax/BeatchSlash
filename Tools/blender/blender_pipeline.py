@@ -32,6 +32,7 @@ SHADOW_HIDE = {"Hair", "FrontHair"}          # oggetti che non proiettano l'ombr
 EYE = {"D": hx8("#3b1d14"), "H": hx8("#fff6e8"), "B": hx8("#7a4127")}
 EYE_VISIBILITY_THRESHOLD, EYE_SKIN_FIT = .12, False
 ARM_CONTOURS = None
+ARM_CONTOUR_MIN_SIN = .5     # contorno delle braccia nelle viste con |sin(yaw)| oltre questa soglia (-1 = tutte le viste)
 
 # ---------- utilità immagine ----------
 def grab(path):
@@ -125,7 +126,7 @@ def render_sprites(yaws=DIRY, frame=None, shadow=True):
         r.filepath = os.path.join(TMP, "_sprite_tmp.png"); bpy.ops.render.render(write_still=True)
         a = grab(r.filepath); op = a[..., 3] > 0.5; rgb = a[..., :3].copy()
         LAST_ARM_CONTOUR_PIXELS = 0
-        if abs(math.sin(R(yaw))) > .5:
+        if abs(math.sin(R(yaw))) > ARM_CONTOUR_MIN_SIN:
             if ARM_CONTOURS is None:
                 module = {}
                 exec(open(os.path.join(BLEND_DIR, 'sprite_contours.py'), encoding='utf-8').read(), module)

@@ -129,8 +129,8 @@ func refresh(currency: int):
 	else:
 		buy_button.text = "Max" if is_maxed() else ("Premio" if data["price"] == 0 else "%d¢" % price())
 	buy_button.disabled = not can_buy(currency)
-	tooltip_text = block_text(currency)
-	buy_button.tooltip_text = tooltip_text
+	# Solo sul pulsante: sulla scheda intera il motivo del blocco compariva appena il mouse ci passava sopra
+	buy_button.tooltip_text = block_text(currency)
 
 func get_data() -> Dictionary:
 	return data

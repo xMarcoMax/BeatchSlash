@@ -313,6 +313,8 @@ Popup del bonus di fine ondata (19/11/2026): per provarlo si è usato un tasto t
 - Il prezzo va letto prima di incrementare `purchases` (`_purchase_item`): per gli oggetti con massimo il prezzo dipende proprio dagli acquisti già fatti.
 - Non verificato in partita: la sequenza completa di pause (Gelato e Barretta in più ondate, tooltip a video su pulsante disattivato) è coperta solo dai test di `Item`, non da una partita giocata.
 
+- Prova di schede nascoste e frasi di Sandro (procedura generica nella guida della skill): lo script temporaneo emette `wave_purchase_item` per le ondate 0, 1, 2, 3, 4, 5, 6, 10 e stampa i tab nascosti, il tab aperto, le schede visibili e il testo del fumetto. Esito: a ondata 0 solo Partner con 6 schede, all'ondata 2 compare Giocatore (Corso di Schiacciata), alla 4 Barretta e Infradito, alla 5 compare Bonus e tutto il resto; frasi corrette (solo novità alle ondate 2 e 4, aumento più novità alla 5, solo aumento alla 10, niente alla 1 e alla 3). Suite `shop_items`: 13 test superati.
+
 ### Fumetto di Sandro (Scripts/shop_balloon.gd)
 
 - Il chiosco sta in cima alla mappa: sopra di esso non c'è spazio visibile (banda dell'HUD e bordo dello schermo), quindi un fumetto con la coda verso il basso sopra il chiosco risultava fuori schermo (verificato con screenshot del gioco). La coda parte dalla bocca di Sandro e il corpo si apre a destra e in basso, sopra il bancone. Prima versione (corpo e coda separati, coda ruotata di 90°, fumetto a destra del chiosco): scartata perché la coda sembrava un pezzo staccato e il fumetto sembrava detto dal chiosco.

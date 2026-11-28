@@ -115,11 +115,18 @@ func test_no_fourth_influencer() -> void:
 	assert_true(drawn.has("heavy") and drawn.has("fast"), "Le altre speciali escono ancora")
 
 
+func test_fast_is_born_in_a_group_of_two_and_never_alone() -> void:
+	assert_eq(EnemyClasses.by_id("fast").min_group, 2, "La Veloce nasce a coppie")
+	assert_eq(EnemyClasses.by_id("heavy").min_group, 1)
+	assert_false(_drawn(20, {}, false, 1).has("fast"), "Con un solo posto libero non esce")
+	assert_true(_drawn(20, {}, false, 2).has("fast"), "Con due posti liberi esce")
+
+
 # Classi uscite in DRAWS estrazioni, senza ripetizioni
-func _drawn(wave: int, alive: Dictionary, first: bool) -> Array:
+func _drawn(wave: int, alive: Dictionary, first: bool, slots_left := 999) -> Array:
 	var ids = []
 	for i in DRAWS:
-		var id = EnemyClasses.pick(wave, alive, first).id
+		var id = EnemyClasses.pick(wave, alive, first, slots_left).id
 		if not ids.has(id):
 			ids.append(id)
 	ids.sort()

@@ -4,6 +4,8 @@ extends CharacterBody2D
 const FLEX_HP_RATIO = 0.5
 #While morality holds he only glances at an attacker now and then, after a random pause in this range (seconds)
 const GLANCE_PAUSE = Vector2(2.5, 5.0)
+#With no morality left he turns to the last girl who hit him every this many seconds, so he never stays fixed
+const LOOK_REFRESH = 2.0
 #Floating numbers use the colors of the HUD bars: blue = morality, red = fidelity
 const SHIELD_TEXT_COLOR = Color(0.35, 0.75, 1.0)
 const HEALTH_TEXT_COLOR = Color(1.0, 0.35, 0.35)
@@ -25,9 +27,13 @@ var base_max_shield
 #Fraction of incoming damage absorbed by temporary "guard" items, one per bar (0.5 = half the damage)
 var guard_shield = 0.0
 var guard_health = 0.0
-#Enemies inside the hit zone, i.e. attacking him
+#Enemies attacking him right now: those in the hit zone and those flirting from their ring (the influencer); refreshed every frame
 var attackers: Array = []
 var glance_left = 0.0
+#Last girl whose attack landed, the direction he looks in now (an animation name suffix) and seconds before he picks it again
+var last_attacker = null
+var look = "down"
+var look_left = 0.0
 #Game over scene: GameOverSequence moves him and picks his animations
 var scripted = false
 
@@ -46,38 +52,47 @@ func _ready():
 func _on_body_entered(body):
 	if body.is_in_group("enemy") and not body.attacks_from_ring():
 		SignalManager.enemy_attacking.emit(body)
-		attackers.append(body)
 
 #An enemy pushed out of the hit zone stops attacking and walks back
 func _on_body_exited(body):
 	if body.is_in_group("enemy") and not body.attacks_from_ring():
 		SignalManager.enemy_left_target.emit(body)
-		attackers.erase(body)
 
 func _process(delta):
 	if not scripted:
 		update_animation(delta)
 
-#Sunbathing when nobody attacks. Under attack: with morality left (any fidelity) an occasional glance at an attacker;
-#with no morality, admires the nearest girl, and shows off his muscles once fidelity is at half or less
+#Sunbathing when nobody attacks. Under attack: with morality left (any fidelity) an occasional glance at the girl who hit him last;
+#with no morality, admires a girl and shows off his muscles once fidelity is at half or less: exactly every LOOK_REFRESH seconds he turns
+#to the last girl who hit him since the previous turn (or to the nearest attacker if she is gone), and keeps that direction until the next
+#turn. Any attacker counts, the influencer's too.
 func update_animation(delta):
-	attackers = attackers.filter(func(e): return is_instance_valid(e) and e.hp > 0)
+	attackers = get_tree().get_nodes_in_group("enemy").filter(func(e): return e.is_attacking and e.hp > 0)
 	if attackers.is_empty():
+		look_left = 0.0 # the first turn of the next attack is at once
 		animations.play("idle_down")
 		return
 	if shield > 0:
+		look_left = 0.0
 		glance_left -= delta
 		# The glance plays once, then back to the idle
 		if animations.animation.begins_with("glance_") and animations.is_playing():
 			return
 		if glance_left <= 0.0:
 			glance_left = randf_range(GLANCE_PAUSE.x, GLANCE_PAUSE.y)
-			animations.play("glance_" + Formulas.direction_name(attackers.pick_random().position - position))
+			animations.play("glance_" + Formulas.direction_name(_watched().position - position))
 		else:
 			animations.play("idle_down")
 		return
-	var look = Formulas.direction_name(_nearest_attacker().position - position)
+	look_left -= delta
+	if look_left <= 0.0:
+		look_left = LOOK_REFRESH
+		look = Formulas.direction_name(_watched().position - position)
 	animations.play(("admire_" if hp > max_hp * FLEX_HP_RATIO else "flex_") + look)
+
+#The girl who hit him last, or the nearest attacker if she is gone
+func _watched():
+	return last_attacker if attackers.has(last_attacker) else _nearest_attacker()
 
 func _nearest_attacker():
 	var nearest = attackers[0]
@@ -90,6 +105,7 @@ func _nearest_attacker():
 func _on_enemy_attack(damage, attacker):
 	if Global.game_over_sequence:
 		return
+	last_attacker = attacker
 	calculate_health_values(damage)
 	if hp <= 0:
 		Global.game_over_sequence = true

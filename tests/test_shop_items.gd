@@ -52,8 +52,10 @@ func test_min_wave_locks_until_the_pause_after_that_wave() -> void:
 	var item := _item(100, 2, 4)
 	item.wave = 3
 	assert_false(item.can_buy(1000000), "Prima dell'ondata di sblocco non si compra")
+	assert_false(item.unlocked(), "Prima dell'ondata di sblocco la scheda è nascosta")
 	assert_eq(item.lock_text(), "Acquistabile dopo l'ondata 4")
 	item.wave = 4
+	assert_true(item.unlocked(), "Nella pausa dopo l'ondata di sblocco la scheda compare")
 	assert_true(item.can_buy(1000000), "Nella pausa dopo l'ondata di sblocco si compra")
 	assert_eq(item.lock_text(), "")
 	item.free()

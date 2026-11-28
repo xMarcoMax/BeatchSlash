@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+class_name UpgradesPurchase
+
 # Sezioni di ogni tab Partner: titolo e righe (sub_category) che le compongono, nell'ordine di comparsa.
 # Una sub_category non elencata compare in una sezione a parte in fondo, con il suo nome grezzo.
 const SECTIONS := {
@@ -38,6 +40,9 @@ const HEADER_COLOR_PROPERTIES := ["font_color", "font_hover_color", "font_presse
 
 var arrow_icons: Dictionary = {}
 var item_list: Array = []
+# Struttura costruita da add_section/add_row, per nascondere righe, sezioni e tab senza schede sbloccate:
+# [{"node": sezione, "rows": [{"node": riga, "separator": HSeparator sopra la riga o null, "items": schede}]}]
+var layout: Array = []
 
 func _ready():
 	SignalManager.wave_purchase_item.connect(_on_wave_finished)
@@ -51,6 +56,7 @@ func _ready():
 	tab_container.set_tab_title(2, "Bonus")
 	populate_tab("Bonus")
 	_on_currency_changed(Global.currency)
+	_update_visibility()
 
 func populate_tab(type: String):
 	var items = item_list.filter(func(item: Item):
@@ -114,13 +120,17 @@ func add_section(parent: VBoxContainer, title: String, rows: Array):
 		section.add_child(HSeparator.new())
 	section.add_child(body)
 
+	var entry := {"node": section, "rows": []}
+	layout.append(entry)
 	for i in rows.size():
+		var separator: HSeparator = null
 		if i > 0:
-			body.add_child(HSeparator.new())
-		add_row(body, rows[i]["key"], rows[i]["items"])
+			separator = HSeparator.new()
+			body.add_child(separator)
+		entry["rows"].append({"node": add_row(body, rows[i]["key"], rows[i]["items"]), "separator": separator, "items": rows[i]["items"]})
 
 # Una riga: l'icona di riga a sinistra e la griglia delle schede a destra
-func add_row(parent: VBoxContainer, key: String, items: Array):
+func add_row(parent: VBoxContainer, key: String, items: Array) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.name = "Row_" + key
 	row.add_theme_constant_override("separation", 12)
@@ -147,6 +157,35 @@ func add_row(parent: VBoxContainer, key: String, items: Array):
 	for item: Item in items:
 		item.purchase_requested.connect(_purchase_item)
 		grid.add_child(item)
+	return row
+
+# Mostra solo le schede sbloccate; una riga, una sezione o un tab senza schede visibili sparisce (con il separatore sopra la riga,
+# se non ne resta una visibile prima). Se il tab aperto sparisce, si passa al primo visibile.
+func _update_visibility():
+	for item: Item in item_list:
+		item.visible = item.unlocked()
+	for entry: Dictionary in layout:
+		var section_visible := false
+		for row: Dictionary in entry["rows"]:
+			var row_visible: bool = row["items"].any(func(item: Item): return item.visible)
+			row["node"].visible = row_visible
+			if row["separator"] != null:
+				row["separator"].visible = row_visible and section_visible
+			section_visible = section_visible or row_visible
+		entry["node"].visible = section_visible
+	for type: String in tab_sections:
+		var tab := tab_container.get_tab_idx_from_control(tab_sections[type].get_parent().get_parent())
+		tab_container.set_tab_hidden(tab, not item_list.any(func(item: Item): return item.visible and item.data["category"] == type))
+	if tab_container.is_tab_hidden(tab_container.current_tab):
+		for tab in tab_container.get_tab_count():
+			if not tab_container.is_tab_hidden(tab):
+				tab_container.current_tab = tab
+				break
+
+# Una scheda si sblocca proprio con l'ondata finita (min_wave): Sandro lo annuncia.
+# Calcolato dai dati, quindi non dipende dall'ordine dei gestori del segnale di fine ondata.
+func has_new_items(wave: int) -> bool:
+	return item_list.any(func(item: Item): return item.data["min_wave"] == wave)
 
 func _set_section_expanded(expanded: bool, header: Button, body: Control):
 	body.visible = expanded
@@ -172,6 +211,7 @@ func _on_wave_finished(wave: int):
 			if item.waves_left == 0:
 				SignalManager.item_expired.emit(item.get_data())
 	_refresh_items()
+	_update_visibility()
 
 func _on_button_pressed():
 	Global.is_in_purchase = false

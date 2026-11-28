@@ -5,7 +5,7 @@ extends StaticBody2D
 @onready var gesture_timer: Timer = $GestureTimer
 @onready var upgrades_text: RichTextLabel = get_node_or_null("../UI/HUD/UpgradesInteract")
 @onready var wave_timer: Timer = get_node_or_null("../NextWaveTimer")
-@onready var purchase: CanvasLayer = get_node_or_null("../UI/UpgradesPurchase")
+@onready var purchase: UpgradesPurchase =get_node_or_null("../UI/UpgradesPurchase")
 @onready var balloon: ShopBalloon = $Balloon
 
 # Frasi di Sandro. Scompaiono tutte da sole; aprire il negozio o la fine della pausa zittiscono anche l'avviso dei prezzi in anticipo.
@@ -15,6 +15,9 @@ const THANKS_TIME := 3.0
 const PRICE_RISE := "L'inflazione colpisce! Stessa qualità, ma del %d%% in più!"
 const PRICE_RISE_TIME := 4.0
 const PRICE_RISE_FONT_SIZE := 34 # più piccolo del normale: la frase deve occupare poco più dei ringraziamenti
+const NEW_ITEMS := "Sono arrivati nuovi oggetti, vieni a dare un'occhiata!"
+const PRICE_RISE_NEW_ITEMS := PRICE_RISE + " E sono arrivati nuovi oggetti, vieni a dare un'occhiata!"
+const NEW_ITEMS_TIME := 5.0
 
 var player_in_range = false
 var last_gesture: StringName = &""
@@ -74,10 +77,16 @@ func _close_purchase():
 	Global.is_in_purchase = false
 
 
-# Pausa tra le ondate: se i prezzi sono appena saliti (ogni PRICE_WAVE_STEP ondate) Sandro lo dice
+# Pausa tra le ondate: Sandro dice se i prezzi sono appena saliti (ogni PRICE_WAVE_STEP ondate) e se si sono sbloccati nuovi oggetti (una frase sola)
 func _on_wave_finished(wave: int):
-	if wave % Item.PRICE_WAVE_STEP == 0:
-		balloon.say(PRICE_RISE % roundi(Item.PRICE_GROWTH * 100.0), PRICE_RISE_TIME, PRICE_RISE_FONT_SIZE)
+	var price_rise: bool = wave % Item.PRICE_WAVE_STEP == 0
+	var new_items: bool = purchase != null and purchase.has_new_items(wave)
+	if not price_rise and not new_items:
+		return
+	var text := NEW_ITEMS
+	if price_rise:
+		text = (PRICE_RISE_NEW_ITEMS if new_items else PRICE_RISE) % roundi(Item.PRICE_GROWTH * 100.0)
+	balloon.say(text, NEW_ITEMS_TIME if new_items else PRICE_RISE_TIME, PRICE_RISE_FONT_SIZE)
 
 func _on_item_purchased(_data):
 	visit_purchased = true

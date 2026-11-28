@@ -11,7 +11,8 @@ extends RefCounted
 #sprite sheet, comma-separated hex; empty = the base atlas tones: they are what EnemyPalette recolours), kiss_from (where the
 #flying kiss starts at attack_frame, one "x:y" pixel offset from the enemy origin per direction in DIRECTIONS order),
 #hair_variants and costume_variants (EnemyPalette names a class with its own sprites can take besides its own colours, comma-separated),
-#puff_scale (size of the dust puff over the fallen body; empty = 1).
+#puff_scale (size of the dust puff over the fallen body; empty = 1), min_group (how many enemies of the class are born together:
+#a class with 2 never appears alone, see `pick`).
 
 const CATALOG_PATH = "res://Files/enemy_classes.csv"
 const BASE_ID = "base"
@@ -20,7 +21,7 @@ const SPECIAL_FROM_WAVE = 5
 const SPECIAL_FULL_WAVE = 15
 const SPECIAL_CHANCE_FROM = 0.3
 const SPECIAL_CHANCE_TO = 0.5
-const INT_COLUMNS = ["min_wave", "coins", "max_alive", "attack_frame"]
+const INT_COLUMNS = ["min_wave", "coins", "max_alive", "attack_frame", "min_group"]
 #Order of the per-direction columns (as the sprite sheet rows)
 const DIRECTIONS = ["up", "down", "right", "left", "up_right", "up_left", "down_right", "down_left"]
 const FLOAT_COLUMNS = ["weight", "speed", "health_mult", "damage_mult", "attack_time", "knockback_mult", "ring_radius", "placeholder_scale", "puff_scale"]
@@ -56,12 +57,13 @@ static func special_chance(wave: int) -> float:
 	return lerpf(SPECIAL_CHANCE_FROM, SPECIAL_CHANCE_TO, progress)
 
 #Class of the next enemy: `alive_counts` maps a class id to its living enemies. The first enemy of a wave is always the base;
-#otherwise, with special_chance(wave), a special class already unlocked and under its max_alive, drawn by weight
-static func pick(wave: int, alive_counts: Dictionary, first_of_wave: bool) -> Dictionary:
+#otherwise, with special_chance(wave), a special class already unlocked, under its max_alive and whose min_group fits in the
+#`slots_left` enemies still to be born in the wave, drawn by weight
+static func pick(wave: int, alive_counts: Dictionary, first_of_wave: bool, slots_left := 999) -> Dictionary:
 	if first_of_wave or randf() >= special_chance(wave):
 		return base()
 	var choices = all().filter(func(entry): return entry.id != BASE_ID and entry.weight > 0.0 and entry.min_wave <= wave \
-		and (entry.max_alive == 0 or alive_counts.get(entry.id, 0) < entry.max_alive))
+		and entry.min_group <= slots_left and (entry.max_alive == 0 or alive_counts.get(entry.id, 0) < entry.max_alive))
 	if choices.is_empty():
 		return base()
 	var total = 0.0

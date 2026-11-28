@@ -136,24 +136,29 @@ func update_timer_text():
 
 func spawn_enemy():
 	if spawn_number > 0 and spawn_wait <= 0.0:
-		var spawn_point = spawn_area.calculate_spawn_point()
-		var spawn = enemy.instantiate()
-		spawn.position = to_local(spawn_point)
 		#The first enemy of every wave is a base enemy with the colours of the concept (purple hair, green bikini)
 		var first_of_wave = spawn_number == total_enemies
-		var enemy_class = EnemyClasses.pick(wave, _alive_by_class(), first_of_wave)
-		if first_of_wave:
-			spawn.look = EnemyPalette.original()
-		add_child(spawn)
-		spawn.pathfinder = pathfinder
-		spawn.set_spawn_values(target,
-			Formulas.calculate("health", wave, base_enemy_health),
-			Formulas.calculate("damage", wave, base_enemy_damage),
-			enemy_class
-		)
-		spawn_number -= 1
+		var enemy_class = EnemyClasses.pick(wave, _alive_by_class(), first_of_wave, spawn_number)
+		#A class with min_group > 1 (the fast one) is born all together, never alone
+		for i in enemy_class.min_group:
+			_spawn_one(enemy_class, first_of_wave)
 		if total_enemies > SPAWN_STAGGER_ABOVE:
 			spawn_wait = SPAWN_INTERVAL
+
+func _spawn_one(enemy_class: Dictionary, first_of_wave: bool):
+	var spawn_point = spawn_area.calculate_spawn_point()
+	var spawn = enemy.instantiate()
+	spawn.position = to_local(spawn_point)
+	if first_of_wave:
+		spawn.look = EnemyPalette.original()
+	add_child(spawn)
+	spawn.pathfinder = pathfinder
+	spawn.set_spawn_values(target,
+		Formulas.calculate("health", wave, base_enemy_health),
+		Formulas.calculate("damage", wave, base_enemy_damage),
+		enemy_class
+	)
+	spawn_number -= 1
 
 #Living enemies per class id (EnemyClasses), for the max_alive limit
 func _alive_by_class() -> Dictionary:

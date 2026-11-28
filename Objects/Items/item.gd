@@ -56,6 +56,10 @@ func setup(row: Dictionary, image: Texture2D, currency: int):
 	item_image.texture = image
 	refresh(currency)
 
+# Sbloccato = finita l'ondata min_wave: solo da allora la scheda compare nel negozio (le attese every/cooldown/per_waves non la nascondono)
+func unlocked() -> bool:
+	return wave >= data["min_wave"]
+
 # max_purchases = 0 significa acquistabile senza limiti
 func is_maxed() -> bool:
 	return data["max_purchases"] > 0 and purchases >= data["max_purchases"]

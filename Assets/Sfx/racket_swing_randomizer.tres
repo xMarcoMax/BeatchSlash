@@ -1,0 +1,15 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://Assets/Sfx/racket_swing_1.wav" id="1_swing"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/racket_swing_2.wav" id="2_swing"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/racket_swing_3.wav" id="3_swing"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/racket_swing_4.wav" id="4_swing"]
+
+[resource]
+random_pitch = 1.1
+random_volume_offset_db = 1.5
+streams_count = 4
+stream_0/stream = ExtResource("1_swing")
+stream_1/stream = ExtResource("2_swing")
+stream_2/stream = ExtResource("3_swing")
+stream_3/stream = ExtResource("4_swing")

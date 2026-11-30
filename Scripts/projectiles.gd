@@ -3,11 +3,23 @@ extends Area2D
 @export var speed = 400
 #At the end of its flight the ball slows down by this much per second while it drops onto the sand
 const LAND_DECEL = 1500.0
+#A ball pushes the enemy back less than the melee weapon (a sand ball is lighter)
+const PUSH = 0.5
 var damage
 var is_impacting := false
 var is_landing := false
+var _burst_damage_percent := 0
+var _burst_distance_left := 0.0
 
 @onready var animations: AnimatedSprite2D = $AnimatedSprite2D
+
+# Called before adding the projectile to the tree, so the autostart timer uses the adjusted duration.
+func configure_burst(damage_percent: int, speed_factor: float, range_factor: float):
+	var timer: Timer = $Used
+	_burst_damage_percent = damage_percent
+	_burst_distance_left = speed * timer.wait_time * range_factor
+	speed *= speed_factor
+	timer.wait_time *= range_factor / speed_factor
 
 func _ready():
 	animations.play(&"flight")
@@ -23,8 +35,16 @@ func _physics_process(delta):
 	if is_impacting:
 		return
 	if is_landing:
+		if _burst_damage_percent > 0:
+			return
 		speed = maxf(speed - LAND_DECEL * delta, 0.0)
-	position = position + transform.x * speed * delta
+	var travel = speed * delta
+	if _burst_damage_percent > 0:
+		travel = minf(travel, _burst_distance_left)
+		_burst_distance_left -= travel
+	position = position + transform.x * travel
+	if _burst_damage_percent > 0 and _burst_distance_left <= 0.0:
+		_on_used_timeout()
 
 #Detects if the bullet hit an enemy or something solid (shop, props): the ball bursts against it instead of flying through
 func _on_body_entered(body):
@@ -35,7 +55,11 @@ func _on_body_entered(body):
 	# During the game over scene balls pass through the girls without any effect
 	elif body.is_in_group("enemy") and body.hp > 0 and not Global.game_over_sequence:
 		_impact()
-		body.take_damage(damage, transform.x)
+		var hit_damage = damage
+		if _burst_damage_percent > 0:
+			hit_damage = floori(body.get_max_health() * _burst_damage_percent / 100.0)
+		if hit_damage > 0:
+			body.take_damage(hit_damage, transform.x, PUSH)
 
 # Lock the hit before damage/death signals can trigger another contact.
 func _impact():
@@ -53,7 +77,7 @@ func _on_area_entered(area):
 
 #End of the flight: the ball drops onto the sand and scatters (no more hits while it falls)
 func _on_used_timeout():
-	if is_impacting:
+	if is_impacting or is_landing:
 		return
 	is_landing = true
 	set_deferred("monitoring", false)

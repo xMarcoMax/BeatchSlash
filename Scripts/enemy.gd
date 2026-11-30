@@ -66,6 +66,7 @@ var slide_side = 1.0 if randf() < 0.5 else -1.0
 var move_speed = 0.0
 var flash_left = 0.0
 var stun_left = 0.0
+var shells_slow_multiplier: float = 1.0
 var knockback = Vector2.ZERO
 var hit_material: ShaderMaterial
 #Hair and costume colours: set by level.gd before the enemy enters the tree, otherwise picked in _ready (EnemyPalette.pick())
@@ -101,8 +102,11 @@ func _process(delta):
 	health.text = "Salute: 0" if hp <= 0 else "Salute: "+str(hp)
 	progress_bar.value = hp
 	set_healthbar_color()
-	if is_attacking and attack_cooldown.is_stopped() and not Global.game_over_sequence:
+	if is_attacking and attack_cooldown.is_stopped():
 		attack()
+
+func get_max_health() -> float:
+	return progress_bar.max_value
 
 func set_healthbar_color():
 	var rateo = hp/progress_bar.max_value
@@ -116,6 +120,8 @@ func set_healthbar_color():
 #Melee: the damage lands at once; from the ring: a flying kiss carries it to the target.
 #With `attack_frame` the flirt jumps to its key gesture (blown kiss...) at every attack: one flirt cycle lasts attack_time
 func attack():
+	if Global.whistle_left > 0.0 or Global.game_over_sequence:
+		return
 	if enemy_class.attack_frame >= 0:
 		animations.play("flirt_" + Formulas.direction_name(target.position - position))
 		animations.frame = enemy_class.attack_frame
@@ -138,6 +144,8 @@ func attacks_from_ring() -> bool:
 
 #Follow the path to the target, going around obstacles and other enemies
 func _physics_process(delta):
+	var frozen := hp > 0 and Global.whistle_left > 0.0 and not Global.game_over_sequence
+	attack_cooldown.paused = frozen
 	if Global.game_over_sequence:
 		velocity = Vector2.ZERO
 		knockback = Vector2.ZERO
@@ -145,6 +153,11 @@ func _physics_process(delta):
 			update_animation(delta)
 		return
 	stun_left = maxf(stun_left - delta, 0.0)
+	if frozen:
+		velocity = Vector2.ZERO
+		knockback = knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
+		animations.pause()
+		return
 	if attacks_from_ring() and hp > 0 and not is_nan(slot_angle):
 		# Attacks once on her slot, keeps attacking unless pushed RING_LEAVE_DISTANCE away from it
 		var from_slot = global_position.distance_to(_slot_point(slot_angle))
@@ -153,7 +166,7 @@ func _physics_process(delta):
 		velocity = Vector2.ZERO
 		stuck_time = 0.0
 	else:
-		velocity = _steer(delta) * speed
+		velocity = _steer(delta) * speed * shells_slow_multiplier
 	knockback = knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
 	velocity += knockback
 	move_and_slide()
@@ -169,7 +182,7 @@ func _steer(delta) -> Vector2:
 			stuck_remaining = _path_remaining()
 		stuck_time += delta
 		if stuck_time > STUCK_TIME:
-			if stuck_remaining - _path_remaining() < speed * stuck_time * STUCK_PROGRESS_RATIO:
+			if stuck_remaining - _path_remaining() < speed * shells_slow_multiplier * stuck_time * STUCK_PROGRESS_RATIO:
 				_choose_slot(slot_angle)
 				repath_timer = 0.0
 				# Waiting and not getting anywhere (jammed in the crowd): stop instead of shuffling
@@ -281,18 +294,23 @@ func update_animation(delta):
 		return
 	var to_target = target.position - position
 	if Global.game_over_sequence:
+		animations.speed_scale = 1.0
 		animations.play((game_over_pose if game_over_pose != "" else "idle") + "_" + Formulas.direction_name(to_target))
 		return
 	var moved = get_real_velocity() - knockback
+	var walking_speed = speed * shells_slow_multiplier
 	# Smoothed so sliding jitter does not flip walk/idle or the facing direction every frame
 	move_speed = lerpf(move_speed, moved.length(), 1.0 - exp(-MOTION_SMOOTHING * delta))
-	if moved.length() > speed * 0.1:
+	if moved.length() > walking_speed * 0.1:
 		facing = moved.normalized() if facing == Vector2.ZERO else facing.lerp(moved.normalized(), 1.0 - exp(-MOTION_SMOOTHING * delta))
 	if is_attacking:
+		animations.speed_scale = 1.0
 		animations.play("flirt_" + Formulas.direction_name(to_target))
-	elif move_speed < speed * 0.1 or facing == Vector2.ZERO:
+	elif move_speed < walking_speed * 0.1 or facing == Vector2.ZERO:
+		animations.speed_scale = 1.0
 		animations.play("idle_" + Formulas.direction_name(to_target))
 	else:
+		animations.speed_scale = shells_slow_multiplier
 		animations.play("walk_" + Formulas.direction_name(facing))
 
 #Set useful values for the enemy: health and damage of the base enemy at this wave, scaled by her class (EnemyClasses row; the base class when empty)
@@ -337,15 +355,16 @@ static func _placeholder_frames_from(source: SpriteFrames) -> SpriteFrames:
 			frames.add_frame(anim, PLACEHOLDER_TEXTURE, source.get_frame_duration(anim, i))
 	return frames
 
-#Damage with a white flash, a small push away from the hit and a short stun (no stun while flirting, so the attack is not cancelled)
-func take_damage(amount, from_direction = Vector2.ZERO):
+#Damage with a white flash, a small push away from the hit and a short stun (no stun while flirting, so the attack is not cancelled).
+#`push` scales the push of the weapon: 1 = the full HIT_KNOCKBACK (melee), less for the light sand ball
+func take_damage(amount, from_direction = Vector2.ZERO, push := 1.0):
 	if hp <= 0:
 		return
 	hp -= amount
 	Sfx.play(Sfx.ENEMY_DEFEAT if hp <= 0 else Sfx.ENEMY_HIT)
 	FloatingText.spawn(get_parent(), position + FloatingText.HEAD_OFFSET, "-%d" % amount, DAMAGE_TEXT_COLOR)
 	flash_left = HIT_FLASH_TIME
-	knockback = from_direction.normalized() * HIT_KNOCKBACK * enemy_class.knockback_mult
+	knockback = from_direction.normalized() * HIT_KNOCKBACK * enemy_class.knockback_mult * push
 	if hp <= 0:
 		dead()
 	elif not is_attacking:
@@ -356,6 +375,7 @@ func dead():
 	var looking = target.position - position if is_attacking or facing == Vector2.ZERO else facing
 	velocity = Vector2.ZERO
 	is_attacking = false
+	animations.speed_scale = 1.0
 	$CollisionShape2D.set_deferred("disabled", true)
 	progress_bar.hide()
 	animations.play("dead_" + Formulas.direction_name(looking))

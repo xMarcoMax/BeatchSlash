@@ -49,6 +49,8 @@ func _ready():
 	hud.add_child(bonus_popup)
 	hud.set_values(target.hp, target.shield)
 	hud.set_wave(wave)
+	player.abilities.definitions = $UI/UpgradesPurchase.ability_definitions
+	hud.bind_abilities(player.abilities)
 	set_hud()
 	set_variables()
 	_remember_wave_start()
@@ -179,7 +181,6 @@ func _on_defeated(defeated_enemy):
 	wave_currency += earned
 	hud.set_defeated(defeated_total)
 	hud.set_remain(remain)
-	hud.set_points(points)
 
 func _on_next_wave_timer_timeout():
 	Sfx.play(Sfx.WAVE_START)
@@ -198,6 +199,7 @@ func _on_game_over(last_attacker):
 func _show_game_over():
 	MusicManager.stop_music() # la musica di sottofondo (quando ci sarà) si interrompe e parte lo stinger
 	Sfx.play(Sfx.GAME_OVER)
+	game_over.set_points(points)
 	game_over.visible = true
 	get_tree().paused = true
 
@@ -242,4 +244,3 @@ func set_variables():
 func set_hud():
 	hud.set_defeated(defeated_total)
 	hud.set_remain(total_enemies)
-	hud.set_points(points)

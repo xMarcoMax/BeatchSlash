@@ -16,7 +16,16 @@ const HEARTS_SPARKLE = preload("res://Assets/Sfx/hearts_sparkle.wav")
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
+# Lo stesso suono non riparte prima di questo intervallo: un colpo ad area che prende più nemiche insieme farebbe suonare
+# lo stesso suono più volte nello stesso istante (volume sommato)
+const MIN_REPEAT_MS = 60
+var _last_played := {}
+
 func play(stream: AudioStream) -> void:
+	var now := Time.get_ticks_msec()
+	if now - _last_played.get(stream, -MIN_REPEAT_MS) < MIN_REPEAT_MS:
+		return
+	_last_played[stream] = now
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.finished.connect(player.queue_free)

@@ -85,11 +85,11 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 12
 
-[node name="PlayerSections" type="VBoxContainer" parent="Panel/Margin/Layout/TabContainer/Player/Margin"]
+[node name="PlayerRows" type="VBoxContainer" parent="Panel/Margin/Layout/TabContainer/Player/Margin"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="Target" type="ScrollContainer" parent="Panel/Margin/Layout/TabContainer"]
 visible = false
@@ -105,11 +105,11 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 12
 
-[node name="TargetSections" type="VBoxContainer" parent="Panel/Margin/Layout/TabContainer/Target/Margin"]
+[node name="TargetRows" type="VBoxContainer" parent="Panel/Margin/Layout/TabContainer/Target/Margin"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 18
+theme_override_constants/separation = 10
 
 [node name="Bonus" type="ScrollContainer" parent="Panel/Margin/Layout/TabContainer"]
 visible = false
@@ -125,11 +125,11 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 12
 
-[node name="BonusSections" type="VBoxContainer" parent="Panel/Margin/Layout/TabContainer/Bonus/Margin"]
+[node name="BonusRows" type="VBoxContainer" parent="Panel/Margin/Layout/TabContainer/Bonus/Margin"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 18
+theme_override_constants/separation = 10
 
 [node name="Button" type="Button" parent="Panel/Margin/Layout"]
 custom_minimum_size = Vector2(140, 54)

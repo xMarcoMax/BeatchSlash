@@ -3,6 +3,9 @@
 [ext_resource type="Texture2D" uid="uid://cvgp6fhdfak0j" path="res://Assets/Characters/Player/player_spritesheet.png" id="1"]
 [ext_resource type="Texture2D" uid="uid://c0qml5oi86dxs" path="res://Assets/Characters/Player/player_diagonals_spritesheet.png" id="2"]
 [ext_resource type="Texture2D" uid="uid://7yeal5tyut0s" path="res://Assets/Characters/Player/player_cry.png" id="strip_cry_down"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_melee_spritesheet.png" id="melee_sheet"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_diagonals_melee_spritesheet.png" id="melee_diag_sheet"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_backwalk.png" id="backwalk_sheet"]
 
 [sub_resource type="AtlasTexture" id="Strip_cry_down_0"]
 atlas = ExtResource("strip_cry_down")
@@ -1234,6 +1237,646 @@ atlas = ExtResource("2")
 region = Rect2(336, 192, 48, 48)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="Reg_melee_up_0"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(0, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_1"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(80, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_2"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(160, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_3"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(240, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_4"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(320, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_5"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(400, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_6"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(480, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_7"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(560, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_0"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(0, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_1"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(80, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_2"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(160, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_3"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(240, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_4"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(320, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_5"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(400, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_6"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(480, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_7"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(560, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_right_0"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(0, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_right_1"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(80, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_right_2"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(160, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_right_3"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(240, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_right_4"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(320, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_right_5"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(400, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_right_6"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(480, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_right_7"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(560, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_left_0"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(0, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_left_1"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(80, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_left_2"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(160, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_left_3"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(240, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_left_4"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(320, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_left_5"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(400, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_left_6"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(480, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_left_7"]
+atlas = ExtResource("melee_sheet")
+region = Rect2(560, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_right_0"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(0, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_right_1"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(80, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_right_2"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(160, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_right_3"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(240, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_right_4"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(320, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_right_5"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(400, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_right_6"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(480, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_right_7"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(560, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_left_0"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(0, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_left_1"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(80, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_left_2"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(160, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_left_3"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(240, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_left_4"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(320, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_left_5"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(400, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_left_6"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(480, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_up_left_7"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(560, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_right_0"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(0, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_right_1"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(80, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_right_2"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(160, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_right_3"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(240, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_right_4"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(320, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_right_5"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(400, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_right_6"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(480, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_right_7"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(560, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_left_0"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(0, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_left_1"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(80, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_left_2"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(160, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_left_3"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(240, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_left_4"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(320, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_left_5"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(400, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_left_6"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(480, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_melee_down_left_7"]
+atlas = ExtResource("melee_diag_sheet")
+region = Rect2(560, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_0"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(0, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_1"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(56, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_2"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(112, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_3"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(168, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_4"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(224, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_5"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(280, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_6"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(336, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_7"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(392, 0, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_0"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(0, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_1"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(56, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_2"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(112, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_3"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(168, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_4"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(224, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_5"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(280, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_6"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(336, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_7"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(392, 56, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_right_0"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(0, 112, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_right_1"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(56, 112, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_right_2"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(112, 112, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_right_3"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(168, 112, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_right_4"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(224, 112, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_right_5"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(280, 112, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_right_6"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(336, 112, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_right_7"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(392, 112, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_left_0"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(0, 168, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_left_1"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(56, 168, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_left_2"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(112, 168, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_left_3"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(168, 168, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_left_4"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(224, 168, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_left_5"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(280, 168, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_left_6"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(336, 168, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_left_7"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(392, 168, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_right_0"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(0, 224, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_right_1"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(56, 224, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_right_2"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(112, 224, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_right_3"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(168, 224, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_right_4"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(224, 224, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_right_5"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(280, 224, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_right_6"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(336, 224, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_right_7"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(392, 224, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_left_0"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(0, 280, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_left_1"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(56, 280, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_left_2"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(112, 280, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_left_3"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(168, 280, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_left_4"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(224, 280, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_left_5"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(280, 280, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_left_6"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(336, 280, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_up_left_7"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(392, 280, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_right_0"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(0, 336, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_right_1"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(56, 336, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_right_2"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(112, 336, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_right_3"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(168, 336, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_right_4"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(224, 336, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_right_5"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(280, 336, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_right_6"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(336, 336, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_right_7"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(392, 336, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_left_0"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(0, 392, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_left_1"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(56, 392, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_left_2"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(112, 392, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_left_3"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(168, 392, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_left_4"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(224, 392, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_left_5"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(280, 392, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_left_6"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(336, 392, 56, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_backwalk_down_left_7"]
+atlas = ExtResource("backwalk_sheet")
+region = Rect2(392, 392, 56, 56)
+filter_clip = true
+
 [resource]
 animations = [{
 "frames": [{
@@ -2137,5 +2780,469 @@ animations = [{
 }],
 "loop": 1,
 "name": &"walk_up_right",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_7")
+}],
+"loop": false,
+"name": &"melee_up",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_7")
+}],
+"loop": false,
+"name": &"melee_down",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_melee_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_right_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_right_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_right_7")
+}],
+"loop": false,
+"name": &"melee_right",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_melee_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_left_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_left_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_left_7")
+}],
+"loop": false,
+"name": &"melee_left",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_right_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_right_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_right_7")
+}],
+"loop": false,
+"name": &"melee_up_right",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_left_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_left_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_up_left_7")
+}],
+"loop": false,
+"name": &"melee_up_left",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_right_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_right_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_right_7")
+}],
+"loop": false,
+"name": &"melee_down_right",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_left_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_left_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_melee_down_left_7")
+}],
+"loop": false,
+"name": &"melee_down_left",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_7")
+}],
+"loop": true,
+"name": &"backwalk_up",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_7")
+}],
+"loop": true,
+"name": &"backwalk_down",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_right_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_right_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_right_7")
+}],
+"loop": true,
+"name": &"backwalk_right",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_left_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_left_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_left_7")
+}],
+"loop": true,
+"name": &"backwalk_left",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_right_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_right_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_right_7")
+}],
+"loop": true,
+"name": &"backwalk_up_right",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_left_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_left_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_up_left_7")
+}],
+"loop": true,
+"name": &"backwalk_up_left",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_right_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_right_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_right_7")
+}],
+"loop": true,
+"name": &"backwalk_down_right",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_left_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_left_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_backwalk_down_left_7")
+}],
+"loop": true,
+"name": &"backwalk_down_left",
 "speed": 8.0
 }]

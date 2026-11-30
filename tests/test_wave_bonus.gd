@@ -15,7 +15,17 @@ func test_end_of_wave_rate_follows_the_bars() -> void:
 	assert_eq(WaveBonus.rate(100, 100, 50, 100), 0.1, "Moralità esattamente al 50%")
 	assert_eq(WaveBonus.rate(100, 100, 1, 100), 0.1, "Moralità quasi a zero")
 	assert_eq(WaveBonus.rate(100, 100, 0, 100), 0.0, "Moralità a zero")
-	assert_eq(WaveBonus.rate(99, 100, 100, 100), 0.0, "Fedeltà sotto il massimo")
+
+
+func test_rates_use_the_raised_maximums() -> void:
+	assert_eq(WaveBonus.rate(125, 125, 150, 150), 0.5, "Barre piene ai massimi aumentati")
+	assert_eq(WaveBonus.rate(120, 125, 9, 125), 0.1, "Moralità positiva anche con fedeltà parziale")
+	assert_eq(WaveBonus.rate(120, 125, 9, 150), 0.1, "Valori dell'ondata registrata")
+	assert_eq(WaveBonus.rate(100, 125, 150, 150), 0.25, "Fedeltà al massimo base e moralità piena")
+	assert_eq(WaveBonus.rate(125, 125, 100, 150), 0.25, "Fedeltà piena e moralità al massimo base")
+	assert_eq(WaveBonus.rate(120, 125, 75, 150), 0.1, "Soglia del 50% calcolata sul massimo attuale")
+	assert_eq(WaveBonus.rate(120, 125, 76, 150), 0.25, "Moralità oltre metà del massimo attuale")
+	assert_eq(WaveBonus.rate(120, 125, 0, 150), 0.0, "Nessun bonus ondata a moralità zero")
 
 
 func test_clean_bonus_needs_untouched_bars_and_no_full_bars() -> void:

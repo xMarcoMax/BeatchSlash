@@ -29,6 +29,8 @@ var waves_left := 0
 var wave := 0
 # Ondata della pausa dell'ultimo acquisto; -1 = mai comprato
 var bought_wave := -1
+# Falso finché non è stato acquistato l'oggetto indicato nella colonna requires (lo imposta il negozio; la scheda è nascosta)
+var requirement_met := true
 
 var item_name: Label
 var item_image: TextureRect
@@ -42,8 +44,7 @@ func init_nodes():
 	buy_button = get_node("Content/BuyButton")
 	buy_button.pressed.connect(func(): purchase_requested.emit(self))
 
-# Quota di ripristino di ora: il premio Entrambi ripristina early_bonus (colonna early_bonus) finché l'ondata finita è sotto
-# full_from_wave, poi bonus. Per gli altri oggetti è sempre bonus.
+# Quota dal catalogo. Se è previsto un early_bonus, si applica fino alla soglia full_from_wave esclusa.
 func effective_bonus() -> float:
 	var early: float = data.get("early_bonus", 0.0)
 	if early > 0.0 and wave < data.get("full_from_wave", 0):
@@ -65,8 +66,12 @@ func is_maxed() -> bool:
 	return data["max_purchases"] > 0 and purchases >= data["max_purchases"]
 
 func price() -> int:
+	var base_price: float = data["price"]
 	var steps: int = purchases if data["max_purchases"] > 0 else floori(wave / float(PRICE_WAVE_STEP))
-	var raw: float = data["price"] * pow(1.0 + PRICE_GROWTH, steps)
+	if data.get("effect", "") == "ability" and purchases > 0:
+		base_price = data["ability"]["upgrade_price"]
+		steps = purchases - 1
+	var raw := base_price * pow(1.0 + PRICE_GROWTH, steps)
 	return roundi(raw / PRICE_ROUNDING) * PRICE_ROUNDING
 
 # Ondate che mancano per l'attesa data da "every" (acquistabile solo nelle pause dopo un'ondata multipla di N)
@@ -119,15 +124,22 @@ func block_text(currency: int) -> String:
 	return ""
 
 func can_buy(currency: int) -> bool:
-	return not is_maxed() and not useless and waves_left == 0 and lock_text() == "" and currency >= price()
+	return requirement_met and not is_maxed() and not useless and waves_left == 0 and lock_text() == "" and currency >= price()
 
 # Aggiorna descrizione (con il contatore), prezzo, stato del pulsante e tooltip del motivo del blocco
 func refresh(currency: int):
 	var max_count: int = data["max_purchases"]
 	# La descrizione di un oggetto con early_bonus contiene %d%% al posto della percentuale di ripristino
-	item_description.text = data["description"] % roundi(effective_bonus() * 100.0) if data.get("early_bonus", 0.0) > 0.0 else data["description"]
-	if max_count > 0:
-		item_description.text += " (%d/%d)" % [purchases, max_count]
+	if data.get("effect", "") == "ability":
+		var level := mini(purchases + 1, max_count)
+		var prefix := "Livello" if is_maxed() else "Prossimo livello"
+		var ability: Dictionary = data["ability"]
+		item_description.text = "%s %d/%d · %d Fatica\n%s" % [
+			prefix, level, max_count, ability["cost"], AbilityCatalog.describe(ability, level)]
+	else:
+		item_description.text = data["description"] % roundi(effective_bonus() * 100.0) if data.get("early_bonus", 0.0) > 0.0 else data["description"]
+		if max_count > 0:
+			item_description.text += " (%d/%d)" % [purchases, max_count]
 	if waves_left > 0:
 		buy_button.text = "Attivo (%d)" % waves_left
 	else:
@@ -143,11 +155,11 @@ func get_data() -> Dictionary:
 # Motivo per cui un ripristino non si può comprare con le barre così (vuoto se si può). `bonus` è la quota del massimo che ripristina,
 # `sub_category` "Shield", "Health" o "Both". Regola di ogni barra: il 25% basta che la barra non sia piena; il 50% non deve
 # ripristinare più di quanto manca; il 100% (premio) basta che la barra non sia piena. Entrambi: stessa regola, basta che la rispetti una
-# delle due barre; l'Entrambi al 100% si usa se almeno una barra non è piena.
+# delle due barre.
 static func restore_block(bonus: float, sub_category: String, max_shield: float, shield: float, max_hp: float, hp: float) -> String:
 	var shield_block := _bar_block(bonus, "moralità", max_shield, shield)
 	var hp_block := _bar_block(bonus, "fedeltà", max_hp, hp)
-	# Il pacchetto Entrambi al 100% (il premio) si usa comunque: basta che una barra non sia piena
+	# Un ripristino doppio al 100% si usa se almeno una barra non è piena.
 	if sub_category == "Both" and bonus >= 1.0:
 		var full := max_shield - shield < 0.01 and max_hp - hp < 0.01
 		return "Moralità e fedeltà sono già al massimo" if full else ""

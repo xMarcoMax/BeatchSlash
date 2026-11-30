@@ -78,3 +78,7 @@ Aggiornamento 18/11/2026: atlante 9×7 (righe 5-6 = sabbia extra, 22 varianti to
 ## 12. Presa del telefono dell'Influencer (passaggio ripetibile)
 
 Ritocco di pixel su tutte le celle dell'atlante (`Assets/Characters/Enemy/enemy_influencer_spritesheet.png`): dove la pelle della mano tocca il telefono rosa, le dita coprono un pixel del bordo, così il telefono sembra stretto in mano e non sospeso o incollato sopra la mano. Su circa 400 celle si fa con lo script generico `game-tools/scripts/pixelorama/held_object_grip.py`, rieseguito dopo ogni build sull'atlante non ritoccato (procedura in `Docs/BLENDER.md` §17); Pixelorama resta per controllare e per ritocchi puntuali a mano su singoli fotogrammi.
+
+## 7. Scia del Racchettone: non in Pixelorama
+
+- La scia del colpo del Racchettone è stata prima disegnata qui (mezzaluna 64x64, due direzioni base ruotate con lo script generico `arc_slash_frames.py`) come sprite separato centrato sulla protagonista. L'utente l'ha scartata: la scia deve partire dalla racchetta e dissolversi con lei, cosa che uno sprite fisso non può fare. Ora è disegnata in Blender dal percorso reale della lama e fa parte degli sprite del colpo (`Docs/BLENDER.md` §18); il progetto `.pxo` e l'atlante dell'effetto sono stati tolti.

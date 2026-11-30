@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://bvn7wqfspf5nw"]
+[gd_scene load_steps=5 format=3 uid="uid://bvn7wqfspf5nw"]
 
 [ext_resource type="Script" uid="uid://dnh3jd50rkbf6" path="res://Scripts/game_over.gd" id="1_8fo1c"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/starfish.png" id="2_starfish"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8fo1c"]
 bg_color = Color(0.16, 0.16, 0.16, 0.905882)
@@ -31,6 +32,32 @@ offset_bottom = 133.504
 grow_horizontal = 2
 text = "Game Over!"
 horizontal_alignment = 1
+
+[node name="Score" type="HBoxContainer" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 142.0
+offset_bottom = 186.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Score"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_starfish")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PointsValue" type="Label" parent="Score"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = "HudLabel"
+theme_override_font_sizes/font_size = 28
+text = "Punteggio 0"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 anchors_preset = 8

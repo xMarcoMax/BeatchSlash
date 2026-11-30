@@ -101,8 +101,8 @@ func test_catalog_loads_with_the_new_columns() -> void:
 	var file := FileAccess.open("res://Files/item_list.csv", FileAccess.READ)
 	assert_true(file != null, "Il catalogo deve esistere")
 	var header := file.get_csv_line(";")
-	assert_eq(header.size(), 19, "Il catalogo ha 19 colonne")
-	assert_eq(header.slice(12), PackedStringArray(["min_wave", "every", "cooldown", "per_waves", "group", "early_bonus", "full_from_wave"]))
+	assert_eq(header.size(), 20, "Il catalogo ha 20 colonne")
+	assert_eq(header.slice(12), PackedStringArray(["min_wave", "every", "cooldown", "per_waves", "group", "early_bonus", "full_from_wave", "requires"]))
 
 
 # Righe del catalogo per id: colonne id, price (8 prima del cambio di colonna: indici letti dall'intestazione)
@@ -121,7 +121,78 @@ func _catalog() -> Dictionary:
 	return rows
 
 
-func test_100_percent_restores_are_one_shared_reward_every_5_waves() -> void:
+func test_ability_catalog_and_ranked_shop_items() -> void:
+	if _in_editor():
+		return
+	var definitions := AbilityCatalog.load_definitions()
+	var expected := {
+		"towel": {"damage_percent": [10, 30, 50]},
+		"sand_burst": {"damage_percent": [10, 30, 50], "projectile_count": [3, 6, 10]},
+		"whistle": {"duration": [3, 6, 10]},
+		"shells": {
+			"duration": [3, 6, 10],
+			"slow_fraction": [0.25, 1.0 / 3.0, 0.5],
+			"area_fraction": [1.0 / 3.0, 2.0 / 3.0, 1.0],
+		},
+	}
+	var file := FileAccess.open("res://Files/item_list.csv", FileAccess.READ)
+	assert_true(file != null, "Il catalogo del negozio deve esistere")
+	if file == null:
+		return
+	var header := file.get_csv_line(";")
+	var counts := {}
+	while not file.eof_reached():
+		var columns := file.get_csv_line(";")
+		if columns.size() < header.size():
+			continue
+		var id: String = columns[0]
+		var effect: String = columns[10]
+		assert_false(effect in ["ability_unlock", "ability_upgrade"], "Nessuna vecchia scheda abilità")
+		if effect == "ability":
+			counts[id] = counts.get(id, 0) + 1
+	assert_eq(definitions.size(), expected.size(), "Una definizione per ogni abilità")
+	assert_eq(counts.size(), expected.size(), "Una sola scheda per ogni abilità")
+	var rows := _catalog()
+	for id: String in expected:
+		assert_true(definitions.has(id), "Definizione presente: " + id)
+		assert_eq(counts.get(id, 0), 1, "Una scheda nel negozio: " + id)
+		if not definitions.has(id) or not rows.has(id):
+			continue
+		var definition: Dictionary = definitions[id]
+		var row: Dictionary = rows[id]
+		assert_eq(int(row["max_purchases"]), 3, "Tre acquisti: " + id)
+		var item := _item(int(row["price"]), 3, 10)
+		item.data["effect"] = "ability"
+		item.data["ability"] = definition
+		item.wave = 10
+		for level in range(1, 4):
+			item.purchases = level - 1
+			item.refresh(1000000)
+			var rank: Dictionary = AbilityCatalog.level_at(definition, level)
+			for property: String in expected[id]:
+				var actual: float = rank[property]
+				var wanted: float = expected[id][property][level - 1]
+				assert_true(is_equal_approx(actual, wanted), "%s %s livello %d: atteso %s, ottenuto %s" % [id, property, level, wanted, actual])
+			assert_true(item.item_description.text.contains(AbilityCatalog.describe(definition, level)), "Descrizione livello %d: %s" % [level, id])
+			assert_true(item.can_buy(1000000), "Livello acquistabile: " + id)
+			if level == 1:
+				assert_eq(item.price(), int(row["price"]), "Prezzo sblocco: " + id)
+			elif level == 2:
+				assert_eq(item.price(), definition["upgrade_price"], "Prezzo secondo livello: " + id)
+		item.purchases = 3
+		item.refresh(1000000)
+		assert_false(item.can_buy(1000000), "Livello massimo: " + id)
+		assert_eq(item.buy_button.text, "Max")
+		item.free()
+	for id in ["towel", "sand_burst"]:
+		if definitions.has(id):
+			for level in range(1, 4):
+				var damage: int = AbilityCatalog.level_at(definitions[id], level)["damage_percent"]
+				assert_true(AbilityCatalog.describe(definitions[id], level).contains("%d%%" % damage),
+					"La descrizione indica il danno effettivo: %s livello %d" % [id, level])
+
+
+func test_restores_are_one_shared_reward_every_5_waves() -> void:
 	if _in_editor():
 		return
 	var rows := _catalog()
@@ -133,26 +204,29 @@ func test_100_percent_restores_are_one_shared_reward_every_5_waves() -> void:
 		assert_eq(int(pack["per_waves"]), 5)
 		assert_eq(int(pack["min_wave"]), 5)
 		assert_eq(int(pack["every"]), 0)
-		assert_eq(pack["group"], "reward", "I tre ripristini al 100% dividono i crediti")
+		assert_eq(pack["group"], "reward", "I tre ripristini premio dividono i crediti")
 		assert_eq(int(pack["max_purchases"]), 0)
 	assert_eq(rows["large_both"]["sub_category"], "Both")
-	assert_eq(float(rows["large_both"]["early_bonus"]), 0.5, "Entrambi ripristina il 50% prima dell'ondata 15")
-	assert_eq(int(rows["large_both"]["full_from_wave"]), 15)
+	assert_eq(float(rows["large_shield"]["bonus"]), 1.0)
+	assert_eq(float(rows["large_health"]["bonus"]), 1.0)
 
 
-func test_both_reward_is_half_until_wave_15_then_full() -> void:
+func test_both_reward_becomes_full_after_wave_15() -> void:
 	if _in_editor():
 		return
 	var both := _item(0, 0, 5, 0, 0, 5)
-	both.data["bonus"] = 1.0
-	both.data["early_bonus"] = 0.5
-	both.data["full_from_wave"] = 15
-	both.wave = 5
-	assert_eq(both.effective_bonus(), 0.5)
-	both.wave = 10
-	assert_eq(both.effective_bonus(), 0.5)
-	both.wave = 15
-	assert_eq(both.effective_bonus(), 1.0)
+	var row: Dictionary = _catalog()["large_both"]
+	both.data["bonus"] = float(row["bonus"])
+	both.data["early_bonus"] = float(row["early_bonus"])
+	both.data["full_from_wave"] = int(row["full_from_wave"])
+	both.data["description"] = row["description"]
+	var percentages := {5: 50, 10: 50, 14: 50, 15: 100, 20: 100, 50: 100}
+	for wave: int in percentages:
+		var percent: int = percentages[wave]
+		both.wave = wave
+		both.refresh(0)
+		assert_eq(both.effective_bonus(), percent / 100.0, "Quota dopo l'ondata %d" % wave)
+		assert_eq(both.item_description.text, "Ripristina il %d%% di moralità e fedeltà del tuo partner" % percent)
 	both.free()
 
 
@@ -221,14 +295,82 @@ func test_per_waves_gives_one_cumulative_purchase_every_n_waves() -> void:
 	item.free()
 
 
-func test_energy_bar_uses_the_credit_rule() -> void:
+func test_energy_bar_is_a_reward_that_shares_the_credits_of_the_restores() -> void:
 	if _in_editor():
 		return
-	var row: Dictionary = _catalog()["damage_item"]
-	assert_eq(int(row["per_waves"]), 4)
-	assert_eq(int(row["every"]), 0)
-	assert_eq(int(row["min_wave"]), 4)
-	assert_eq(int(row["price"]), 120)
+	var rows := _catalog()
+	var bar: Dictionary = rows["damage_item"]
+	assert_eq(bar["category"], "Player", "La Barretta riguarda la protagonista: resta nel tab Giocatore")
+	assert_eq(bar["effect"], "all_damage")
+	assert_eq(float(bar["bonus"]), 0.1, "+10% di danno a entrambe le armi")
+	assert_eq(int(bar["price"]), 0, "Premio gratuito")
+	assert_eq(bar["group"], "reward", "Divide i crediti con i ripristini al 100%")
+	assert_eq(int(bar["per_waves"]), rows["large_shield"]["per_waves"].to_int())
+	assert_eq(int(bar["min_wave"]), rows["large_shield"]["min_wave"].to_int())
+	assert_eq(int(bar["every"]), 0)
+
+
+func test_weapon_items_in_the_catalog() -> void:
+	if _in_editor():
+		return
+	var rows := _catalog()
+	var expected := {
+		"continuous_fire": ["Throw", "continuous_fire", 6, 250, 1, ""],
+		"ball_damage": ["Throw", "ball_damage", 4, 120, 5, ""],
+		"throw_speed": ["Throw", "throw_speed", 2, 120, 2, ""],
+		"melee_unlock": ["Melee", "melee_unlock", 10, 450, 1, ""],
+		"melee_damage": ["Melee", "melee_damage", 10, 120, 5, "melee_unlock"],
+		"melee_speed": ["Melee", "melee_speed", 10, 120, 2, "melee_unlock"],
+		"move_speed": ["Abilities", "move_speed", 4, 225, 2, ""],
+	}
+	for id: String in expected:
+		var row: Dictionary = rows[id]
+		var want: Array = expected[id]
+		assert_eq(row["category"], "Player", id)
+		assert_eq(row["sub_category"], want[0], "Riga di " + id)
+		assert_eq(row["effect"], want[1], "Effetto di " + id)
+		assert_eq(int(row["min_wave"]), want[2], "Ondata di sblocco di " + id)
+		assert_eq(int(row["price"]), want[3], "Prezzo di " + id)
+		assert_eq(int(row["max_purchases"]), want[4], "Acquisti massimi di " + id)
+		assert_eq(row["requires"], want[5], "Oggetto richiesto da " + id)
+	assert_eq(rows["ball_damage"]["name"], "Sacchetto Umido")
+	assert_eq(rows["melee_damage"]["name"], "Racchettone in Carbonio")
+	assert_eq(rows["melee_speed"]["name"], "Lezioni di Rovescio")
+
+
+# Un bonus si compra a ogni livello come una frazione del danno iniziale dell'arma (valori letti dal catalogo e dal Player):
+# con 10 e 20 di base nessun arrotondamento perde nulla
+func test_damage_bonuses_round_exactly() -> void:
+	if _in_editor():
+		return
+	var rows := _catalog()
+	var player_script = load("res://Scripts/player.gd")
+	assert_true(player_script != null, "player.gd si compila (servono gli autoload: eseguire a runtime con il livello)")
+	if player_script == null:
+		return
+	var player = player_script.new()
+	var ball: int = player.damage
+	var melee: int = player.melee_damage
+	player.free()
+	assert_eq(ball, 10, "Danno iniziale della palla")
+	assert_eq(melee, 20, "Danno iniziale del Racchettone")
+	for id in ["ball_damage", "melee_damage", "damage_item"]:
+		var bonus := float(rows[id]["bonus"])
+		for base in [ball, melee]:
+			assert_true(is_equal_approx(base * bonus, float(roundi(base * bonus))), "%s su %d dà un intero (%s)" % [id, base, str(base * bonus)])
+
+
+func test_item_with_an_unmet_requirement_cannot_be_bought() -> void:
+	if _in_editor():
+		return
+	var item := _item(100, 5, 10)
+	item.wave = 10
+	assert_true(item.can_buy(1000000), "Senza requisiti si compra")
+	item.requirement_met = false
+	assert_false(item.can_buy(1000000), "Manca l'oggetto richiesto: non si compra")
+	item.requirement_met = true
+	assert_true(item.can_buy(1000000))
+	item.free()
 
 
 func test_restore_rules() -> void:

@@ -9,6 +9,8 @@
 [ext_resource type="Material" path="res://Assets/Shaders/ground_shadow.tres" id="5_w3rah"]
 [ext_resource type="Texture2D" uid="uid://cvgp6fhdfak0j" path="res://Assets/Characters/Player/player_spritesheet.png" id="6_c4gpq"]
 [ext_resource type="AudioStream" uid="uid://bpm2ru6e3ycmw" path="res://Assets/Sfx/sand_throw_randomizer.tres" id="9_cbmiu"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/racket_swing_randomizer.tres" id="11_swing"]
+[ext_resource type="Script" path="res://Scripts/beach_abilities.gd" id="12_abilities"]
 
 [sub_resource type="AtlasTexture" id="Atlas_006"]
 atlas = ExtResource("6_c4gpq")
@@ -73,3 +75,11 @@ target_position = Vector2(50, 0)
 [node name="ThrowSound" type="AudioStreamPlayer" parent="." unique_id=1399904372]
 stream = ExtResource("9_cbmiu")
 max_polyphony = 3
+
+[node name="MeleeSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_swing")
+max_polyphony = 3
+
+[node name="BeachAbilities" type="Node2D" parent="."]
+z_index = -1
+script = ExtResource("12_abilities")

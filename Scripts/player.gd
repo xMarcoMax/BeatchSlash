@@ -6,7 +6,11 @@ extends CharacterBody2D
 @onready var animations: AnimatedSprite2D = $AnimatedSprite2D
 @onready var moving_throw: Sprite2D = $MovingThrow
 @onready var throw_sound: AudioStreamPlayer = $ThrowSound
+@onready var melee_sound: AudioStreamPlayer = $MeleeSound
+@onready var abilities: BeachAbilities = $BeachAbilities
+# Damage of the sand ball and of the melee weapon (the Racchettone); each one grows with its own shop items and with the all-damage one
 @export var damage = 10
+@export var melee_damage = 20
 
 # Part of the screen between the HUD bands, in global coordinates (set by the level): the player cannot leave it.
 # The body extents are the visible sprite around its origin, so no part of the body goes under a band.
@@ -22,64 +26,115 @@ const BODY_BOTTOM = 77.0
 @export_range(0.0, 8.0) var throw_recovery_frame: float = 5.5
 signal throw_released
 
-# Target FPS of the throw_* animations per level, played as a fraction of the FPS authored in player_frames.tres.
-# Level 0 (start) = walk FPS, 1 = halfway, 2 = the original fast throw. The shop raises the level.
-const THROW_FPS_LEVELS = [8.0, 16.0, 32.0]
+# Both attacks start at the same FPS and double their own speed on each upgrade.
+const ATTACK_FPS_LEVELS = [8.0, 16.0, 32.0]
+const SAND_BURST_ANGLE := PI / 3.0
+const SAND_BURST_SPEED_FACTOR := 1.8
+const SAND_BURST_RANGE_FACTOR := 0.5
 var throw_speed_level = 0
+# Secchiello Senza Fondo: holding the throw button keeps throwing at the normal rate
+var has_continuous_fire = false
+
+# Melee weapon (Racchettone, bought in the shop): left click swings it in a half circle towards the mouse.
+const MELEE_CONTACT = preload("res://Assets/Characters/Player/racket_contact_frames.tres")
+const MELEE_HURTBOX_MASK = 2
+const MELEE_PUSH = 1.0
+# A melee click during a throw whose ball has not left yet is kept this long (seconds)
+const MELEE_QUEUE_TIME = 0.4
+# The whoosh starts a little before the sweep (the sound swells for about a tenth of a second before its peak)
+const MELEE_SOUND_AT = 1.5
+var has_melee = false
+var melee_speed_level = 0
+var attack_kind := ""
+# Enemies already hit by the swing in progress (one hit each)
+var _melee_hit := {}
+var _melee_shape := ConvexPolygonShape2D.new()
+var _melee_query := PhysicsShapeQueryParameters2D.new()
+var _previous_blade := PackedVector2Array()
+var _previous_blade_direction := -1
+var _previous_blade_frame := -1
+var _melee_sound_played = false
+var _melee_queued = 0.0
 
 # Walking speed per level (the run key doubles it): the player starts slower, the shop raises the level (+25% each).
 const SPEED_LEVELS = [320.0, 400.0, 480.0]
 var speed_level = 0
 var speed = SPEED_LEVELS[0]
 var damage_base
+var melee_damage_base
 
-# Atlas dei lanci in movimento: righe = azione*32 + direzione*8 + fase; ordine direzioni per atlas.
+# Moving attack atlases: eight columns (attack frames), rows by speed, facing and gait frame.
+const GAIT_FRAMES = 8
+const ATTACK_FRAMES = 8
+const FACINGS = ["up", "down", "right", "left", "up_right", "up_left", "down_right", "down_left"]
+const ATLAS_DIRECTIONS = 4
+const BACKPEDAL_DOT = -0.5
 const MOVING_THROW_DIAGONAL = preload("res://Assets/Characters/Player/player_diagonals_moving_throw.png")
-const CARDINAL_DIRECTIONS = ["up", "down", "right", "left"]
-const DIAGONAL_DIRECTIONS = ["up_right", "up_left", "down_right", "down_left"]
+const MOVING_MELEE_CARDINAL = preload("res://Assets/Characters/Player/player_moving_melee.png")
+const MOVING_MELEE_DIAGONAL = preload("res://Assets/Characters/Player/player_diagonals_moving_melee.png")
 @onready var moving_throw_cardinal: Texture2D = moving_throw.texture
 
 var nominal_speed = speed
-var last_animation = "down"
-var is_attacking = false
-var _throw_released = false
-#Global point aimed at when the current throw started; the ball is released towards it
-var throw_target := Vector2.ZERO
-var _moving_gait_phase: float = 0.0
-# After a throw ends while she is walking, she keeps facing the aim (arm in its last pose) for this long, so shooting fast while
-# walking the other way does not flash the walk of the movement direction between two throws
-const AIM_HOLD_TIME := 0.4
-var aim_hold := 0.0
+var last_animation := "down"
+var is_attacking := false
+var _throw_released := false
+var _attack_progress := 0.0
+var _attack_fps := 0.0
+var _gait_phase := 0.0
+var _backpedaling := false
+var _aim_direction := Vector2.DOWN
+var _last_field_aim := Vector2.UP
+var _last_throw_direction := Vector2.ZERO
 
 func _ready():
 	Global.is_in_purchase = false
 	damage_base = damage
+	melee_damage_base = melee_damage
 	SignalManager.item_player_purchased.connect(_on_item_purchased)
-	animations.frame_changed.connect(_on_animation_frame_changed)
-	animations.animation_finished.connect(_on_animation_finished)
+	_melee_query.shape = _melee_shape
+	_melee_query.collision_mask = MELEE_HURTBOX_MASK
+	_melee_query.collide_with_bodies = false
+	_melee_query.collide_with_areas = true
 	animations.play("idle_" + last_animation)
 
-@warning_ignore("unused_parameter")
-func _physics_process(delta):
+func _physics_process(delta: float):
 	# Game over scene: GameOverSequence moves her and picks her animations
 	if Global.game_over_sequence:
 		return
-	if(!Global.is_in_purchase):
-		_tick_aim_hold(delta)
-		get_input()
-		_update_moving_throw(delta)
-		update_animation()
-		move_and_slide()
-		if play_area.has_area():
-			global_position = global_position.clamp(play_area.position + Vector2(BODY_HALF_WIDTH, BODY_TOP), play_area.end - Vector2(BODY_HALF_WIDTH, BODY_BOTTOM))
+	if Global.is_in_purchase:
+		if is_attacking or not velocity.is_zero_approx():
+			stop_acting()
+			update_animation()
+		return
+	get_input()
+	move_and_slide()
+	if play_area.has_area():
+		global_position = global_position.clamp(play_area.position + Vector2(BODY_HALF_WIDTH, BODY_TOP), play_area.end - Vector2(BODY_HALF_WIDTH, BODY_BOTTOM))
+	var mouse := get_global_mouse_position()
+	_aim_at(mouse)
+	_advance_gait(delta)
+	_tick_attack(delta, mouse)
+	_tick_continuous_fire(delta, mouse)
+	update_animation()
 
-#Shop purchases for the player: damage adds a fraction of the starting damage, throw speed and walking speed go up one level
+#Shop purchases for the player: damage items add a fraction of the weapon's starting damage, speed items go up one level
 func _on_item_purchased(data: Dictionary):
 	match data["effect"]:
-		"damage":
+		"ball_damage":
 			damage += roundi(damage_base * data["bonus"])
+		"melee_damage":
+			melee_damage += roundi(melee_damage_base * data["bonus"])
+		"all_damage":
+			damage += roundi(damage_base * data["bonus"])
+			melee_damage += roundi(melee_damage_base * data["bonus"])
 		"throw_speed":
-			throw_speed_level = mini(throw_speed_level + 1, THROW_FPS_LEVELS.size() - 1)
+			throw_speed_level = mini(throw_speed_level + 1, ATTACK_FPS_LEVELS.size() - 1)
+		"melee_speed":
+			melee_speed_level = mini(melee_speed_level + 1, ATTACK_FPS_LEVELS.size() - 1)
+		"continuous_fire":
+			has_continuous_fire = true
+		"melee_unlock":
+			has_melee = true
 		"move_speed":
 			speed_level = mini(speed_level + 1, SPEED_LEVELS.size() - 1)
 			speed = SPEED_LEVELS[speed_level]
@@ -92,108 +147,191 @@ func _input(event):
 		var mouse_position = get_global_mouse_position()
 		start_throw(mouse_position)
 
-func update_animation():
-	if is_attacking or aim_hold > 0.0: return
-	if velocity.length() == 0:
-		animations.play("idle_" + last_animation)
+# The melee click goes through _unhandled_input: a left click on a button (shop, menus) never swings the weapon
+func _unhandled_input(event):
+	if Global.game_over_sequence:
+		return
+	if event.is_action_pressed("melee"):
+		start_melee(get_global_mouse_position())
+
+# With the Secchiello Senza Fondo, holding the throw button throws again as soon as the previous throw allows it
+func _tick_continuous_fire(delta: float, mouse: Vector2):
+	# A melee click kept during a throw goes first
+	if _melee_queued > 0.0:
+		_melee_queued -= delta
+		start_melee(mouse, false)
+		if is_attacking and attack_kind == "melee":
+			return
+	if has_continuous_fire and Input.is_action_pressed("shoot_sand"):
+		start_throw(mouse)
+
+func _tick_attack(delta: float, mouse: Vector2):
+	if not is_attacking:
+		return
+	_attack_progress += delta * _attack_fps
+	if attack_kind == "melee":
+		if not _melee_sound_played and _attack_progress >= MELEE_SOUND_AT:
+			_melee_sound_played = true
+			melee_sound.play()
+		_tick_melee()
 	else:
-		last_animation = Formulas.direction_name(velocity)
-		var action = "dash" if nominal_speed > speed else "walk"
-		animations.play(action + "_" + last_animation)
+		_release_throw(mouse)
+	if _attack_progress >= ATTACK_FRAMES:
+		is_attacking = false
+
+# Query the projected blade at its current pose. Checking every physics tick also catches enemies moving into a held frame.
+func _tick_melee():
+	var direction := FACINGS.find(last_animation)
+	var frame := mini(int(_attack_progress), ATTACK_FRAMES - 1)
+	var gait := _attack_gait_row()
+	var stances := 1 + GAIT_FRAMES * 2
+	var blade: PackedVector2Array = MELEE_CONTACT.polygons[(direction * stances + gait) * ATTACK_FRAMES + frame]
+	var sprite_transform := animations.transform if gait == 0 else moving_throw.transform
+	var offset := animations.offset if gait == 0 else moving_throw.offset
+	var points := PackedVector2Array()
+	for point in blade:
+		points.append(sprite_transform * (point + offset))
+
+	_melee_shape.points = points
+	# Bridge consecutive frames of the sweep. A mouse turn jumps to the new pose without drawing a hit across skipped sectors.
+	if direction == _previous_blade_direction and frame == _previous_blade_frame + 1:
+		var swept := Geometry2D.convex_hull(_previous_blade + points)
+		swept.remove_at(swept.size() - 1)
+		_melee_shape.points = swept
+	_previous_blade = points
+	_previous_blade_direction = direction
+	_previous_blade_frame = frame
+
+	_melee_query.transform = global_transform
+	var max_hits := get_tree().get_node_count_in_group("enemy")
+	if max_hits == 0:
+		return
+	for hit in get_world_2d().direct_space_state.intersect_shape(_melee_query, max_hits):
+		var enemy = hit["collider"].get_parent()
+		if not enemy.is_in_group("enemy") or enemy.hp <= 0 or _melee_hit.has(enemy):
+			continue
+		_melee_hit[enemy] = true
+		enemy.take_damage(melee_damage, enemy.global_position - global_position, MELEE_PUSH)
+
+func _aim_at(mouse: Vector2):
+	var aim := mouse - global_position
+	if not aim.is_zero_approx():
+		_aim_direction = aim.normalized()
+		if not play_area.has_area() or play_area.has_point(mouse):
+			_last_field_aim = _aim_direction
+		last_animation = Formulas.direction_name(aim)
+
+func _advance_gait(delta: float):
+	if velocity.is_zero_approx():
+		return
+	var view_angle := snappedf(_aim_direction.angle(), PI / 4.0)
+	var moving_backward := velocity.normalized().dot(Vector2.from_angle(view_angle)) < BACKPEDAL_DOT
+	if moving_backward != _backpedaling:
+		# Both cycles meet at the corresponding foot pose when changing stride direction.
+		_gait_phase = fposmod(-_gait_phase, GAIT_FRAMES)
+		_backpedaling = moving_backward
+	var gait_fps := 12.0 if nominal_speed > speed else 8.0
+	_gait_phase = fposmod(_gait_phase + delta * gait_fps, GAIT_FRAMES)
+
+func update_animation():
+	if is_attacking:
+		_show_attack_frame()
+		return
+	moving_throw.hide()
+	animations.show()
+	if velocity.is_zero_approx():
+		var idle := "idle_" + last_animation
+		var frame := animations.frame
+		var progress := animations.frame_progress
+		var changing_view := animations.animation != idle and animations.animation.begins_with("idle_")
+		animations.play(idle)
+		if changing_view:
+			animations.set_frame_and_progress(frame, progress)
+		return
+	var action := "dash" if nominal_speed > speed else "walk"
+	if _backpedaling:
+		action = "backwalk"
+	animations.animation = action + "_" + last_animation
+	animations.pause()
+	animations.set_frame_and_progress(int(_gait_phase), fposmod(_gait_phase, 1.0))
 
 func start_throw(mouse_position: Vector2):
 	if Global.is_in_purchase or ball == null:
 		return
-	if is_attacking and not _can_throw_again():
+	# A swing in progress is never interrupted; a throw in progress allows the next one only from the recovery point
+	if is_attacking and (attack_kind != "throw" or not _throw_released or _attack_progress < throw_recovery_frame):
 		return
-	# Carry the current step into the throw, including its fractional progress.
-	# Rapid follow-up throws keep the running gait clock instead of restarting it.
-	if not is_attacking:
-		# During the aim hold the gait clock is already running: restarting it would make the legs jump
-		if aim_hold <= 0.0:
-			_moving_gait_phase = 0.0
-			if animations.animation.begins_with("walk_") or animations.animation.begins_with("dash_"):
-				_moving_gait_phase = animations.frame + animations.frame_progress
-		aim_hold = 0.0
-	# The ball goes where the mouse was when the throw started, like the pose: the mouse may move before the release frame
-	throw_target = mouse_position
-	var aim = mouse_position - global_position
-	if not aim.is_zero_approx():
-		last_animation = Formulas.direction_name(aim)
-	animations.stop()
-	is_attacking = true
 	_throw_released = false
-	var throw_animation = "throw_" + last_animation
-	var authored_fps = animations.sprite_frames.get_animation_speed(throw_animation)
-	animations.play(throw_animation, THROW_FPS_LEVELS[throw_speed_level] / authored_fps)
-	# Also supports release frame 0 when the animation was already on frame 0.
-	_on_animation_frame_changed()
+	_begin_attack("throw", mouse_position, ATTACK_FPS_LEVELS[throw_speed_level])
+	_release_throw(mouse_position)
 
-func _can_throw_again() -> bool:
-	return _throw_released and animations.frame + animations.frame_progress >= throw_recovery_frame
-
-func _on_animation_frame_changed():
-	_update_moving_throw(0.0)
-	if not is_attacking or _throw_released:
+# Melee swing towards the mouse: a new click is ignored until the whole swing (and its wait) is over
+func start_melee(mouse_position: Vector2, queue := true):
+	if Global.is_in_purchase or not has_melee:
 		return
-	if animations.animation.begins_with("throw_") and animations.frame >= throw_release_frame:
-		_throw_released = true
-		# With the shop open the player cannot act: a throw already in progress ends without releasing the ball.
-		# Existing projectile/raycast logic remains in shoot_sand().
-		if not Global.is_in_purchase and not Global.game_over_sequence:
-			shoot_sand(throw_target)
-		throw_released.emit()
-
-func _on_animation_finished():
-	if is_attacking and animations.animation.begins_with("throw_"):
-		is_attacking = false
-		if velocity.is_zero_approx():
-			moving_throw.hide()
-			animations.show()
-			animations.play("idle_" + last_animation)
-		else:
-			aim_hold = AIM_HOLD_TIME  # the moving-throw sprite stays on screen, still facing the aim
-
-# Aim hold over (time up, or she stopped): back to the plain walk or idle, with the gait where the throw sprite had it
-func _tick_aim_hold(delta: float):
-	if aim_hold <= 0.0:
+	# Not during a swing; during a throw only once the ball has left. A click before that waits for it for a moment (with the
+	# Secchiello held down she is always throwing, so the swing must be able to start between two throws)
+	if is_attacking and not (attack_kind == "throw" and _throw_released):
+		if queue:
+			_melee_queued = MELEE_QUEUE_TIME if attack_kind == "throw" else 0.0
 		return
-	aim_hold -= delta
-	if aim_hold > 0.0 and not velocity.is_zero_approx():
+	_melee_queued = 0.0
+	_melee_hit.clear()
+	_melee_sound_played = false
+	_previous_blade_direction = -1
+	_begin_attack("melee", mouse_position, ATTACK_FPS_LEVELS[melee_speed_level])
+
+# Attack and gait keep their own phase when the mouse selects a different view.
+func _begin_attack(kind: String, mouse_position: Vector2, fps: float):
+	_aim_at(mouse_position)
+	_attack_progress = 0.0
+	_attack_fps = fps
+	is_attacking = true
+	attack_kind = kind
+	_show_attack_frame()
+
+func _release_throw(mouse: Vector2):
+	if _throw_released or _attack_progress < throw_release_frame:
 		return
-	aim_hold = 0.0
-	moving_throw.hide()
-	animations.show()
+	_throw_released = true
+	shoot_sand(global_position + _aim_direction if mouse.is_equal_approx(global_position) else mouse)
+	throw_released.emit()
+
+# Index 0 is the stationary attack, then eight walk and eight run poses.
+func _attack_gait_row() -> int:
 	if velocity.is_zero_approx():
-		animations.play("idle_" + last_animation)
-	else:
-		update_animation()
-		animations.set_frame_and_progress(int(_moving_gait_phase), fmod(_moving_gait_phase, 1.0))
+		return 0
+	var action := 1 if nominal_speed > speed else 0
+	var phase := fposmod(-_gait_phase, GAIT_FRAMES) if _backpedaling else _gait_phase
+	return 1 + action * GAIT_FRAMES + int(phase)
 
-func _update_moving_throw(delta: float):
-	if not (is_attacking or aim_hold > 0.0) or velocity.is_zero_approx():
+func _show_attack_frame():
+	var frame := mini(int(_attack_progress), ATTACK_FRAMES - 1)
+	animations.animation = attack_kind + "_" + last_animation
+	animations.pause()
+	animations.set_frame_and_progress(frame, fposmod(_attack_progress, 1.0))
+	var gait := _attack_gait_row()
+	if gait == 0:
 		moving_throw.hide()
 		animations.show()
 		return
-	var action_index: int = 1 if nominal_speed > speed else 0
-	var gait_fps: float = 12.0 if action_index == 1 else 8.0
-	_moving_gait_phase = fposmod(_moving_gait_phase + delta * gait_fps, 8.0)
-	var direction_index: int = CARDINAL_DIRECTIONS.find(last_animation)
-	var is_diagonal: bool = direction_index == -1
-	if is_diagonal:
-		direction_index = DIAGONAL_DIRECTIONS.find(last_animation)
-	moving_throw.texture = MOVING_THROW_DIAGONAL if is_diagonal else moving_throw_cardinal
-	var atlas_row: int = action_index * 32 + direction_index * 8 + int(_moving_gait_phase)
-	# Each cell is a complete coherent pose. Only the arm uses the throw clock;
-	# legs, pelvis, torso and hair use the current gait, with no horizontal splice.
-	moving_throw.frame = atlas_row * 8 + animations.frame
+	var direction := FACINGS.find(last_animation)
+	var melee := attack_kind == "melee"
+	if direction >= ATLAS_DIRECTIONS:
+		moving_throw.texture = MOVING_MELEE_DIAGONAL if melee else MOVING_THROW_DIAGONAL
+	else:
+		moving_throw.texture = MOVING_MELEE_CARDINAL if melee else moving_throw_cardinal
+	var action := 1 if gait > GAIT_FRAMES else 0
+	var stride_frame := (gait - 1) % GAIT_FRAMES
+	var atlas_row := (action * ATLAS_DIRECTIONS + direction % ATLAS_DIRECTIONS) * GAIT_FRAMES + stride_frame
+	moving_throw.frame = atlas_row * ATTACK_FRAMES + frame
 	moving_throw.show()
 	animations.hide()
 
 #Game over scene: a throw in progress ends at once without releasing the ball, then GameOverSequence takes over
 func stop_acting():
 	is_attacking = false
-	aim_hold = 0.0
+	_melee_queued = 0.0
 	_throw_released = true
 	velocity = Vector2.ZERO
 	moving_throw.hide()
@@ -215,9 +353,26 @@ func get_input():
 func shoot_sand(mouse_position):
 	var b: Area2D = ball.instantiate()
 	b.damage = damage
+	ray_cast.look_at(mouse_position)
+	_last_throw_direction = ray_cast.global_transform.x.normalized()
+	_launch_projectile(b, ray_cast.global_transform)
+	throw_sound.play()
+
+# The slot is clicked on the HUD, so use the last throw's aim instead of aiming at the slot.
+func launch_sand_burst(damage_percent: int, count: int):
+	var aim := _last_throw_direction if not _last_throw_direction.is_zero_approx() else _last_field_aim
+	var origin := ray_cast.global_transform
+	var center := aim.angle()
+	var spread_step := SAND_BURST_ANGLE / maxi(count - 1, 1)
+	for index in count:
+		var angle := center + (index - (count - 1) * 0.5) * spread_step
+		var projectile: Area2D = ball.instantiate()
+		projectile.configure_burst(damage_percent, SAND_BURST_SPEED_FACTOR, SAND_BURST_RANGE_FACTOR)
+		_launch_projectile(projectile, Transform2D(angle, origin.get_scale(), origin.get_skew(), origin.origin))
+	throw_sound.play()
+
+func _launch_projectile(projectile: Area2D, launch_transform: Transform2D):
 	# The base Player scene can also be run directly with F6 (no scene owner).
 	var projectile_parent = owner if owner != null else get_parent()
-	projectile_parent.add_child(b)
-	ray_cast.look_at(mouse_position)
-	b.global_transform = ray_cast.global_transform
-	throw_sound.play()
+	projectile_parent.add_child(projectile)
+	projectile.global_transform = launch_transform

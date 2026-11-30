@@ -1,22 +1,56 @@
-[gd_scene load_steps=14 format=3 uid="uid://cgy5p47lpk3mu"]
+[gd_scene load_steps=18 format=3 uid="uid://cgy5p47lpk3mu"]
 
 [ext_resource type="Script" uid="uid://oejtj147ekb4" path="res://Scripts/hud.gd" id="1_2lhhg"]
 [ext_resource type="Texture2D" uid="uid://bm6hf4f20tt2k" path="res://Assets/Icons/health.png" id="3_gjuw2"]
 [ext_resource type="Texture2D" uid="uid://di3lr7owpeol2" path="res://Assets/Icons/shield.png" id="4_yhj4i"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/wave.png" id="5_wave"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/starfish.png" id="6_starfish"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/coin.png" id="7_coin"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/enemy_standing.png" id="8_standing"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/enemy_fallen.png" id="9_fallen"]
 [ext_resource type="Texture2D" path="res://Assets/UI/band_top.png" id="10_band_top"]
 [ext_resource type="Texture2D" path="res://Assets/UI/band_bottom.png" id="11_band_bottom"]
 [ext_resource type="Script" path="res://Scripts/liquid_bar.gd" id="12_liquid"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/fatigue.png" id="13_fatigue"]
+[ext_resource type="Texture2D" path="res://Assets/UI/ability_beam.png" id="14_ability_beam"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_band_top"]
 texture = ExtResource("10_band_top")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_band_bottom"]
 texture = ExtResource("11_band_bottom")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ability_divider"]
+bg_color = Color(0.31, 0.13, 0.08, 1)
+border_width_right = 1
+border_color = Color(0.81, 0.52, 0.28, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ability_board"]
+content_margin_left = 30.0
+content_margin_top = 4.0
+content_margin_right = 30.0
+content_margin_bottom = 4.0
+texture = ExtResource("14_ability_beam")
+region_rect = Rect2(35, 517, 1184, 220)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ability_tooltip"]
+bg_color = Color(0.18, 0.10, 0.07, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.50, 0.25, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 9.0
+content_margin_top = 5.0
+content_margin_right = 9.0
+content_margin_bottom = 5.0
 
 [node name="HUD" type="CanvasLayer"]
 process_mode = 3
@@ -45,10 +79,60 @@ theme_override_constants/margin_bottom = 6
 [node name="Row" type="HBoxContainer" parent="TopBand/Margin"]
 layout_mode = 2
 
+[node name="Enemies" type="HBoxContainer" parent="TopBand/Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 20
+
+[node name="Remain" type="HBoxContainer" parent="TopBand/Margin/Row/Enemies"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="TopBand/Margin/Row/Enemies/Remain"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("8_standing")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RemainValue" type="Label" parent="TopBand/Margin/Row/Enemies/Remain"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+theme_type_variation = "HudLabel"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.227, 0.078, 0.094, 1)
+theme_override_constants/outline_size = 5
+text = "0"
+
+[node name="Defeated" type="HBoxContainer" parent="TopBand/Margin/Row/Enemies"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="TopBand/Margin/Row/Enemies/Defeated"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("9_fallen")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DefeatedValue" type="Label" parent="TopBand/Margin/Row/Enemies/Defeated"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+theme_type_variation = "HudLabel"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.227, 0.078, 0.094, 1)
+theme_override_constants/outline_size = 5
+text = "0"
+
 [node name="Wave" type="HBoxContainer" parent="TopBand/Margin/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
+alignment = 1
 
 [node name="Icon" type="TextureRect" parent="TopBand/Margin/Row/Wave"]
 custom_minimum_size = Vector2(32, 32)
@@ -66,29 +150,6 @@ theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_outline_color = Color(0.227, 0.078, 0.094, 1)
 theme_override_constants/outline_size = 5
 text = "1"
-
-[node name="Points" type="HBoxContainer" parent="TopBand/Margin/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="Icon" type="TextureRect" parent="TopBand/Margin/Row/Points"]
-custom_minimum_size = Vector2(32, 32)
-layout_mode = 2
-texture = ExtResource("6_starfish")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="PointsValue" type="Label" parent="TopBand/Margin/Row/Points"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = "HudLabel"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
-theme_override_colors/font_outline_color = Color(0.227, 0.078, 0.094, 1)
-theme_override_constants/outline_size = 5
-text = "0"
 
 [node name="Currency" type="HBoxContainer" parent="TopBand/Margin/Row"]
 layout_mode = 2
@@ -132,7 +193,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 6
+theme_override_constants/margin_top = 2
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 3
 
@@ -153,7 +214,7 @@ stretch_mode = 5
 
 [node name="Shield" type="ProgressBar" parent="BottomBand/Margin/Row/ShieldBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 24)
+custom_minimum_size = Vector2(160, 24)
 layout_mode = 2
 size_flags_vertical = 4
 max_value = 1.0
@@ -191,7 +252,7 @@ stretch_mode = 5
 
 [node name="Health" type="ProgressBar" parent="BottomBand/Margin/Row/HealthBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 24)
+custom_minimum_size = Vector2(160, 24)
 layout_mode = 2
 size_flags_vertical = 4
 max_value = 1.0
@@ -216,50 +277,105 @@ text = "100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Spacer" type="Control" parent="BottomBand/Margin/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Remain" type="HBoxContainer" parent="BottomBand/Margin/Row"]
+[node name="FatigueBar" type="HBoxContainer" parent="BottomBand/Margin/Row"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Icon" type="TextureRect" parent="BottomBand/Margin/Row/Remain"]
+[node name="Icon" type="TextureRect" parent="BottomBand/Margin/Row/FatigueBar"]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
-texture = ExtResource("8_standing")
+mouse_filter = 2
+texture = ExtResource("13_fatigue")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="RemainValue" type="Label" parent="BottomBand/Margin/Row/Remain"]
+[node name="Fatigue" type="ProgressBar" parent="BottomBand/Margin/Row/FatigueBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(32, 0)
+custom_minimum_size = Vector2(160, 24)
 layout_mode = 2
+size_flags_vertical = 4
+max_value = 100.0
+value = 100.0
+show_percentage = false
+script = ExtResource("12_liquid")
+liquid_color = Color(1, 0.63, 0.12, 1)
+
+[node name="FatigueValue" type="Label" parent="BottomBand/Margin/Row/FatigueBar/Fatigue"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_type_variation = "HudLabel"
 theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
-theme_override_colors/font_outline_color = Color(0.227, 0.078, 0.094, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
-text = "0"
+text = "100 / 100"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Defeated" type="HBoxContainer" parent="BottomBand/Margin/Row"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Icon" type="TextureRect" parent="BottomBand/Margin/Row/Defeated"]
-custom_minimum_size = Vector2(32, 32)
-layout_mode = 2
-texture = ExtResource("9_fallen")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="DefeatedValue" type="Label" parent="BottomBand/Margin/Row/Defeated"]
+[node name="AbilityTray" type="PanelContainer" parent="BottomBand/Margin/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(32, 0)
+custom_minimum_size = Vector2(0, 39)
+texture_filter = 2
 layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_ability_board")
+
+[node name="Groups" type="HBoxContainer" parent="BottomBand/Margin/Row/AbilityTray"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="AttackButtons" type="HBoxContainer" parent="BottomBand/Margin/Row/AbilityTray/Groups"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Divider" type="Panel" parent="BottomBand/Margin/Row/AbilityTray/Groups"]
+custom_minimum_size = Vector2(3, 27)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ability_divider")
+
+[node name="SupportButtons" type="HBoxContainer" parent="BottomBand/Margin/Row/AbilityTray/Groups"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="AbilityTooltip" type="PanelContainer" parent="BottomBand"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(320, 66)
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ability_tooltip")
+
+[node name="Text" type="VBoxContainer" parent="BottomBand/AbilityTooltip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Title" type="Label" parent="BottomBand/AbilityTooltip/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
 theme_type_variation = "HudLabel"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(1, 0.95, 0.84, 1)
-theme_override_colors/font_outline_color = Color(0.227, 0.078, 0.094, 1)
-theme_override_constants/outline_size = 5
-text = "0"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.91, 0.72, 1)
+theme_override_constants/outline_size = 0
+
+[node name="Description" type="Label" parent="BottomBand/AbilityTooltip/Text"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(302, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+autowrap_mode = 2

@@ -18,7 +18,8 @@ const STAGE_MARGIN = Vector2(200, 120)
 ## Passo della coppia rispetto alla `speed` della nemica (la sua camminata accelera in proporzione;
 ## quella del ragazzo è disegnata per questo passo)
 const COUPLE_PACE = 1.6
-## Uscita verso destra più svelta, rispetto al passo della coppia
+## Uscita in diagonale verso il basso a destra, più svelta del passo della coppia
+const EXIT_DIRECTION = Vector2(1, 1)
 const EXIT_PACE = 1.4
 ## Dall'inizio del bacio mandato al momento in cui lui si avvicina: bacio, cuoricino, reazione di lei
 const KISS_TIME = 2.0
@@ -38,10 +39,10 @@ const SMALL_HEARTS_LIFETIME = 0.9
 ## Scala dei pixel come i personaggi; sopra tutti i personaggi
 const PIXEL_SCALE = 4.0
 const EFFECT_Z = 50
-## Dopo il bacio lui si avvicina fino a questa distanza, poi la segue a FOLLOW_GAP verso destra
+## Dopo il bacio lui si avvicina fino a questa distanza, poi le lascia prendere il vantaggio
 const APPROACH_GAP = 70.0
 const FOLLOW_GAP = 90.0
-## Oltre il bordo destro dell'inquadratura di questa distanza i due sono del tutto fuori dallo schermo
+## Margine oltre il bordo raggiunto in diagonale, per far sparire tutta la sagoma
 const EXIT_MARGIN = 200.0
 const FINAL_WAIT = 1.0
 const ARRIVE_RADIUS = 4.0
@@ -54,7 +55,6 @@ var _couple_speed := 0.0
 var _walks := {}
 ## Il Player guarda il ragazzo quando non cammina, fino al pianto
 var _player_watches_boy := false
-var _boy_follows := false
 var _pathfinder: Pathfinder
 
 ## `home` è la meta del Player, `view` l'inquadratura libera dalle bande dell'HUD (coordinate globali)
@@ -105,17 +105,20 @@ func play(player_body, boy_body, last_attacker, home: Vector2, view: Rect2, path
 
 	# She leads, he follows: as they go the player turns to the camera and cries,
 	# the other girls slump while still watching the couple walk away
-	_walk(girl, Vector2(view.end.x + EXIT_MARGIN, girl.global_position.y), _couple_speed * EXIT_PACE)
-	boy.animations.speed_scale = EXIT_PACE
-	_boy_follows = true
+	var exit_speed := _couple_speed * EXIT_PACE
+	var direction := EXIT_DIRECTION.normalized()
+	_walk(girl, _exit_point(girl.global_position, view), exit_speed)
 	_player_watches_boy = false
 	player.animations.play("cry_down")
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		if enemy != girl and enemy.hp > 0:
 			enemy.game_over_pose = "sad"
-	while boy.global_position.x < view.end.x + EXIT_MARGIN - FOLLOW_GAP - ARRIVE_RADIUS:
+	while _walks.has(girl) and (girl.global_position - boy.global_position).dot(direction) < FOLLOW_GAP:
 		await get_tree().physics_frame
-	_boy_follows = false
+	_walk(boy, _exit_point(boy.global_position, view), exit_speed)
+	boy.animations.speed_scale = EXIT_PACE
+	while _walks.has(girl) or _walks.has(boy):
+		await get_tree().physics_frame
 	boy.hide()
 	girl.hide()
 	await _wait(FINAL_WAIT)
@@ -124,10 +127,6 @@ func play(player_body, boy_body, last_attacker, home: Vector2, view: Rect2, path
 func _physics_process(delta: float) -> void:
 	for body in _walks.keys():
 		_step_walk(body, delta)
-	if _boy_follows:
-		var goal: Vector2 = girl.global_position - Vector2(FOLLOW_GAP, 0)
-		if boy.global_position.distance_to(goal) > ARRIVE_RADIUS:
-			_move_toward(boy, goal, _couple_speed * EXIT_PACE * delta)
 	if _player_watches_boy and not _walks.has(player):
 		_face(player, boy.global_position - player.global_position)
 
@@ -173,6 +172,11 @@ func _walk(body, to: Vector2, speed: float) -> void:
 func _stage_point(view: Rect2) -> Vector2:
 	var area := view.grow_individual(-STAGE_MARGIN.x, -STAGE_MARGIN.y, -STAGE_MARGIN.x, -STAGE_MARGIN.y)
 	return (boy.global_position + STAGE_OFFSET).clamp(area.position, area.end)
+
+## La diagonale raggiunge per primo il bordo destro o quello inferiore.
+func _exit_point(from: Vector2, view: Rect2) -> Vector2:
+	var distance := minf(view.end.x - from.x, view.end.y - from.y)
+	return from + EXIT_DIRECTION * (distance + EXIT_MARGIN)
 
 func _face(body, direction: Vector2) -> void:
 	if not direction.is_zero_approx():

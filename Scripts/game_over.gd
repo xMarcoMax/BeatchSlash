@@ -1,5 +1,10 @@
 extends CanvasLayer
 
+@onready var points_label: Label = %PointsValue
+
+func set_points(value: int) -> void:
+	points_label.text = "Punteggio %d" % value
+
 func _on_restart_pressed():
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://Scenes/level.tscn")

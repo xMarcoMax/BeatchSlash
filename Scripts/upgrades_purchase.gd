@@ -2,47 +2,57 @@ extends CanvasLayer
 
 class_name UpgradesPurchase
 
-# Sezioni di ogni tab Partner: titolo e righe (sub_category) che le compongono, nell'ordine di comparsa.
-# Una sub_category non elencata compare in una sezione a parte in fondo, con il suo nome grezzo.
-const SECTIONS := {
-	"Target": [{"title": "Moralità e Fedeltà", "rows": ["Shield", "Health", "Both"]}],
+# Ordine delle righe per tab. Eventuali righe nuove compaiono in fondo.
+const ROW_ORDER := {
+	"Player": ["Abilities", "Throw", "Melee", "Active", "Fatigue", "Rewards"],
+	"Target": ["Shield", "Health", "Rewards"],
+	"Bonus": ["Bonus"],
 }
 
-# Tab con pochi oggetti: una sola sezione senza intestazione e una sola riga
-const SECTIONLESS_TABS := ["Player", "Bonus"]
+const ROW_LABELS := {
+	"Abilities": "Movimento",
+	"Active": "Abilità",
+	"Fatigue": "Fatica",
+	"Throw": "Lancio",
+	"Melee": "Corpo a corpo",
+	"Rewards": "Premi",
+	"Shield": "Moralità",
+	"Health": "Fedeltà",
+	"Bonus": "Bonus",
+}
 
-# Icona a inizio riga, per chiave di riga (sub_category o, nei tab senza sezioni, categoria).
-# Le righe senza icona propria usano il segnaposto.
+# Icona a inizio riga, per tab e chiave di riga ("<categoria>/<chiave>"). Le righe senza icona propria usano il segnaposto.
 const ROW_ICONS := {
-	"Shield": "res://Assets/Icons/shield.png",
-	"Health": "res://Assets/Icons/health.png",
-	"Both": "res://Assets/Icons/shield_health.png",
-	"Player": "res://Assets/Icons/row_player.png",
-	"Bonus": "res://Assets/Icons/row_bonus.png",
+	"Target/Shield": "res://Assets/Icons/shield.png",
+	"Target/Health": "res://Assets/Icons/health.png",
+	"Target/Rewards": "res://Assets/Icons/shield_health.png",
+	"Player/Abilities": "res://Assets/Icons/row_movement.png",
+	"Player/Throw": "res://Assets/Icons/row_player.png",
+	"Player/Melee": "res://Assets/Icons/row_melee.png",
+	"Player/Active": "res://Assets/Icons/snapping_towel.png",
+	"Player/Fatigue": "res://Assets/Icons/fatigue.png",
+	"Player/Rewards": "res://Assets/Icons/row_rewards.png",
+	"Bonus/Bonus": "res://Assets/Icons/row_bonus.png",
 }
 const PLACEHOLDER_ROW_ICON := "res://Assets/icon.svg"
 const ROW_ICON_SIZE := 52
 
 const ITEM_COLUMNS := 3
-# Riga dei premi a scelta e ordine dei premi al suo interno
-const REWARD_ROW := "Both"
-const REWARD_ORDER := ["Shield", "Health", "Both"]
-const HEADER_COLOR_PROPERTIES := ["font_color", "font_hover_color", "font_pressed_color",
-	"font_hover_pressed_color", "font_focus_color"]
-
+# Riga dei premi a scelta (gruppo "reward"; ogni tab può averne una) e ordine dei premi al suo interno (per sub_category)
+const REWARD_ROW := "Rewards"
+const REWARD_ORDER := ["Shield", "Health", "Both", "Damage"]
 @onready var tab_container: TabContainer = %TabContainer
 @onready var currency_label: Label = %CurrencyLabel
-@onready var tab_sections := {
-	"Player": %PlayerSections,
-	"Target": %TargetSections,
-	"Bonus": %BonusSections,
+@onready var row_containers := {
+	"Player": %PlayerRows,
+	"Target": %TargetRows,
+	"Bonus": %BonusRows,
 }
 
-var arrow_icons: Dictionary = {}
 var item_list: Array = []
-# Struttura costruita da add_section/add_row, per nascondere righe, sezioni e tab senza schede sbloccate:
-# [{"node": sezione, "rows": [{"node": riga, "separator": HSeparator sopra la riga o null, "items": schede}]}]
-var layout: Array = []
+var ability_definitions: Dictionary = {}
+# Righe e separatori di ogni tab, per nasconderli quando le schede sono ancora bloccate.
+var rows_by_tab := {}
 
 func _ready():
 	SignalManager.wave_purchase_item.connect(_on_wave_finished)
@@ -63,14 +73,15 @@ func populate_tab(type: String):
 		return item.data["category"] == type)
 	items.sort_custom(func(a: Item, b: Item): return a.data["order"] < b.data["order"])
 
-	if type in SECTIONLESS_TABS:
-		add_section(tab_sections[type], "", [{"key": type, "items": items}])
-		return
-
-	# I premi (gruppo "reward": ripristini al 100% ed Entrambi) stanno tutti nella riga di Entrambi, nell'ordine di REWARD_ORDER
+	# I premi di ogni tab (gruppo "reward": ripristini al 100% ed Entrambi nel tab Partner, Barretta nel tab Giocatore)
+	# stanno tutti nella riga Premi, nell'ordine di REWARD_ORDER
 	var groups := {}
 	for item: Item in items:
-		var key: String = REWARD_ROW if item.data.get("group", "") == "reward" else item.data["sub_category"]
+		var key: String = item.data["sub_category"]
+		if item.data.get("group", "") == "reward":
+			key = REWARD_ROW
+		elif type == "Bonus":
+			key = "Bonus"
 		if not groups.has(key):
 			groups[key] = []
 		groups[key].append(item)
@@ -78,73 +89,51 @@ func populate_tab(type: String):
 		groups[REWARD_ROW].sort_custom(func(a: Item, b: Item):
 			return REWARD_ORDER.find(a.data["sub_category"]) < REWARD_ORDER.find(b.data["sub_category"]))
 
-	var listed := []
-	for section: Dictionary in SECTIONS.get(type, []):
-		var rows := []
-		for key: String in section["rows"]:
-			listed.append(key)
-			if groups.has(key):
-				rows.append({"key": key, "items": groups[key]})
-		if not rows.is_empty():
-			add_section(tab_sections[type], section["title"], rows)
-	for key in groups.keys():
-		if not listed.has(key):
-			add_section(tab_sections[type], key, [{"key": key, "items": groups[key]}])
-
-# Una sezione ha un'intestazione a levetta (se ha un titolo) e le sue righe una sotto l'altra, divise da un separatore
-func add_section(parent: VBoxContainer, title: String, rows: Array):
-	var section := VBoxContainer.new()
-	section.add_theme_constant_override("separation", 8)
-	parent.add_child(section)
-
-	var body := VBoxContainer.new()
-	body.name = "Rows"
-	body.add_theme_constant_override("separation", 10)
-
-	# L'intestazione è un pulsante a levetta: la freccia accanto al titolo comprime/espande la sezione
-	if title != "":
-		var header := Button.new()
-		header.flat = true
-		header.toggle_mode = true
-		header.button_pressed = true
-		header.focus_mode = Control.FOCUS_NONE
-		header.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		header.text = title
-		header.add_theme_font_override("font", tab_container.get_theme_font("font", "ShopTitleLabel"))
-		header.add_theme_font_size_override("font_size", 24)
-		for property in HEADER_COLOR_PROPERTIES:
-			header.add_theme_color_override(property, Color.WHITE)
-		header.toggled.connect(_set_section_expanded.bind(header, body))
-		_set_section_expanded(true, header, body)
-		section.add_child(header)
-		section.add_child(HSeparator.new())
-	section.add_child(body)
-
-	var entry := {"node": section, "rows": []}
-	layout.append(entry)
-	for i in rows.size():
+	var order: Array = ROW_ORDER[type].duplicate()
+	for key: String in groups:
+		if key not in order:
+			order.append(key)
+	var parent: VBoxContainer = row_containers[type]
+	var rows := []
+	rows_by_tab[type] = rows
+	for key: String in order:
+		if not groups.has(key):
+			continue
 		var separator: HSeparator = null
-		if i > 0:
+		if not rows.is_empty():
 			separator = HSeparator.new()
-			body.add_child(separator)
-		entry["rows"].append({"node": add_row(body, rows[i]["key"], rows[i]["items"]), "separator": separator, "items": rows[i]["items"]})
+			parent.add_child(separator)
+		var row := add_row(parent, key, groups[key], type)
+		rows.append({"node": row, "separator": separator, "items": groups[key]})
 
-# Una riga: l'icona di riga a sinistra e la griglia delle schede a destra
-func add_row(parent: VBoxContainer, key: String, items: Array) -> HBoxContainer:
+# Una riga: icona e nome a sinistra, griglia delle schede a destra
+func add_row(parent: VBoxContainer, key: String, items: Array, type: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.name = "Row_" + key
 	row.add_theme_constant_override("separation", 12)
 	parent.add_child(row)
 
+	var heading := VBoxContainer.new()
+	heading.custom_minimum_size.x = 112
+	heading.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(heading)
+
 	var icon := TextureRect.new()
 	icon.name = "RowIcon"
-	icon.texture = load(ROW_ICONS.get(key, PLACEHOLDER_ROW_ICON))
+	icon.texture = load(ROW_ICONS.get(type + "/" + key, PLACEHOLDER_ROW_ICON))
 	icon.custom_minimum_size = Vector2(ROW_ICON_SIZE, ROW_ICON_SIZE)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(icon)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	heading.add_child(icon)
+
+	var label := Label.new()
+	label.name = "RowLabel"
+	label.text = ROW_LABELS.get(key, key)
+	label.theme_type_variation = &"ItemTitleLabel"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_child(label)
 
 	var grid := GridContainer.new()
 	grid.name = "Items"
@@ -159,47 +148,39 @@ func add_row(parent: VBoxContainer, key: String, items: Array) -> HBoxContainer:
 		grid.add_child(item)
 	return row
 
-# Mostra solo le schede sbloccate; una riga, una sezione o un tab senza schede visibili sparisce (con il separatore sopra la riga,
-# se non ne resta una visibile prima). Se il tab aperto sparisce, si passa al primo visibile.
+# Mostra solo le schede sbloccate e con l'oggetto richiesto (colonna requires) già acquistato.
+# Righe e tab vuoti si nascondono, lasciando i separatori solo tra righe visibili.
+# Se il tab aperto sparisce, si passa al primo visibile.
 func _update_visibility():
 	for item: Item in item_list:
-		item.visible = item.unlocked()
-	for entry: Dictionary in layout:
-		var section_visible := false
-		for row: Dictionary in entry["rows"]:
+		item.visible = item.unlocked() and _requirement_met(item)
+	for type: String in rows_by_tab:
+		var has_visible_row := false
+		for row: Dictionary in rows_by_tab[type]:
 			var row_visible: bool = row["items"].any(func(item: Item): return item.visible)
 			row["node"].visible = row_visible
 			if row["separator"] != null:
-				row["separator"].visible = row_visible and section_visible
-			section_visible = section_visible or row_visible
-		entry["node"].visible = section_visible
-	for type: String in tab_sections:
-		var tab := tab_container.get_tab_idx_from_control(tab_sections[type].get_parent().get_parent())
-		tab_container.set_tab_hidden(tab, not item_list.any(func(item: Item): return item.visible and item.data["category"] == type))
+				row["separator"].visible = row_visible and has_visible_row
+			has_visible_row = has_visible_row or row_visible
+		var tab := tab_container.get_tab_idx_from_control(row_containers[type].get_parent().get_parent())
+		tab_container.set_tab_hidden(tab, not has_visible_row)
 	if tab_container.is_tab_hidden(tab_container.current_tab):
 		for tab in tab_container.get_tab_count():
 			if not tab_container.is_tab_hidden(tab):
 				tab_container.current_tab = tab
 				break
 
-# Una scheda si sblocca proprio con l'ondata finita (min_wave): Sandro lo annuncia.
-# Calcolato dai dati, quindi non dipende dall'ordine dei gestori del segnale di fine ondata.
+# Una scheda si sblocca proprio con l'ondata finita (min_wave): Sandro lo annuncia. Una scheda nascosta perché manca l'oggetto
+# richiesto non conta come novità. Calcolato dai dati, quindi non dipende dall'ordine dei gestori del segnale di fine ondata.
 func has_new_items(wave: int) -> bool:
-	return item_list.any(func(item: Item): return item.data["min_wave"] == wave)
+	return item_list.any(func(item: Item): return item.data["min_wave"] == wave and _requirement_met(item))
 
-func _set_section_expanded(expanded: bool, header: Button, body: Control):
-	body.visible = expanded
-	header.icon = arrow_icon(expanded)
-
-# Triangolo bianco: giù = sezione aperta, destra = sezione chiusa
-func arrow_icon(expanded: bool) -> ImageTexture:
-	if not arrow_icons.has(expanded):
-		var img := Image.create(18, 18, false, Image.FORMAT_RGBA8)
-		for i in 9:
-			for j in range(i, 18 - i):
-				img.set_pixelv(Vector2i(j, i + 4) if expanded else Vector2i(i + 4, j), Color.WHITE)
-		arrow_icons[expanded] = ImageTexture.create_from_image(img)
-	return arrow_icons[expanded]
+# Vero se l'oggetto non richiede nulla o l'oggetto richiesto (id nella colonna requires) è stato acquistato almeno una volta
+func _requirement_met(item: Item) -> bool:
+	var required: String = item.data.get("requires", "")
+	if required == "":
+		return true
+	return item_list.any(func(other: Item): return other.data["id"] == required and other.purchases > 0)
 
 # Fine ondata: ogni oggetto conosce l'ondata appena finita (sblocchi, attese e prezzi dipendono da lei);
 # gli oggetti temporanei attivi perdono un'ondata, a zero il loro effetto viene tolto
@@ -237,6 +218,7 @@ func _refresh_items():
 		var group: String = item.data.get("group", "")
 		item.credit_purchases = group_purchases[group] if group != "" else -1
 	for item: Item in item_list:
+		item.requirement_met = _requirement_met(item)
 		item.useless_text = _restore_block(item)
 		item.useless = item.useless_text != ""
 		item.refresh(Global.currency)
@@ -251,14 +233,16 @@ func _restore_block(item: Item) -> String:
 	return Item.restore_block(item.effective_bonus(), item.data["sub_category"], partner.max_shield, partner.shield, partner.max_hp, partner.hp)
 
 func _purchase_item(item: Item):
-	if not item.can_buy(Global.currency):
+	if not item.can_buy(Global.currency) or not _requirement_met(item):
 		return
 	var cost := item.price() # prima del conteggio: il prezzo dipende dagli acquisti già fatti
 	item.purchases += 1
 	item.bought_wave = item.wave
-	# Copia con la quota di ripristino di ora (il premio Entrambi cambia con l'ondata)
+	# Copia con la quota effettiva della pausa corrente
 	var data: Dictionary = item.get_data().duplicate()
 	data["bonus"] = item.effective_bonus()
+	if data["effect"] == "ability":
+		data["ability_level"] = item.purchases
 	item.waves_left = data["duration"]
 	# Il cambio di valuta aggiorna tutte le schede, compreso il contatore di questa
 	Global.currency -= cost
@@ -271,8 +255,11 @@ func _purchase_item(item: Item):
 			SignalManager.item_target_purchased.emit(data)
 		"Bonus":
 			SignalManager.item_bonus_purchased.emit(data)
+	# Comprare un oggetto può far comparire i bonus che lo richiedono
+	_update_visibility()
 
 func load_item_file():
+	var catalog := AbilityCatalog.load_definitions()
 	var file = FileAccess.open("res://Files/item_list.csv", FileAccess.READ)
 	var item_scene: PackedScene = load("res://Objects/Items/item.tscn")
 	file.get_csv_line(";")
@@ -300,14 +287,26 @@ func load_item_file():
 			"group": columns[16] if columns.size() > 16 else "",
 			"early_bonus": float(columns[17]) if columns.size() > 17 else 0.0,
 			"full_from_wave": int(columns[18]) if columns.size() > 18 else 0,
+			"requires": columns[19] if columns.size() > 19 else "",
 		}
-		if not tab_sections.has(row["category"]):
+		if not row_containers.has(row["category"]):
 			push_warning("item_list.csv: categoria sconosciuta '%s' per %s, riga ignorata" % [row["category"], row["id"]])
 			continue
 
+		var item_image: Texture2D = get_image(columns[7])
+		if row["effect"] == "ability":
+			if not catalog.has(row["id"]):
+				push_warning("abilities.csv: definizione mancante per %s, scheda ignorata" % row["id"])
+				continue
+			var definition: Dictionary = catalog[row["id"]]
+			definition["name"] = row["name"]
+			definition["icon"] = item_image
+			row["ability"] = definition
+			row["max_purchases"] = definition["levels"].size()
+			ability_definitions[row["id"]] = definition
 		var item: Item = item_scene.instantiate()
 		item.init_nodes()
-		item.setup(row, get_image(columns[7]), Global.currency)
+		item.setup(row, item_image, Global.currency)
 		item_list.append(item)
 
 # Il CSV indica un file di Assets/Icons/ oppure un percorso res:// completo

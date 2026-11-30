@@ -17,6 +17,7 @@ var _material := ShaderMaterial.new()
 
 func _ready():
 	show_percentage = false
+	mouse_filter = Control.MOUSE_FILTER_IGNORE # la barra della nemica sopra la testa non deve bloccare il clic del Racchettone
 	add_theme_stylebox_override("background", StyleBoxEmpty.new())
 	add_theme_stylebox_override("fill", StyleBoxEmpty.new())
 	_material.shader = SHADER

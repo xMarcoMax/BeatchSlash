@@ -21,6 +21,7 @@ BLEND_DIR = os.path.dirname(bpy.data.filepath)
 PROJ = os.path.normpath(os.path.join(BLEND_DIR, "..", "..", "Assets", "Characters", "Player"))
 TMP = tempfile.gettempdir()
 SIZE, ELEV, ORTHO, TARGET_Z = 48, 25.0, 2.2, 0.9
+ROOT_SCALE = globals().get('ROOT_SCALE', 1.0)   # statura: scala uniforme di Root nei render (una ricetta puo' alzarla, es. 1.12)
 DIRY = [180, 0, 90, -90]          # N, S, E, W (rotazione di Root)
 R = math.radians
 scene = bpy.context.scene
@@ -121,7 +122,7 @@ def render_sprites(yaws=DIRY, frame=None, shadow=True):
     h = max(0.0, foot_height() - 0.045); k = max(0.6, 1.15 - 2.4*h)   # ombra più piccola se in aria
     out = []
     for yaw in yaws:
-        root.rotation_euler = (0, 0, R(yaw)); root.scale = (1, 1, 1); bpy.context.view_layer.update()
+        root.rotation_euler = (0, 0, R(yaw)); root.scale = (ROOT_SCALE,)*3; bpy.context.view_layer.update()
         r.use_freestyle = False
         r.filepath = os.path.join(TMP, "_sprite_tmp.png"); bpy.ops.render.render(write_still=True)
         a = grab(r.filepath); op = a[..., 3] > 0.5; rgb = a[..., :3].copy()
@@ -146,13 +147,13 @@ def render_sprites(yaws=DIRY, frame=None, shadow=True):
             # l'ombra la fa il corpo: una chioma voluminosa proiettata diventerebbe un grande semicerchio
             hid = [o for o in bpy.data.objects if o.name in SHADOW_HIDE and not o.hide_render]
             for o in hid: o.hide_render = True
-            root.scale = (k, k, 0.002); bpy.context.view_layer.update()
+            root.scale = (k*ROOT_SCALE, k*ROOT_SCALE, 0.002); bpy.context.view_layer.update()
             bpy.ops.render.render(write_still=True)
-            sm = grab(r.filepath)[..., 3] > 0.5; root.scale = (1, 1, 1)
+            sm = grab(r.filepath)[..., 3] > 0.5; root.scale = (ROOT_SCALE,)*3
             for o in hid: o.hide_render = False
             sh = sm & ~body; rgb[sh] = SHADOW_RGB; alpha[sh] = SHADOW_A
         f = np.concatenate([rgb, alpha[..., None]], axis=2); f[alpha == 0] = 0; out.append(f)
-    root.rotation_euler = (0, 0, 0); root.scale = (1, 1, 1); bpy.context.view_layer.update()
+    root.rotation_euler = (0, 0, 0); root.scale = (ROOT_SCALE,)*3; bpy.context.view_layer.update()
     return out
 
 # ---------- pose ----------

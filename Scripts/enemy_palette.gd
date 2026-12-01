@@ -44,8 +44,11 @@ static func pick() -> Dictionary:
 static func pick_variant(own: Dictionary, hair_names: Array, costume_names: Array) -> Dictionary:
 	var hair = _own_or_named(own.hair, HAIR, hair_names)
 	var costume = _own_or_named(own.costume, COSTUME, costume_names)
-	while costume.name == hair.name:
+	# Bounded: a class without variants (its own look on both) has no other costume to draw
+	var tries := 0
+	while costume.name == hair.name and tries < 20:
 		costume = _own_or_named(own.costume, COSTUME, costume_names)
+		tries += 1
 	return {"hair": hair, "costume": costume}
 
 

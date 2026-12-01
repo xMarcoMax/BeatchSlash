@@ -9,10 +9,16 @@ extends RefCounted
 #frames (SpriteFrames of the class; empty = the base sprites, or the placeholder with placeholder_scale), attack_frame (flirt frame
 #of the key gesture, shown at every attack; -1 = no sync), hair_tones and costume_tones (the three tones painted in the class
 #sprite sheet, comma-separated hex; empty = the base atlas tones: they are what EnemyPalette recolours), kiss_from (where the
-#flying kiss starts at attack_frame, one "x:y" pixel offset from the enemy origin per direction in DIRECTIONS order),
+#flying kiss starts at attack_frame, one "x:y" pixel offset from the enemy origin per direction in DIRECTIONS order; a burst class can
+#list N blocks of 8, heart i using block i),
 #hair_variants and costume_variants (EnemyPalette names a class with its own sprites can take besides its own colours, comma-separated),
 #puff_scale (size of the dust puff over the fallen body; empty = 1), min_group (how many enemies of the class are born together:
-#a class with 2 never appears alone, see `pick`).
+#a class with 2 never appears alone, see `pick`), boss (1 = a boss: never drawn by `pick`, see `pick_boss`; she is the Caposquadra),
+#attack_anim (animation group of the attack; empty = "flirt") and attack_frames (frames of that group where one heart flies, comma-separated;
+#empty = no burst), dead_kiss_frame (frame of `dead_<dir>` where her last, harmless kiss flies at the target; empty or -1 = none),
+#dead_kiss_from (8 "x:y" offsets like kiss_from: her hand in that frame) and dead_linger (seconds she lies on the sand before the puff;
+#empty or 0 = the default of enemy.gd), aura_speed, aura_damage and aura_rate (multipliers of walking speed, attack damage and attack rate that this class gets while a boss
+#is alive; 1 = none) and ability_percent_mult (share of the percentage damage of the abilities that hurts her; 1 = all).
 
 const CATALOG_PATH = "res://Files/enemy_classes.csv"
 const BASE_ID = "base"
@@ -21,10 +27,10 @@ const SPECIAL_FROM_WAVE = 5
 const SPECIAL_FULL_WAVE = 15
 const SPECIAL_CHANCE_FROM = 0.3
 const SPECIAL_CHANCE_TO = 0.5
-const INT_COLUMNS = ["min_wave", "coins", "max_alive", "attack_frame", "min_group"]
+const INT_COLUMNS = ["min_wave", "coins", "max_alive", "attack_frame", "min_group", "boss"]
 #Order of the per-direction columns (as the sprite sheet rows)
 const DIRECTIONS = ["up", "down", "right", "left", "up_right", "up_left", "down_right", "down_left"]
-const FLOAT_COLUMNS = ["weight", "speed", "health_mult", "damage_mult", "attack_time", "knockback_mult", "ring_radius", "placeholder_scale", "puff_scale"]
+const FLOAT_COLUMNS = ["weight", "speed", "health_mult", "damage_mult", "attack_time", "knockback_mult", "ring_radius", "placeholder_scale", "puff_scale", "aura_speed", "aura_damage", "aura_rate", "ability_percent_mult", "dead_linger"]
 
 static var _catalog: Array = []
 
@@ -76,6 +82,13 @@ static func pick(wave: int, alive_counts: Dictionary, first_of_wave: bool, slots
 			return entry
 	return choices.back()
 
+#A boss class chosen at random: her way of attacking (close or from her ring) is decided here, when she is born
+static func pick_boss(wave: int) -> Dictionary:
+	var choices = all().filter(func(entry): return entry.boss > 0 and entry.min_wave <= wave)
+	if choices.is_empty():
+		return base()
+	return choices[randi() % choices.size()]
+
 static func _load() -> Array:
 	var file = FileAccess.open(CATALOG_PATH, FileAccess.READ)
 	if file == null:
@@ -96,9 +109,15 @@ static func _load() -> Array:
 				row[key] = value.to_int()
 			elif key in FLOAT_COLUMNS:
 				row[key] = value.to_float()
+			elif key == "attack_anim":
+				row[key] = value if value != "" else "flirt"
+			elif key == "attack_frames":
+				row[key] = Array(value.split(",", false)).map(func(n): return n.strip_edges().to_int())
 			elif key == "placeholder_tint":
 				row[key] = Color(value) if value != "" else Color.WHITE
-			elif key == "kiss_from":
+			elif key == "dead_kiss_frame":
+				row[key] = value.to_int() if value != "" else -1
+			elif key == "kiss_from" or key == "dead_kiss_from":
 				row[key] = Array(value.split(" ", false)).map(func(pair): return Vector2(pair.get_slice(":", 0).to_float(), pair.get_slice(":", 1).to_float()))
 			elif key.ends_with("_variants"):
 				row[key] = Array(value.split(",", false)).map(func(name): return name.strip_edges())

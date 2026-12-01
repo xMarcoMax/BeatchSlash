@@ -1,9 +1,11 @@
 extends Node
 # STRUMENTO PERMANENTE PER I PLAYTEST: osserva i segnali e il livello senza toccare il gioco e scrive righe "t=<s> EVENTO chiave=valore"
-# su stdout (log del gioco, prefisso [PLAYTEST]) e in append su user://playtest_log.txt, che l'agente legge dopo le prove.
+# su stdout (log del gioco, prefisso [PLAYTEST]) e in append su user://playtest_log.txt, che l'agente legge dopo le prove
+# (la tabella per ondata la stampa Tools/playtest/summarize.py).
 # Si adatta a ogni test: aggiungere o togliere eventi qui (un handler per segnale, tutto con _log()). Se per un test serve strumentare
 # il codice di gioco (un segnale nuovo, una chiamata a PlaytestLog), l'istanza nel codice di gioco si toglie a test finito; questo file resta.
-# Gli eventi attuali servono alla taratura di monete e prezzi (economia per ondata).
+# Eventi: RUN_START, WAVE_START, HIT (con sorgente), KILL, ATTACK, HEALTH, BUY, ABILITY, EXPIRED, WAVE_END + WAVE_SRC, WAVE_ABILITY e
+# WAVE_ENEMIES (righe di dettaglio della stessa ondata), GAME_OVER, RUN_PURCHASES, RUN_LEFT. I lanci non hanno una riga: sono contati.
 
 const LOG_PATH := "user://playtest_log.txt"
 
@@ -12,23 +14,37 @@ var _level = null          # livello in corso (senza tipo: legge i campi di leve
 var _ended := false        # game over già registrato per questa partita
 var _t0 := 0.0
 var _wave := 0
+var _in_wave := false      # tra WAVE_START e WAVE_END (la pausa tra le ondate no)
 var _coins := 0
 var _last_delta := 0       # ultima variazione delle monete (negativa = acquisto)
 var _hp := 0.0
 var _shield := 0.0
 var _pause_spent := 0
+var _pause_t0 := 0.0       # inizio della pausa in corso (fine dell'ondata precedente)
+var _shop_s := 0.0         # secondi di negozio aperto nella pausa in corso
 var _w := {}               # contatori dell'ondata in corso
 var _bought := {}          # acquisti per oggetto nella partita
-var _enemies := {}         # istanza della nemica -> [salute vista l'ultima volta, frame osservati]: un calo di salute è un colpo a segno
+var _uses := {}            # usi per abilità nella partita
+var _seen := {}            # nemiche già viste in questa ondata (id istanza), per sommare la salute iniziale una volta sola
+var _last_src := {}        # id istanza della nemica -> sorgente dell'ultimo danno ricevuto (è quella del colpo che la sconfigge)
+var _player_node = null
+var _melee_on := false
+var _melee_progress := 0.0
 
 
 func _ready() -> void:
+	if not OS.is_debug_build():   # nelle esportazioni il log non scrive nulla
+		set_process(false)
+		return
+	process_mode = Node.PROCESS_MODE_ALWAYS   # misura anche i secondi di pausa
 	_file = FileAccess.open(LOG_PATH, FileAccess.READ_WRITE) if FileAccess.file_exists(LOG_PATH) else FileAccess.open(LOG_PATH, FileAccess.WRITE)
 	if _file:
 		_file.seek_end()
 	get_tree().node_added.connect(_on_node_added)
 	SignalManager.defeated.connect(_on_defeated)
 	SignalManager.attack_target.connect(_on_attack)
+	SignalManager.enemy_damaged.connect(_on_enemy_damaged)
+	SignalManager.ability_used.connect(_on_ability)
 	SignalManager.update_health_shield.connect(_on_health)
 	SignalManager.currency_changed.connect(_on_currency)
 	SignalManager.item_target_purchased.connect(_on_purchase)
@@ -39,7 +55,7 @@ func _ready() -> void:
 	SignalManager.game_over.connect(_on_game_over)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var scene = get_tree().current_scene
 	if _level != null and not is_instance_valid(_level):
 		_level = null
@@ -49,36 +65,77 @@ func _process(_delta: float) -> void:
 		_level = scene if scene != null and scene.has_method("spawn_enemy") and scene.get("target") != null else null
 		if _level != null:
 			_start_run()
-	if _level != null and not _ended and _level.wave != _wave:
+	if _level == null or _ended:
+		return
+	if _level.wave != _wave:
 		_wave_started()
-	if _level != null and not _ended and not _w.is_empty():
-		_poll_enemies()
+	if _in_wave:
+		_track(delta)
+	elif Global.is_in_purchase:
+		_shop_s += delta
 
 
-# Un lancio = una palla di sabbia che entra nell'albero
+# Un lancio = una palla di sabbia normale che entra nell'albero (quelle della Secchiata sono contate a parte: configure_burst le segna prima)
 func _on_node_added(node: Node) -> void:
-	if _level == null or _ended or _w.is_empty():
+	if _level == null or _ended or not _in_wave:
 		return
 	var script: Script = node.get_script()
 	if script != null and script.resource_path.ends_with("projectiles.gd"):
-		_w["throws"] += 1
-		_log("THROW wave=%d n=%d" % [_wave, _w["throws"]])
+		if int(node.get("_burst_damage_percent")) > 0:
+			_w["burst_balls"] += 1
+		else:
+			_w["throws"] += 1
 
 
-# Un colpo a segno = calo di salute di una nemica. Le prime osservazioni si saltano: alla nascita la salute passa dal valore di
-# scena a quello dell'ondata (set_spawn_values) e non è un colpo.
-func _poll_enemies() -> void:
-	var seen := {}
+# Tempi dell'ondata (esclusi pausa e negozio), uso delle abilità, picchi di nemiche e colpi della racchetta
+func _track(delta: float) -> void:
+	if get_tree().paused:
+		_w["paused_s"] += delta
+		return
+	if Global.is_in_purchase or Global.game_over_sequence:
+		return
+	var alive := 0
+	var attackers := 0
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		var id: int = enemy.get_instance_id()
-		var hp: float = enemy.hp
-		var entry: Array = _enemies.get(id, [hp, 0])
-		if entry[1] >= 2 and hp < entry[0]:
-			_w["hits"] += 1
-			_w["dealt"] += entry[0] - hp
-			_log("HIT wave=%d dmg=%d enemy_hp=%d" % [_wave, int(entry[0] - hp), int(hp)])
-		seen[id] = [hp, entry[1] + 1]
-	_enemies = seen
+		if not _seen.has(id):
+			_seen[id] = true
+			_w["hp_total"] += enemy.get_max_health()
+		if enemy.hp > 0:
+			alive += 1
+			if enemy.is_attacking:
+				attackers += 1
+	_w["alive_peak"] = maxi(_w["alive_peak"], alive)
+	_w["attackers_peak"] = maxi(_w["attackers_peak"], attackers)
+	if Global.whistle_left > 0.0:
+		_w["whistle_s"] += delta
+	var abilities = _abilities()
+	if abilities != null:
+		if abilities._shells_left > 0.0:
+			_w["shells_s"] += delta
+		if abilities.fatigue >= abilities.max_fatigue - 0.01:
+			_w["full_s"] += delta
+		for id in abilities.definitions:
+			if abilities.is_ready(id):
+				_w["ready"][id] = _w["ready"].get(id, 0.0) + delta
+	var player = _player()
+	if player != null:
+		var swinging: bool = player.is_attacking and player.attack_kind == "melee"
+		if swinging and (not _melee_on or player._attack_progress < _melee_progress):
+			_w["swings"] += 1
+		_melee_on = swinging
+		_melee_progress = player._attack_progress
+
+
+func _player():
+	if _player_node == null or not is_instance_valid(_player_node):
+		_player_node = get_tree().get_first_node_in_group("player")
+	return _player_node
+
+
+func _abilities():
+	var player = _player()
+	return player.get_node_or_null("BeachAbilities") if player != null else null
 
 
 func _now() -> float:
@@ -93,6 +150,14 @@ func _log(text: String) -> void:
 		_file.flush()
 
 
+# "a:1,b:2" dei contatori non vuoti, "-" se non ce ne sono
+func _kv(counts: Dictionary, format := "%d") -> String:
+	var parts := []
+	for key in counts:
+		parts.append(("%s:" + format) % [key, counts[key]])
+	return ",".join(parts) if not parts.is_empty() else "-"
+
+
 func _target():
 	return _level.target if _level != null else null
 
@@ -105,11 +170,16 @@ func _state() -> String:
 func _start_run() -> void:
 	_t0 = Time.get_ticks_msec() / 1000.0
 	_ended = false
+	_in_wave = false
 	_wave = 0
 	_coins = Global.currency
 	_pause_spent = 0
+	_pause_t0 = 0.0
+	_shop_s = 0.0
 	_bought.clear()
-	_log("RUN_START file=%s" % ProjectSettings.globalize_path(LOG_PATH))
+	_uses.clear()
+	_w = {}
+	_log("RUN_START date=%s file=%s" % [Time.get_datetime_string_from_system(), ProjectSettings.globalize_path(LOG_PATH)])
 
 
 func _wave_started() -> void:
@@ -117,41 +187,102 @@ func _wave_started() -> void:
 	var b = _target()
 	_hp = b.hp
 	_shield = b.shield
+	_seen.clear()
+	_last_src.clear()
+	_in_wave = true
+	_melee_on = false
 	_w = {"coins0": Global.currency, "t0": _now(), "kills": 0, "first_kill": -1.0, "last_kill": -1.0,
 		"attacks": 0, "raw": 0, "morale_lost": 0, "loyalty_lost": 0, "morale_back": 0, "loyalty_back": 0,
-		"throws": 0, "hits": 0, "dealt": 0}
+		"throws": 0, "burst_balls": 0, "swings": 0, "hits": 0, "dealt": 0, "raw_dealt": 0,
+		"src": {}, "kill_src": {}, "kill_cls": {}, "att_cls": {}, "att_raw": {}, "uses": {}, "ready": {},
+		"whistle_s": 0.0, "shells_s": 0.0, "full_s": 0.0, "paused_s": 0.0,
+		"hp_total": 0.0, "alive_peak": 0, "attackers_peak": 0}
 	var mult: float = _level.currency_multiplier
-	_log("WAVE_START wave=%d enemies=%d coins=%d pause_spent=%d coin_mult=%.2f per_kill=%d %s guard_morale=%s guard_loyalty=%s" % [
-		_wave, _level.total_enemies, Global.currency, _pause_spent, mult, roundi(mult * EnemyClasses.base().coins),
-		_state(), str(b.get("guard_shield")), str(b.get("guard_health"))])
+	var player = _player()
+	var abilities = _abilities()
+	var gear := ""
+	if player != null:
+		gear = " ball_dmg=%d melee_dmg=%d throw_lvl=%d melee_lvl=%d move_lvl=%d bucket=%d racket=%d" % [
+			player.damage, player.melee_damage, player.throw_speed_level, player.melee_speed_level, player.speed_level,
+			int(player.has_continuous_fire), int(player.has_melee)]
+	var skills := ""
+	if abilities != null:
+		var levels := {}
+		for id in abilities._levels:
+			levels[id] = abilities._levels[id]
+		skills = " fatigue=%d/%d recovery=%.1f skills=%s" % [int(abilities.fatigue), int(abilities.max_fatigue), abilities.recovery, _kv(levels)]
+	_log("WAVE_START wave=%d enemies=%d coins=%d pause_spent=%d pause_s=%.1f shop_s=%.1f coin_mult=%.2f per_kill=%d %s guard_morale=%s guard_loyalty=%s%s%s" % [
+		_wave, _level.total_enemies, Global.currency, _pause_spent, _now() - _pause_t0 if _pause_t0 > 0.0 else 0.0, _shop_s, mult,
+		roundi(mult * EnemyClasses.base().coins), _state(), str(b.get("guard_shield")), str(b.get("guard_health")), gear, skills])
 	_pause_spent = 0
+	_shop_s = 0.0
 
 
 func _on_defeated(enemy) -> void:
-	if _level == null or _ended:
+	if _level == null or _ended or _w.is_empty():
 		return
 	_w["kills"] += 1
 	if _w["first_kill"] < 0.0:
 		_w["first_kill"] = _now() - _w["t0"]
 	_w["last_kill"] = _now() - _w["t0"]
-	_log_kill.call_deferred(enemy.enemy_class.id)  # dopo che il livello ha accreditato le monete
+	var source: String = _last_src.get(enemy.get_instance_id(), "?")
+	var enemy_class: String = enemy.enemy_class.id
+	_w["kill_src"][source] = _w["kill_src"].get(source, 0) + 1
+	_w["kill_cls"][enemy_class] = _w["kill_cls"].get(enemy_class, 0) + 1
+	_log_kill.call_deferred(enemy_class, source)  # dopo che il livello ha accreditato le monete
 
 
-func _log_kill(enemy_class: String) -> void:
+func _log_kill(enemy_class: String, source: String) -> void:
 	if _level != null:
-		_log("KILL wave=%d n=%d/%d class=%s coins=%d wave_earned=%d" % [_wave, _w["kills"], _level.total_enemies, enemy_class, Global.currency, _level.wave_currency])
+		_log("KILL wave=%d n=%d/%d class=%s src=%s coins=%d wave_earned=%d" % [_wave, _w["kills"], _level.total_enemies, enemy_class, source, Global.currency, _level.wave_currency])
 
 
-func _on_attack(damage, _attacker) -> void:
+# Un colpo a segno = danno a una nemica, con la sorgente (ball, burst, melee, towel). `over` è l'eccesso oltre la salute rimasta.
+func _on_enemy_damaged(enemy, amount, source: String) -> void:
+	if _level == null or _ended or _w.is_empty():
+		return
+	var over := mini(maxi(-int(enemy.hp), 0), int(amount))
+	var dealt := int(amount) - over
+	_last_src[enemy.get_instance_id()] = source
+	_w["hits"] += 1
+	_w["dealt"] += dealt
+	_w["raw_dealt"] += int(amount)
+	var entry: Array = _w["src"].get(source, [0, 0, 0])
+	_w["src"][source] = [entry[0] + 1, entry[1] + dealt, entry[2] + over]
+	_log("HIT wave=%d src=%s dmg=%d over=%d enemy_hp=%d" % [_wave, source, dealt, over, maxi(int(enemy.hp), 0)])
+
+
+func _on_attack(damage, attacker) -> void:
 	if _level == null or _ended or Global.game_over_sequence:
 		return
+	var enemy_class := "?"
+	if attacker != null and is_instance_valid(attacker) and attacker.get("enemy_class") != null:
+		enemy_class = attacker.enemy_class.id
 	_w["attacks"] += 1
 	_w["raw"] += damage
-	_log("ATTACK wave=%d raw=%s %s" % [_wave, str(damage), _state()])
+	_w["att_cls"][enemy_class] = _w["att_cls"].get(enemy_class, 0) + 1
+	_w["att_raw"][enemy_class] = _w["att_raw"].get(enemy_class, 0) + int(damage)
+	_log("ATTACK wave=%d class=%s raw=%s %s" % [_wave, enemy_class, str(damage), _state()])
+
+
+func _on_ability(id: String, level: int, fatigue_left: float) -> void:
+	if _level == null or _ended:
+		return
+	_uses[id] = _uses.get(id, 0) + 1
+	var abilities = _abilities()
+	var max_fatigue := int(abilities.max_fatigue) if abilities != null else 0
+	var alive := 0
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if enemy.hp > 0:
+			alive += 1
+	if _in_wave:
+		_w["uses"][id] = _w["uses"].get(id, 0) + 1
+	_log("ABILITY wave=%d phase=%s id=%s level=%d fatigue_left=%d/%d alive=%d n=%d" % [
+		_wave, "wave" if _in_wave else "pause", id, level, int(fatigue_left), max_fatigue, alive, _uses[id]])
 
 
 func _on_health(hp, shield) -> void:
-	if _level == null or _ended:
+	if _level == null or _ended or _w.is_empty():
 		return
 	var d_hp = hp - _hp
 	var d_sh = shield - _shield
@@ -191,15 +322,37 @@ func _on_expired(data: Dictionary) -> void:
 
 
 func _on_wave_end(wave: int) -> void:
-	if _level == null or _ended or _w.is_empty():
+	if _level == null or _ended or _w.is_empty() or not _in_wave:
 		return
+	_in_wave = false
+	_pause_t0 = _now()
 	var earned: int = _level.wave_currency
 	var bonus: int = Global.currency - _w["coins0"] - earned   # nessun acquisto durante l'ondata
-	_log("WAVE_END wave=%d enemies=%d kills=%d duration=%.1f first_kill=%.1f last_kill=%.1f earned_kills=%d bonus_rate=%.2f clean_rate=%.2f bonus=%d income=%d coins_start=%d coins_now=%d coin_mult=%.2f attacks=%d raw_damage=%d morale_lost=%d loyalty_lost=%d throws=%d hits=%d accuracy=%d%% damage_dealt=%d %s" % [
-		wave, _level.total_enemies, _w["kills"], _now() - _w["t0"], _w["first_kill"], _w["last_kill"], earned,
+	var duration: float = _now() - _w["t0"]
+	var ball: Array = _w["src"].get("ball", [0, 0, 0])
+	_log("WAVE_END wave=%d enemies=%d kills=%d duration=%.1f active=%.1f paused=%.1f first_kill=%.1f last_kill=%.1f earned_kills=%d bonus_rate=%.2f clean_rate=%.2f bonus=%d income=%d coins_start=%d coins_now=%d coin_mult=%.2f attacks=%d raw_damage=%d morale_lost=%d loyalty_lost=%d throws=%d ball_hits=%d accuracy=%d%% hits=%d damage_dealt=%d %s" % [
+		wave, _level.total_enemies, _w["kills"], duration, duration - _w["paused_s"], _w["paused_s"], _w["first_kill"], _w["last_kill"], earned,
 		_level.wave_bonus_rate(), _level.wave_clean_bonus_rate(), bonus, earned + bonus, _w["coins0"], Global.currency, _level.currency_multiplier,
 		_w["attacks"], int(_w["raw"]), int(_w["morale_lost"]), int(_w["loyalty_lost"]),
-		_w["throws"], _w["hits"], roundi(100.0 * _w["hits"] / maxi(_w["throws"], 1)), int(_w["dealt"]), _state()])
+		_w["throws"], ball[0], roundi(100.0 * ball[0] / maxi(_w["throws"], 1)), _w["hits"], int(_w["dealt"]), _state()])
+	var src_text := []
+	for source in _w["src"]:
+		var entry: Array = _w["src"][source]
+		src_text.append("%s:%d/%d/%d" % [source, entry[0], entry[1], entry[2]])
+	_log("WAVE_SRC wave=%d burst_balls=%d swings=%d raw_dealt=%d overkill=%d by_src(hits/dmg/over)=%s" % [
+		wave, _w["burst_balls"], _w["swings"], _w["raw_dealt"], _w["raw_dealt"] - int(_w["dealt"]),
+		",".join(src_text) if not src_text.is_empty() else "-"])
+	var abilities = _abilities()
+	var ready_s := {}
+	for id in _w["ready"]:
+		ready_s[id] = snappedf(_w["ready"][id], 0.1)
+	var fatigue_now := ""
+	if abilities != null:
+		fatigue_now = " fatigue=%d/%d" % [int(abilities.fatigue), int(abilities.max_fatigue)]
+	_log("WAVE_ABILITY wave=%d uses=%s whistle_s=%.1f shells_s=%.1f full_s=%.1f ready_s=%s%s" % [
+		wave, _kv(_w["uses"]), _w["whistle_s"], _w["shells_s"], _w["full_s"], _kv(ready_s, "%.1f"), fatigue_now])
+	_log("WAVE_ENEMIES wave=%d hp_total=%d alive_peak=%d attackers_peak=%d kills_by_class=%s kills_by_src=%s attacks_by_class=%s raw_by_class=%s" % [
+		wave, int(_w["hp_total"]), _w["alive_peak"], _w["attackers_peak"], _kv(_w["kill_cls"]), _kv(_w["kill_src"]), _kv(_w["att_cls"]), _kv(_w["att_raw"])])
 
 
 func _on_game_over(_last_attacker) -> void:
@@ -208,4 +361,6 @@ func _on_game_over(_last_attacker) -> void:
 	_log("GAME_OVER wave=%d kills_wave=%d/%d defeated_total=%d points=%d coins=%d %s" % [
 		_wave, _w.get("kills", 0), _level.total_enemies, _level.defeated_total, _level.points, Global.currency, _state()])
 	_log("RUN_PURCHASES %s" % str(_bought))
+	_log("RUN_ABILITY_USES %s" % _kv(_uses))
+	_in_wave = false
 	_ended = true

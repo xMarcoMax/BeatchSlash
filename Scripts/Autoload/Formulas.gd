@@ -1,9 +1,9 @@
 extends Node
 
 # Crescita per ondata, con n = ondata - 1 (l'ondata 1 vale esattamente la base). Valori da ritoccare dopo le prove.
-const ENEMIES_PER_WAVE = 0.6    # nemiche in più a ogni ondata (lineare, senza tetto)
+const ENEMIES_PER_WAVE = 0.8    # nemiche in più a ogni ondata (lineare, senza tetto)
 const HEALTH_LINEAR = 0.06      # salute: crescita lineare
-const HEALTH_QUADRATIC = 0.002  # salute: termine che accelera la crescita nelle ondate avanzate
+const HEALTH_QUADRATIC = 0.003  # salute: termine che accelera la crescita nelle ondate avanzate
 const DAMAGE_LINEAR = 0.05      # danno: cresce più piano della salute
 
 func calculate(type, wave_real, base):
@@ -17,6 +17,16 @@ func calculate(type, wave_real, base):
 			return ceili(base * (1.0 + DAMAGE_LINEAR * n))
 	push_error("Formulas.calculate: tipo sconosciuto '%s'" % type)
 	return base
+
+# Intervallo tra due nascite nelle ondate con tante nemiche (secondi): 1,5 fino all'ondata 4, 1,0 all'ondata 8, 0,8 dalla 20 in poi
+const SPAWN_INTERVAL_START = 1.5
+const SPAWN_INTERVAL_MID = 1.0
+const SPAWN_INTERVAL_END = 0.8
+
+func spawn_interval(wave_real) -> float:
+	if wave_real <= 8:
+		return lerpf(SPAWN_INTERVAL_START, SPAWN_INTERVAL_MID, clampf((wave_real - 4) / 4.0, 0.0, 1.0))
+	return lerpf(SPAWN_INTERVAL_MID, SPAWN_INTERVAL_END, clampf((wave_real - 8) / 12.0, 0.0, 1.0))
 
 # 8 direzioni degli sprite: diagonale se l'asse minore supera tan(22.5°) di quello maggiore.
 func direction_name(v: Vector2) -> String:

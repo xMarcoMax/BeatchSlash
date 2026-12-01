@@ -44,7 +44,7 @@ func _process(delta: float):
 	click_flash = maxf(click_flash - delta, 0.0)
 	var flashing := click_flash > 0.0
 	var brightness := 1.0
-	if flashing or (ready and is_pressed()):
+	if flashing or controller.aiming == ability_id or (ready and is_pressed()):
 		brightness = 1.45
 	elif ready and is_hovered():
 		brightness = 1.2

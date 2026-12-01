@@ -6,7 +6,8 @@ signal purchase_requested(item: Item)
 
 # Prezzo del CSV maggiorato del 15% a ogni passo composto: per gli oggetti con massimo un passo è un livello già
 # comprato, per gli altri un multiplo di 5 ondate finite. Il risultato è arrotondato a multipli di 5.
-const PRICE_GROWTH := 0.15
+const PRICE_GROWTH := 0.15        # per livello già comprato (oggetti con massimo e potenziamenti delle abilità)
+const PRICE_WAVE_GROWTH := 0.20   # ogni PRICE_WAVE_STEP ondate (oggetti acquistabili sempre)
 const PRICE_WAVE_STEP := 5
 const PRICE_ROUNDING := 5
 
@@ -71,7 +72,8 @@ func price() -> int:
 	if data.get("effect", "") == "ability" and purchases > 0:
 		base_price = data["ability"]["upgrade_price"]
 		steps = purchases - 1
-	var raw := base_price * pow(1.0 + PRICE_GROWTH, steps)
+	var growth := PRICE_GROWTH if (data["max_purchases"] > 0 or (data.get("effect", "") == "ability" and purchases > 0)) else PRICE_WAVE_GROWTH
+	var raw := base_price * pow(1.0 + growth, steps)
 	return roundi(raw / PRICE_ROUNDING) * PRICE_ROUNDING
 
 # Ondate che mancano per l'attesa data da "every" (acquistabile solo nelle pause dopo un'ondata multipla di N)

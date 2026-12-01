@@ -30,8 +30,10 @@ var hp_value
 var shield_value
 var abilities: BeachAbilities
 var hovered_ability := ""
+var cooldown_label: Label
 
 func _ready():
+	_add_cooldown_label()
 	SignalManager.update_health_shield.connect(set_values)
 	SignalManager.update_max_health_shield.connect(set_max_values)
 	SignalManager.currency_changed.connect(set_currency)
@@ -42,6 +44,7 @@ func _process(delta):
 	health_value.text = "%d / %d" % [ceili(hp_value), health_bar.max_value]
 	shield_value_label.text = "%d / %d" % [ceili(shield_value), shield_bar.max_value]
 	if is_instance_valid(abilities):
+		_show_fatigue_ui(abilities)
 		fatigue_bar.max_value = abilities.max_fatigue
 		fatigue_bar.value = abilities.fatigue
 		fatigue_value.text = "%d / %d" % [floori(abilities.fatigue), abilities.max_fatigue]
@@ -51,6 +54,8 @@ func _process(delta):
 		else:
 			ability_title.text = "%s - %d Fatica" % [abilities.definitions[hovered_ability]["name"], abilities.definitions[hovered_ability]["cost"]]
 			ability_description.text = abilities.describe(hovered_ability)
+			var left := abilities.cooldown_left(hovered_ability)
+			cooldown_label.text = str(ceili(left)) if left > 0.0 else ""
 			ability_tooltip.show()
 			var center := ability_tray.global_position.x + ability_tray.size.x * 0.5
 			var tooltip_width := ability_tooltip.size.x
@@ -59,6 +64,7 @@ func _process(delta):
 
 func bind_abilities(controller: BeachAbilities):
 	abilities = controller
+	_show_fatigue_ui(controller)
 	for id in abilities.definitions:
 		var slot := Control.new()
 		slot.custom_minimum_size = Vector2(31, 31)
@@ -71,6 +77,29 @@ func bind_abilities(controller: BeachAbilities):
 		button.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		button.mouse_entered.connect(_show_ability_tooltip.bind(id))
 		button.mouse_exited.connect(_hide_ability_tooltip.bind(id))
+
+# Fatigue bar and ability beam appear with the first ability bought; before that the bottom band shows only morale and loyalty
+func _show_fatigue_ui(controller: BeachAbilities):
+	fatigue_bar.get_parent().visible = controller.has_any()
+	ability_tray.visible = controller.has_any()
+
+# Seconds left until the hovered ability can be used again, on the right of the tooltip title
+func _add_cooldown_label():
+	var text: VBoxContainer = ability_title.get_parent()
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(row)
+	text.move_child(row, 0)
+	text.remove_child(ability_title)
+	row.add_child(ability_title)
+	ability_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cooldown_label = Label.new()
+	cooldown_label.theme_type_variation = ability_title.theme_type_variation
+	cooldown_label.add_theme_color_override("font_color", Color(0.72, 0.9, 0.92))
+	cooldown_label.add_theme_constant_override("outline_size", 0)
+	cooldown_label.add_theme_font_size_override("font_size", 16)
+	cooldown_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(cooldown_label)
 
 func _show_ability_tooltip(id: String):
 	if abilities.is_owned(id):

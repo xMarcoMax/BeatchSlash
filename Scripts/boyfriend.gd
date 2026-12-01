@@ -150,6 +150,10 @@ func _apply_bonus(data: Dictionary):
 	show_change(hp - hp_before, HEALTH_TEXT_COLOR, side)
 	SignalManager.update_health_shield.emit(hp, shield)
 
+#Refills a share of both bars (the reward for a fallen boss), with the usual floating numbers
+func restore_bars(fraction: float):
+	_apply_bonus({"category": "Target", "effect": "restore", "sub_category": "Both", "bonus": fraction})
+
 #A temporary guard ran out of waves
 func _on_item_expired(data: Dictionary):
 	if data["category"] != "Target" or data["effect"] != "guard":

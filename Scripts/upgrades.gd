@@ -85,7 +85,7 @@ func _on_wave_finished(wave: int):
 		return
 	var text := NEW_ITEMS
 	if price_rise:
-		text = (PRICE_RISE_NEW_ITEMS if new_items else PRICE_RISE) % roundi(Item.PRICE_GROWTH * 100.0)
+		text = (PRICE_RISE_NEW_ITEMS if new_items else PRICE_RISE) % roundi(Item.PRICE_WAVE_GROWTH * 100.0)
 	balloon.say(text, NEW_ITEMS_TIME if new_items else PRICE_RISE_TIME, PRICE_RISE_FONT_SIZE)
 
 func _on_item_purchased(_data):

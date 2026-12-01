@@ -79,6 +79,12 @@ var game_over_pose = ""
 var scripted = false
 #Row of Files/enemy_classes.csv (EnemyClasses): set by set_spawn_values, the base class otherwise
 var enemy_class: Dictionary
+#A boss is alive: this enemy gets the aura bonuses of her class (EnemyClasses aura_*); a ring on the sand shows it
+var aura_on := false
+#Hearts of the current burst not thrown yet: indexes into enemy_class.attack_frames
+var burst_pending: Array = []
+#Her fall still has to throw the last kiss (EnemyClasses dead_kiss_frame)
+var dead_kiss_pending := false
 
 #Set target and initial hp bar value
 func _ready():
@@ -93,11 +99,16 @@ func _ready():
 		look = EnemyPalette.pick()
 	EnemyPalette.apply(hit_material, look)
 	animations.material = hit_material
+	animations.frame_changed.connect(_on_frame_changed)
 	SignalManager.enemy_attacking.connect(_on_enemy_attacking)
 	SignalManager.enemy_left_target.connect(_on_enemy_left_target)
 
 func _process(delta):
 	flash_left = maxf(flash_left - delta, 0.0)
+	var aura = _boss_aura()
+	if aura != aura_on:
+		aura_on = aura
+		queue_redraw()
 	hit_material.set_shader_parameter("flash", 1.0 if flash_left > 0.0 else 0.0)
 	health.text = "Salute: 0" if hp <= 0 else "Salute: "+str(hp)
 	progress_bar.value = hp
@@ -118,25 +129,87 @@ func set_healthbar_color():
 		progress_bar.liquid_color = Color(0.88, 0.12, 0.18)
 
 #Melee: the damage lands at once; from the ring: a flying kiss carries it to the target.
-#With `attack_frame` the flirt jumps to its key gesture (blown kiss...) at every attack: one flirt cycle lasts attack_time
+#With `attack_frame` the attack animation jumps to its key gesture (blown kiss...) at every attack: one cycle lasts attack_time.
+#A burst class (`attack_frames`) plays its group from frame 0 and throws one heart at each of those frames (see _on_frame_changed)
 func attack():
-	if Global.whistle_left > 0.0 or Global.game_over_sequence:
+	if (Global.whistle_left > 0.0 and not is_boss()) or Global.game_over_sequence:
+		return
+	if is_burst():
+		burst_pending = range(enemy_class.attack_frames.size())
+		animations.play(_attack_anim_name())
+		animations.set_frame_and_progress(0, 0.0)
+		attack_cooldown.start(enemy_class.attack_time / (enemy_class.aura_rate if aura_on else 1.0))
 		return
 	if enemy_class.attack_frame >= 0:
-		animations.play("flirt_" + Formulas.direction_name(target.position - position))
+		animations.play(_attack_anim_name())
 		animations.frame = enemy_class.attack_frame
+	var dealt = _attack_damage()
 	if attacks_from_ring():
-		KissProjectile.launch(self, target, damage)
+		KissProjectile.launch(self, target, dealt)
 	else:
-		SignalManager.attack_target.emit(damage, self)
-	attack_cooldown.start()
+		SignalManager.attack_target.emit(dealt, self)
+	attack_cooldown.start(enemy_class.attack_time / (enemy_class.aura_rate if aura_on else 1.0))
 
-#Where her flying kiss starts: the hand stretched out in the attack frame for the direction she faces (EnemyClasses kiss_from)
-func kiss_offset() -> Vector2:
+func _attack_damage() -> int:
+	return ceili(snappedf(damage * enemy_class.aura_damage, 0.001)) if aura_on else damage
+
+func is_burst() -> bool:
+	return not enemy_class.attack_frames.is_empty()
+
+#Attack animation of this direction: the class group, or "flirt" when its sprites do not have that group
+func _attack_anim_name() -> String:
+	var group: String = enemy_class.attack_anim
+	var dir = Formulas.direction_name(target.position - position)
+	if group != "flirt" and not animations.sprite_frames.has_animation(group + "_" + dir):
+		group = "flirt"
+	return group + "_" + dir
+
+#Each frame of the attack group listed in `attack_frames` throws its heart once; a skipped frame throws it at the next one.
+#Nothing flies once she is dead, the game over scene runs or she stopped attacking
+func _on_frame_changed():
+	if dead_kiss_pending:
+		_dead_kiss_check()
+	if burst_pending.is_empty():
+		return
+	if hp <= 0 or Global.game_over_sequence or not is_attacking or not _in_attack_anim():
+		burst_pending.clear()
+		return
+	for index in burst_pending.duplicate():
+		if enemy_class.attack_frames[index] <= animations.frame:
+			burst_pending.erase(index)
+			KissProjectile.launch(self, target, _attack_damage(), index)
+
+#Her last kiss: from the frame `dead_kiss_frame` of the fall (or the first one after it) a harmless heart flies to the target
+func _dead_kiss_check():
+	var anim = String(animations.animation)
+	if hp > 0 or not anim.begins_with("dead_"):
+		return
+	if animations.frame < enemy_class.dead_kiss_frame:
+		return
+	dead_kiss_pending = false
+	if Global.game_over_sequence:
+		return
+	var offsets: Array = enemy_class.dead_kiss_from
+	var count = EnemyClasses.DIRECTIONS.size()
+	var offset = KissProjectile.FROM_OFFSET
+	var dir = EnemyClasses.DIRECTIONS.find(anim.trim_prefix("dead_"))
+	if offsets.size() >= count and dir >= 0:
+		offset = offsets[dir]
+	KissProjectile.launch_harmless(self, target, offset)
+
+func _in_attack_anim() -> bool:
+	var name = String(animations.animation)
+	return name.begins_with(enemy_class.attack_anim + "_") or name.begins_with("flirt_")
+
+#Where her flying kiss starts: the hand stretched out in the attack frame for the direction she faces (EnemyClasses kiss_from).
+#A burst class can have one block of 8 offsets per heart: heart `index` uses block `index` (the last one when there are fewer)
+func kiss_offset(index := 0) -> Vector2:
 	var offsets: Array = enemy_class.get("kiss_from", [])
-	if offsets.size() < EnemyClasses.DIRECTIONS.size():
+	var count = EnemyClasses.DIRECTIONS.size()
+	if offsets.size() < count:
 		return KissProjectile.FROM_OFFSET
-	return offsets[EnemyClasses.DIRECTIONS.find(Formulas.direction_name(target.position - position))]
+	var block = mini(index, offsets.size() / count - 1)
+	return offsets[block * count + EnemyClasses.DIRECTIONS.find(Formulas.direction_name(target.position - position))]
 
 #Classes that attack from their own wider ring and never through the target's hit zone
 func attacks_from_ring() -> bool:
@@ -144,7 +217,7 @@ func attacks_from_ring() -> bool:
 
 #Follow the path to the target, going around obstacles and other enemies
 func _physics_process(delta):
-	var frozen := hp > 0 and Global.whistle_left > 0.0 and not Global.game_over_sequence
+	var frozen := hp > 0 and Global.whistle_left > 0.0 and not Global.game_over_sequence and not is_boss()
 	attack_cooldown.paused = frozen
 	if Global.game_over_sequence:
 		velocity = Vector2.ZERO
@@ -156,7 +229,7 @@ func _physics_process(delta):
 	if frozen:
 		velocity = Vector2.ZERO
 		knockback = knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
-		animations.pause()
+		_play_frozen_pose()
 		return
 	if attacks_from_ring() and hp > 0 and not is_nan(slot_angle):
 		# Attacks once on her slot, keeps attacking unless pushed RING_LEAVE_DISTANCE away from it
@@ -166,12 +239,50 @@ func _physics_process(delta):
 		velocity = Vector2.ZERO
 		stuck_time = 0.0
 	else:
-		velocity = _steer(delta) * speed * shells_slow_multiplier
+		velocity = _steer(delta) * _walk_speed()
 	knockback = knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
 	velocity += knockback
 	move_and_slide()
 	blocked_normal = get_slide_collision(0).get_normal() if get_slide_collision_count() > 0 else Vector2.ZERO
 	update_animation(delta)
+
+#Walking speed with the conchs slow-down and the boss aura
+func _walk_speed() -> float:
+	return speed * shells_slow_multiplier * (enemy_class.aura_speed if aura_on else 1.0)
+
+func is_boss() -> bool:
+	return enemy_class.boss > 0
+
+#True while another enemy of a boss class is alive
+func _boss_aura() -> bool:
+	if is_boss() or hp <= 0:
+		return false
+	for boss in get_tree().get_nodes_in_group("boss"):
+		if boss.hp > 0:
+			return true
+	return false
+
+#Damage of an ability that works on a share of the maximum health; a boss takes only a part of it (EnemyClasses ability_percent_mult)
+func percent_damage(percent: int) -> int:
+	return floori(get_max_health() * percent * enemy_class.ability_percent_mult / 100.0)
+
+#Ring on the sand under an enemy that has the boss aura
+func _draw():
+	if aura_on:
+		var feet: Vector2 = $CollisionShape2D.position
+		draw_set_transform(feet, 0.0, Vector2(1.0, 0.42))
+		draw_circle(Vector2.ZERO, 62.0, Color(1.0, 0.31, 0.66, 0.22))
+		draw_arc(Vector2.ZERO, 62.0, 0.0, TAU, 40, Color(1.0, 0.31, 0.66, 0.85), 5.0, true)
+
+#Whistle: every living enemy stands in her blush pose (the one of the game over scene) looking at the player, wherever the player walks.
+#Only a new direction starts the animation again, so it keeps its own pace
+func _play_frozen_pose():
+	var player = get_tree().get_first_node_in_group("player")
+	var look = (player.global_position if player else target.global_position) - global_position
+	animations.speed_scale = 1.0
+	var pose := "blush_" + Formulas.direction_name(look)
+	if animations.animation != pose:
+		animations.play(pose)
 
 #Direction to the next waypoint of the path to the slot (straight to the slot while the path is unavailable), pushed away from nearby enemies
 func _steer(delta) -> Vector2:
@@ -182,7 +293,7 @@ func _steer(delta) -> Vector2:
 			stuck_remaining = _path_remaining()
 		stuck_time += delta
 		if stuck_time > STUCK_TIME:
-			if stuck_remaining - _path_remaining() < speed * shells_slow_multiplier * stuck_time * STUCK_PROGRESS_RATIO:
+			if stuck_remaining - _path_remaining() < _walk_speed() * stuck_time * STUCK_PROGRESS_RATIO:
 				_choose_slot(slot_angle)
 				repath_timer = 0.0
 				# Waiting and not getting anywhere (jammed in the crowd): stop instead of shuffling
@@ -298,19 +409,27 @@ func update_animation(delta):
 		animations.play((game_over_pose if game_over_pose != "" else "idle") + "_" + Formulas.direction_name(to_target))
 		return
 	var moved = get_real_velocity() - knockback
-	var walking_speed = speed * shells_slow_multiplier
+	var walking_speed = _walk_speed()
 	# Smoothed so sliding jitter does not flip walk/idle or the facing direction every frame
 	move_speed = lerpf(move_speed, moved.length(), 1.0 - exp(-MOTION_SMOOTHING * delta))
 	if moved.length() > walking_speed * 0.1:
 		facing = moved.normalized() if facing == Vector2.ZERO else facing.lerp(moved.normalized(), 1.0 - exp(-MOTION_SMOOTHING * delta))
 	if is_attacking:
 		animations.speed_scale = 1.0
-		animations.play("flirt_" + Formulas.direction_name(to_target))
+		var attack_anim = _attack_anim_name()
+		if is_burst() and animations.animation != attack_anim and _in_attack_anim():
+			# Direction changed mid-burst: the new animation goes on from the same frame and progress
+			var frame = animations.frame
+			var progress = animations.frame_progress
+			animations.play(attack_anim)
+			animations.set_frame_and_progress(frame, progress)
+		else:
+			animations.play(attack_anim)
 	elif move_speed < walking_speed * 0.1 or facing == Vector2.ZERO:
 		animations.speed_scale = 1.0
 		animations.play("idle_" + Formulas.direction_name(to_target))
 	else:
-		animations.speed_scale = shells_slow_multiplier
+		animations.speed_scale = _walk_speed() / speed
 		animations.play("walk_" + Formulas.direction_name(facing))
 
 #Set useful values for the enemy: health and damage of the base enemy at this wave, scaled by her class (EnemyClasses row; the base class when empty)
@@ -319,6 +438,8 @@ func set_spawn_values(target_body, hp_value, damage_value, class_data := {}):
 	if not class_data.is_empty():
 		enemy_class = class_data
 	speed = enemy_class.speed
+	if enemy_class.boss > 0:
+		add_to_group("boss")
 	hp = roundi(hp_value * enemy_class.health_mult)
 	# snapped: 5 * 0.8 must give 4, not 5 through a float error
 	damage = ceili(snappedf(damage_value * enemy_class.damage_mult, 0.001))
@@ -357,10 +478,11 @@ static func _placeholder_frames_from(source: SpriteFrames) -> SpriteFrames:
 
 #Damage with a white flash, a small push away from the hit and a short stun (no stun while flirting, so the attack is not cancelled).
 #`push` scales the push of the weapon: 1 = the full HIT_KNOCKBACK (melee), less for the light sand ball
-func take_damage(amount, from_direction = Vector2.ZERO, push := 1.0):
+func take_damage(amount, from_direction = Vector2.ZERO, push := 1.0, source := ""):
 	if hp <= 0:
 		return
 	hp -= amount
+	SignalManager.enemy_damaged.emit(self, amount, source)
 	Sfx.play(Sfx.ENEMY_DEFEAT if hp <= 0 else Sfx.ENEMY_HIT)
 	FloatingText.spawn(get_parent(), position + FloatingText.HEAD_OFFSET, "-%d" % amount, DAMAGE_TEXT_COLOR)
 	flash_left = HIT_FLASH_TIME
@@ -370,7 +492,7 @@ func take_damage(amount, from_direction = Vector2.ZERO, push := 1.0):
 	elif not is_attacking:
 		stun_left = HIT_STUN_TIME
 
-#Fall on the sand facing the direction she was looking at, then puff away after DEAD_LINGER_TIME
+#Fall on the sand facing the direction she was looking at, then puff away after `dead_linger` of her class (DEAD_LINGER_TIME by default)
 func dead():
 	var looking = target.position - position if is_attacking or facing == Vector2.ZERO else facing
 	velocity = Vector2.ZERO
@@ -378,8 +500,9 @@ func dead():
 	animations.speed_scale = 1.0
 	$CollisionShape2D.set_deferred("disabled", true)
 	progress_bar.hide()
+	dead_kiss_pending = enemy_class.dead_kiss_frame >= 0
 	animations.play("dead_" + Formulas.direction_name(looking))
-	dead_timer.start(DEAD_LINGER_TIME)
+	dead_timer.start(enemy_class.dead_linger if enemy_class.dead_linger > 0.0 else DEAD_LINGER_TIME)
 	SignalManager.defeated.emit(self)
 
 #Puff of dust over the body, then delete the dead enemy

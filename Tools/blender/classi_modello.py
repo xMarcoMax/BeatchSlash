@@ -36,6 +36,11 @@ PRESERVE_VOLUME = False  # Armature del corpo con conservazione del volume (gomi
 STRAP_HALF = 20          # fasce con mezza larghezza fino a questa (px del concept) valgono anche sulle spalle
 HEAD_FIT = False        # True: la chioma usa la scala della testa (attaccatura-mento) allineata alla testa della base
 CHIN_ROW = None          # riga del mento nel concept della classe, se il rilevamento automatico sbaglia (collo largo)
+HAIRLINE_ROW = None      # riga dell'attaccatura nel concept della classe, se il rilevamento sbaglia (tiara o gioielli letti come pelle)
+HAIR_XY_SCALE = 1.0      # chioma dal concept piu' larga (x) e profonda (y, meta' dell'effetto): concept con la testa piu' piccola di quella chibi della base
+KEEP_BASE_HAIR = False   # True: chioma e ciocche della nemica base (file copia di nemica.blend), ricolorate dalla palette; la fase 'hair' non rifa nulla
+BODY_LENGTHEN = 1.0      # statura: corpo dal collo in giu' (gambe, busto, braccia) piu' lungo in z; testa e chioma sul cranio restano quelle della base
+NECK_Z = 1.30            # quota del collo nella base: sotto si allunga, sopra si trasla
 
 
 def girl_face_rows(cc):
@@ -43,6 +48,7 @@ def girl_face_rows(cc):
     una bocca aperta (denti bianchi, labbra scure) restringe la pelle solo per poche righe e non va presa per il mento"""
     c = int(round(cc.cf)); col = cc.cls[:, c-3:c+4]
     hairline = next(py for py in range(cc.top, cc.foot) if (col[py] == 1).sum() >= 5)
+    if HAIRLINE_ROW and cc.name == CLASS_NAME: hairline = HAIRLINE_ROW
     if CHIN_ROW and cc.name == CLASS_NAME:
         return hairline, CHIN_ROW
     chin = next(py for py in range(hairline + 60, cc.foot)
@@ -55,7 +61,33 @@ def base_chin_height():
     """quota del mento della nemica base in unita' del rig"""
     cc = Concept(BASE_CONCEPT, GIRL_H, base_classify, 'enemy', axis_mask=girl_body_mask)
     _, chin = girl_face_rows(cc)
-    return (cc.foot - chin)/cc.K
+    return stretch_z((cc.foot - chin)/cc.K)
+
+
+def stretch_z(z, factor=None, neck_z=None):
+    """quota z dopo l'allungamento del corpo: sotto il collo moltiplicata per `factor`, sopra traslata (testa invariata)"""
+    factor = BODY_LENGTHEN if factor is None else factor; neck_z = NECK_Z if neck_z is None else neck_z
+    return z*factor if z <= neck_z else z + (factor - 1.0)*neck_z
+
+
+def lengthen_body(body, rig, factor, neck_z=None, others=()):
+    """corpo piu' alto: z sotto il collo moltiplicata per `factor` (gambe, busto, braccia), sopra il collo traslata; mesh del
+    corpo, scheletro e mesh `others` non legate a un osso (es. chioma legata all'armatura) insieme. Gli oggetti legati a un
+    osso (testa, occhi, ciocche frontali) seguono la traslazione dell'osso. Restituisce l'altezza totale dei vertici."""
+    if factor == 1.0: return 0
+    neck_z = NECK_Z if neck_z is None else neck_z
+    for ob in (body, *others):
+        sz = ob.scale.z
+        for v in ob.data.vertices: v.co.z = stretch_z(v.co.z*sz, factor, neck_z)/sz
+        ob.data.update()
+    with bpy.context.temp_override(object=rig, active_object=rig, selected_objects=[rig], selected_editable_objects=[rig]):
+        bpy.ops.object.mode_set(mode='EDIT')
+        orig = {eb.name: (eb.head.copy(), eb.tail.copy()) for eb in rig.data.edit_bones}
+        for eb in rig.data.edit_bones:
+            h, t = orig[eb.name]
+            eb.head = (h.x, h.y, stretch_z(h.z, factor, neck_z)); eb.tail = (t.x, t.y, stretch_z(t.z, factor, neck_z))
+        bpy.ops.object.mode_set(mode='OBJECT')
+    return round(max(v.co.z*body.scale.z for v in body.data.vertices), 3)
 
 
 def class_k():
@@ -92,8 +124,8 @@ def refine_class_body(body, chest_amount, hip_amount):
     for v in body.data.vertices:
         x, y, z = v.co.x, v.co.y, v.co.z*body.scale.z
         arm = sum(g.weight for g in v.groups if body.vertex_groups[g.group].name.startswith(('upper_arm.', 'forearm.', 'hand.')))
-        chest = math.exp(-((abs(x)-0.09)/0.075)**2-((z-1.10)/0.085)**2)
-        hip = math.exp(-((abs(x)-0.10)/0.10)**2-((z-0.77)/0.10)**2)
+        chest = math.exp(-((abs(x)-0.09)/0.075)**2-((z-stretch_z(1.10))/0.085)**2)     # centri seguono l'allungamento del corpo
+        hip = math.exp(-((abs(x)-0.10)/0.10)**2-((z-stretch_z(0.77))/0.10)**2)
         v.co.y += (1-arm)*(-chest_amount*chest*min(1, max(0, -y/0.06)) + hip_amount*hip*min(1, max(0, y/0.06)))
     body.data.update()
 
@@ -347,6 +379,54 @@ def weight_tail(rig, root, reach=0.22, start=0.04, behind=0.02, skull=1.2):
     return moved
 
 
+def scale_hair_xy(hair, head, s):
+    """chioma piu' larga di `s` in x e, a meta' effetto, piu' profonda in y attorno al centro della testa"""
+    hv = np.array([(head.matrix_world @ v.co)[:] for v in head.data.vertices]); y0 = (hv[:, 1].min() + hv[:, 1].max())/2
+    for v in hair.data.vertices:
+        v.co.x *= s; v.co.y = y0 + (v.co.y - y0)*(1 + (s - 1)*0.5)
+    hair.data.update()
+    return len(hair.data.vertices)
+
+
+HAIR_CHAIN = 1          # ossa della chioma lunga in catena (1 = il solo osso 'hair'): con piu' ossa la chioma si piega e scorre
+HAIR_TIP = None         # punto (x, y, z) dove finisce l'ultimo osso della catena (None = la coda dell'osso 'hair' attuale)
+
+
+def add_hair_chain(rig, hair, count, tip=None, bone='hair'):
+    """divide l'osso `bone` in una catena di `count` ossa connesse (bone, bone2, bone3...) e ripartisce il suo peso sui vertici
+    di `hair` secondo la quota lungo la catena (interpolazione lineare tra i centri dei segmenti), cosi' la chioma ondeggia
+    a onde invece di ruotare rigida attorno alla nuca. Restituisce i nomi delle ossa."""
+    if count < 2: return [bone]
+    with bpy.context.temp_override(object=rig, active_object=rig, selected_objects=[rig], selected_editable_objects=[rig]):
+        bpy.ops.object.mode_set(mode='EDIT')
+        eb = rig.data.edit_bones; root = eb[bone]
+        head = Vector(root.head); end = Vector(tip) if tip is not None else Vector(root.tail)
+        names = [bone] + ['%s%d' % (bone, i + 1) for i in range(1, count)]
+        pts = [head.lerp(end, i/count) for i in range(count + 1)]
+        root.tail = pts[1]
+        prev = root
+        for i in range(1, count):
+            nb = eb.new(names[i]); nb.head = pts[i]; nb.tail = pts[i + 1]; nb.roll = root.roll
+            nb.parent = prev; nb.use_connect = True; nb.use_deform = True; prev = nb
+        bpy.ops.object.mode_set(mode='OBJECT')
+    axis = (end - head); length2 = axis.length_squared
+    groups = [hair.vertex_groups.get(n) or hair.vertex_groups.new(name=n) for n in names]
+    mw = hair.matrix_world; src = groups[0]
+    for v in hair.data.vertices:
+        try: w = src.weight(v.index)
+        except RuntimeError: continue
+        if w <= 0: continue
+        t = min(1.0, max(0.0, ((mw @ v.co) - head).dot(axis)/length2))
+        u = t*count - 0.5                                   # 0 = centro del primo segmento
+        lo = min(count - 2, max(0, int(math.floor(u)))); f = min(1.0, max(0.0, u - lo))
+        ws = [0.0]*count
+        ws[lo], ws[lo + 1] = 1.0 - f, f
+        for g, k in zip(groups, ws): g.add([v.index], w*k, 'REPLACE')
+    return names
+
+
+exec(open(os.path.join(BLEND_DIR, 'chioma_ciocche.py'), encoding='utf-8').read())
+HAIR_LOCKS = None       # funzione della ricetta (c, h, z_chin) -> {'cap', 'paths'}: chioma a ciocche (chioma_ciocche.py) al posto del visual hull
 HAIR_PARTS = None       # chioma costruita a parti (calotta, chignon, riccioli) invece del visual hull: vedi build_hair_parts
 
 
@@ -466,9 +546,10 @@ def make_class(stage='all'):
         # Corpo e testa della nemica base approvata (file aperto = copia di nemica.blend): dalle sagome di un concept
         # con chioma lunga sulle spalle il corpo usciva con spalle larghe e seno piatto. Qui solo volumi e costume.
         for n in ('Hair', 'FrontHair', 'SuitTies', 'Ref_Front', 'Ref_Side', 'Ref_Back'):
-            if n in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[n])
+            if n in bpy.data.objects and not (KEEP_BASE_HAIR and n in ('Hair', 'FrontHair')): bpy.data.objects.remove(bpy.data.objects[n])
         hairline, chin = girl_face_rows(class_concept())
         info = {'hairline': hairline, 'chin': chin, 'from': 'nemica.blend'}
+        info['lengthen'] = lengthen_body(body, rig, BODY_LENGTHEN, others=[bpy.data.objects['Hair']] if KEEP_BASE_HAIR else [])
         info['widen'] = widen_body(body, rig, *BODY_WIDEN)
         info['thicken'] = thicken_limbs(body, rig, LIMB_THICKEN)
         arm_mod = next((m for m in body.modifiers if m.type == 'ARMATURE'), None)
@@ -481,6 +562,16 @@ def make_class(stage='all'):
         info['K'] = CONCEPT_K
         return info
     global CONCEPT_FOOT, CONCEPT_AXES
+    if stage == 'hair' and HAIR_LOCKS:
+        cc = class_concept(); hairline, chin = girl_face_rows(cc)
+        info = build_hair_locks(rig, head, HAIR_LOCKS, (cc.foot - chin)/cc.K)
+        if HAIR_CHAIN > 1: info['chain'] = add_hair_chain(rig, bpy.data.objects['Hair'], HAIR_CHAIN, HAIR_TIP)
+        bpy.data.objects['SandBall'].hide_render = True
+        info['K'] = CONCEPT_K
+        return info
+    if stage == 'hair' and KEEP_BASE_HAIR:
+        chain = add_hair_chain(rig, bpy.data.objects['Hair'], HAIR_CHAIN, HAIR_TIP) if HAIR_CHAIN > 1 else ['hair']
+        return {'hair': 'base', 'chain': chain, 'K': CONCEPT_K}   # chioma e ciocche della base, ricolorate da set_palettes()
     if stage == 'hair' and HEAD_FIT:
         CONCEPT_K, CONCEPT_FOOT, CONCEPT_AXES = head_fit()
     if stage == 'hair' and HAIR_PARTS:
@@ -493,6 +584,10 @@ def make_class(stage='all'):
         return info
     info = make_girl(stage, concept_name=CLASS_NAME)
     CONCEPT_FOOT = CONCEPT_AXES = None
+    if stage == 'hair':
+        hair_obj = bpy.data.objects['Hair']
+        if HAIR_XY_SCALE != 1.0: info['hair_xy'] = scale_hair_xy(hair_obj, head, HAIR_XY_SCALE)
+        if HAIR_CHAIN > 1: info['chain'] = add_hair_chain(rig, hair_obj, HAIR_CHAIN, HAIR_TIP)
     if stage == 'hair' and HEAD_FIT:
         info['head_fit'] = [round(CONCEPT_K, 1)]
     if stage == 'body':

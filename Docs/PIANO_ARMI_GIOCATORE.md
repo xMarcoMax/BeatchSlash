@@ -13,6 +13,7 @@ File di lavoro per Claude Code e Codex. **Lo elimina solo l'utente.** Le regole 
 5. [Fatica e abilità attive](#5-fatica-e-abilità-attive)
 6. [Punti per nemica](#6-punti-per-nemica)
 7. [Sviluppo del blocco armi](#7-sviluppo-del-blocco-armi)
+8. [Da completare: Fatica, movimento, abilità e bilanciamento](#8-da-completare-fatica-movimento-abilità-e-bilanciamento)
 
 ## 1. Secchiello Senza Fondo
 
@@ -78,6 +79,30 @@ In gioco le quattro abilità hanno una ricarica di 10 secondi dall'attivazione.
 - **Da valutare per abilità.** Usare la Fatica per regolare quante abilità si possono combinare e la ricarica per regolare quanto spesso si può ripetere un effetto. Per il Fischietto considerare anche quanti secondi le nemiche possono agire tra due utilizzi.
 - **Da decidere per i livelli 2 e 3.** Per ciascuna abilità si potrà mantenere la ricarica del livello 1, allungarla oppure accorciarla. Il vincolo sui secondi vale per ogni livello.
 - **Esempio da valutare.** Telo Schioccante 12 s, Secchiata di Sabbia 14 s, Fischietto da Bagnino 15 s e Borsa di Conchiglie 12 s. Con 15 s, il Fischietto al livello 3 lascia 5 s tra la fine dell'effetto e il primo riutilizzo possibile.
+
+### Modifiche dopo il playtest (in gioco, da provare)
+
+Fatte: ricariche per abilità (Telo 12 s, Secchiata 15 s, Fischietto 20 s, Borsa 15 s, uguali per livello), sblocco dell'HUD (barra e trave solo con la prima abilità; i potenziamenti di Fatica si vendono solo dopo la prima abilità), mira della Secchiata (annullamento con il tasto destro, che non lancia la palla, o con un nuovo clic su uno slot), posa durante il Fischietto (animazione del rossore verso la protagonista), Circuito da Spiaggia a quattro acquisti (Fatica massima 200) e countdown dei secondi nel tooltip. Il log dei playtest ora registra anche abilità, sorgenti del danno, tempi di pausa e picchi di nemiche (`Tools/playtest/summarize.py` ne stampa le tabelle). Resta la taratura di economia e difficoltà.
+
+Specifiche originali:
+
+- **Sblocco dell'HUD.** Mostrare la barra della Fatica e la trave degli slot al primo acquisto di un'abilità attiva. Prima dello sblocco, la fascia inferiore mostra solo moralità e fedeltà.
+- **Mira della Secchiata di Sabbia.** Il primo clic sullo slot entra in modalità mira. Dal punto di lancio della protagonista parte un'anteprima triangolare che segue il puntatore e rappresenta l'ampiezza e la portata della raffica. Un secondo clic sul campo conferma la direzione e lancia le palle. Fatica e ricarica partono alla conferma. Il comando di annullamento è da decidere.
+- **Posa durante il Fischietto.** Per tutta la durata del blocco, ogni nemica viva assume la posa e l'animazione di attesa. Resta ferma e rivolge lo sguardo alla protagonista anche mentre lei si sposta. Lo stesso vale per le nemiche che compaiono durante l'effetto. Alla scadenza riprendono movimento e attacchi.
+- **Tetto della Fatica.** Portare la Fatica massima potenziata a 200, come moralità e fedeltà. Il Circuito da Spiaggia aggiunge il 25% del valore di base per acquisto. Il limite attuale di tre acquisti dà 175 partendo da 100. Un quarto acquisto è la modifica più diretta per arrivare a 200. Tarare disponibilità e prezzo nel bilanciamento del negozio.
+- **Ricariche.** Il giocatore trova troppo forte il Fischietto al livello 3: i 10 secondi dell'effetto coincidevano con i 10 secondi di ricarica, quindi lo si poteva riattivare a catena (stesso problema per la Borsa al livello 3). I nuovi tempi lasciano una finestra di azione alle nemiche: con 20 s il Fischietto al livello 3 lascia 10 s tra la fine dell'effetto e il riutilizzo. Da verificare in partita con il log (`WAVE_ABILITY`: secondi attivi e secondi pronti inutilizzati).
+
+#### Partita di riferimento
+
+Il [log del playtest](Playtests/2026-11-30-ondata-30.txt) copre l'intera partita. Il Fischietto arriva al livello 3 dopo l'ondata 20. Il Circuito da Spiaggia e le Lezioni di Respirazione raggiungono entrambi il terzo acquisto dopo l'ondata 26. L'ondata 30 si chiude con 20 nemiche su 20 sconfitte, moralità 90/200, fedeltà 200/200 e 2.671 monete. La partita termina con l'evento RUN_LEFT a circa 32 minuti dall'inizio.
+
+#### Analisi del bilanciamento
+
+Il giocatore riferisce di aver completato l'ondata 30 con relativa facilità, accumulando molte monete, e attribuisce buona parte del vantaggio all'uso del Fischietto.
+
+Claude deve partire dal log e confrontare, ondata per ondata, entrate, spese, saldo, danni inflitti e subiti e progressione degli acquisti delle abilità. Verificare in particolare come cambiano questi valori prima e dopo il livello 3 del Fischietto, tenendo conto della crescita delle ondate e degli altri acquisti. Usare l'analisi per proporre una taratura congiunta di economia, danni e abilità, incluse le ricariche.
+
+Il registro rileva acquisti, lanci e danni aggregati. L'effetto attribuito al Fischietto è un'ipotesi del giocatore, perché il log non registra le singole attivazioni né il tempo effettivo di blocco. La percentuale `accuracy` include i colpi di altre fonti di danno oltre ai lanci, quindi può superare il 100%.
 
 ## 6. Punti per nemica
 
@@ -166,3 +191,12 @@ Fase 2 (fatta): racchetta `Paddle` e animazione in Blender (quattro atlanti nuov
 Fase 3 (fatta): fruscio del colpo (4 varianti Whooshr `heavy_swing`, `Assets/Sfx/racket_swing_*.wav`); il colpo a segno riusa il suono delle palle. L'ascolto è dell'utente.
 
 Da provare in partita: vedi `Docs/PROJECT_CONTEXT.md`, sezione 10.2.
+
+## 8. Da completare: Fatica, movimento, abilità e bilanciamento
+
+Punti decisi dall'utente, da riprendere in un secondo momento.
+
+- **Recupero della Fatica a negozio aperto:** la Fatica deve continuare a recuperare nel tempo anche mentre il negozio è aperto. Oggi il controllo all'inizio di `_physics_process` in `Scripts/beach_abilities.gd` esce con `Global.is_in_purchase` (e con la scenetta di game over) prima di aggiungere Fatica, e con la stessa uscita si fermano anche le ricariche delle abilità e il timer del Fischietto: il recupero della Fatica va separato dal resto e non deve dipendere dal negozio; da decidere se anche ricariche e Fischietto devono proseguire. L'uso delle abilità resta bloccato a negozio aperto.
+- **Movimento e animazioni del personaggio:** tornare al sistema precedente, in cui la protagonista non segue sempre il mouse con lo sguardo e la direzione. La versione con il personaggio che segue il mouse (`_aim_direction`, `_aim_at()` in `Scripts/player.gd`) è stata introdotta nel commit `0aaf648`; il vecchio sistema è quello del commit `120d50c` (ultimo prima delle nuove armi). Da riportare: movimento, direzione e animazioni di camminata, corsa e lancio come prima, conservando ciò che serve al Racchettone e alle abilità. Prima di modificare confrontare `player.gd` e gli atlanti dei due commit e decidere cosa tenere.
+- **Animazioni delle abilità:** le quattro abilità (Telo Schioccante, Secchiata di Sabbia, Fischietto da Bagnino, Borsa di Conchiglie) hanno gli effetti in gioco ma non le animazioni dedicate della protagonista (sezione 5 del contesto: "restano da definire"). Da definire e realizzare con Blender, nello stile del Player, e collegare agli slot.
+- **Bilanciamento:** all'ondata 10 si arriva già con quasi tutti i potenziamenti di danno e le abilità, e i bonus si ottengono quasi sempre, anche tenendo conto dei trucchi per partire bene. È eccessivo: dovrebbero servire molto più di quindici ondate per avere tutto. Di conseguenza anche la boss e le altre nemiche non risultano pericolose. Da rivedere con `PlaytestLog` (`Tools/playtest/summarize.py`): ritmo delle monete e dei punti, prezzi e sblocchi (ondate minime degli oggetti), massimi di acquisto, bonus di fine ondata, durezza e danno delle nemiche e della boss (compreso il danno della raffica, 18 per raffica all'ondata 5), numero di nemiche e intervallo di nascita.

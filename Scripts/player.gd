@@ -83,8 +83,7 @@ var _attack_fps := 0.0
 var _gait_phase := 0.0
 var _backpedaling := false
 var _aim_direction := Vector2.DOWN
-var _last_field_aim := Vector2.UP
-var _last_throw_direction := Vector2.ZERO
+var _burst_range := -1.0
 
 func _ready():
 	Global.is_in_purchase = false
@@ -162,7 +161,8 @@ func _tick_continuous_fire(delta: float, mouse: Vector2):
 		start_melee(mouse, false)
 		if is_attacking and attack_kind == "melee":
 			return
-	if has_continuous_fire and Input.is_action_pressed("shoot_sand"):
+	var abilities = get_node_or_null("BeachAbilities")
+	if has_continuous_fire and Input.is_action_pressed("shoot_sand") and not (abilities != null and abilities.throw_blocked):
 		start_throw(mouse)
 
 func _tick_attack(delta: float, mouse: Vector2):
@@ -211,14 +211,12 @@ func _tick_melee():
 		if not enemy.is_in_group("enemy") or enemy.hp <= 0 or _melee_hit.has(enemy):
 			continue
 		_melee_hit[enemy] = true
-		enemy.take_damage(melee_damage, enemy.global_position - global_position, MELEE_PUSH)
+		enemy.take_damage(melee_damage, enemy.global_position - global_position, MELEE_PUSH, "melee")
 
 func _aim_at(mouse: Vector2):
 	var aim := mouse - global_position
 	if not aim.is_zero_approx():
 		_aim_direction = aim.normalized()
-		if not play_area.has_area() or play_area.has_point(mouse):
-			_last_field_aim = _aim_direction
 		last_animation = Formulas.direction_name(aim)
 
 func _advance_gait(delta: float):
@@ -354,13 +352,11 @@ func shoot_sand(mouse_position):
 	var b: Area2D = ball.instantiate()
 	b.damage = damage
 	ray_cast.look_at(mouse_position)
-	_last_throw_direction = ray_cast.global_transform.x.normalized()
 	_launch_projectile(b, ray_cast.global_transform)
 	throw_sound.play()
 
-# The slot is clicked on the HUD, so use the last throw's aim instead of aiming at the slot.
-func launch_sand_burst(damage_percent: int, count: int):
-	var aim := _last_throw_direction if not _last_throw_direction.is_zero_approx() else _last_field_aim
+# `aim` is the unit direction chosen with the burst preview (BeachAbilities); the fan is centred on it.
+func launch_sand_burst(damage_percent: int, count: int, aim: Vector2):
 	var origin := ray_cast.global_transform
 	var center := aim.angle()
 	var spread_step := SAND_BURST_ANGLE / maxi(count - 1, 1)
@@ -370,6 +366,17 @@ func launch_sand_burst(damage_percent: int, count: int):
 		projectile.configure_burst(damage_percent, SAND_BURST_SPEED_FACTOR, SAND_BURST_RANGE_FACTOR)
 		_launch_projectile(projectile, Transform2D(angle, origin.get_scale(), origin.get_skew(), origin.origin))
 	throw_sound.play()
+
+# Where the burst starts and how far its balls fly: the aim preview of BeachAbilities draws both
+func burst_origin() -> Vector2:
+	return ray_cast.global_position
+
+func burst_range() -> float:
+	if _burst_range < 0.0:
+		var probe: Area2D = ball.instantiate()
+		_burst_range = probe.speed * probe.get_node("Used").wait_time * SAND_BURST_RANGE_FACTOR
+		probe.free()
+	return _burst_range
 
 func _launch_projectile(projectile: Area2D, launch_transform: Transform2D):
 	# The base Player scene can also be run directly with F6 (no scene owner).

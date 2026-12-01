@@ -8,6 +8,10 @@ signal enemy_left_target(enemy)
 #La nemica appena sconfitta (resta nell'albero ancora per la caduta e lo sbuffo)
 signal defeated(enemy)
 signal attack_target(damage, attacker)
+#Una nemica ha subito danno (`amount` pieno, anche oltre la salute rimasta; `source`: ball, burst, melee, towel). La salute è già scalata
+signal enemy_damaged(enemy, amount, source)
+#Una abilità attiva è stata usata (`level` 1-3, `fatigue_left` dopo il costo)
+signal ability_used(id, level, fatigue_left)
 
 #Segnali per l'acquisto per Target, Player, Bonus
 signal item_target_purchased(data)

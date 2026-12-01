@@ -70,13 +70,15 @@ def keyed_fall(frames, i):
         clear_pose(); bpy.context.view_layer.update()
         REST_FEET = {s: P["foot."+s].head.copy() for s in "LR"}
     for bone, rot in f.items():
-        if bone in ('forward', 'lift', 'pin', 'drop'): continue
+        if bone in ('forward', 'lift', 'pin', 'drop', 'extra'): continue
         P[bone].rotation_euler = tuple(R(v) for v in rot)
     P['hips'].location = (0, -f.get('drop', 0.0), f.get('forward', 0.0))   # y locale del bacino = in alto, z = in avanti
     if f.get('pin'):
         pin_feet(REST_FEET)
     else:
         settle(f.get('lift', 0.0))
+    hook = globals().get('class_fall_extra')     # la ricetta completa la posa (es. un accessorio che cade)
+    if hook: hook(i)
 
 
 def class_fall(i):
@@ -93,12 +95,24 @@ def class_fall(i):
 
 def _with_reset(fn):
     """posa preceduta dal reset della ricetta (accessori nella posizione di riposo), se la ricetta lo definisce"""
-    reset = globals().get('class_pose_reset')
-    return (lambda t: (reset(), fn(t))[1]) if reset else fn
+    reset, post = globals().get('class_pose_reset'), globals().get('class_pose_post')
+    if not reset and not post: return fn
+    def posed(t):
+        if reset: reset()
+        fn(t)
+        if post: post()          # dopo la posa: ricetta che completa la posa (es. chioma a catena di ossa)
+    return posed
 
 
-GROUPS = [('walk', _with_reset(walk_e), 8, 8, True), ('flirt', class_flirt, CLASS_FLIRT_FRAMES, round(CLASS_FLIRT_FRAMES/ATTACK_TIME, 3), True),
-          ('idle', _with_reset(idle), 6, 5, True), ('dead', _with_reset(lambda t: class_fall(round(t/(2*math.pi)*FALL_FRAMES) % FALL_FRAMES)), FALL_FRAMES, 12, False), ('blush', _with_reset(blush), 8, 8, True), ('sad', _with_reset(sad), 6, 4, True)]
+# La ricetta puo' sostituire camminata e idle (class_walk, class_walk_frames/fps, class_idle, class_idle_frames/fps) e
+# aggiungere gruppi in coda (CLASS_EXTRA_GROUPS = [(nome, posa, fotogrammi, FPS, loop)], es. un secondo attacco)
+_FALL_N = len(globals()['class_fall_frames']()) if globals().get('class_fall_frames') else FALL_FRAMES   # fotogrammi della morte: quelli della ricetta
+GROUPS = [('walk', _with_reset(globals().get('class_walk', walk_e)), globals().get('class_walk_frames', 8), globals().get('class_walk_fps', 8), True),
+          ('flirt', class_flirt, CLASS_FLIRT_FRAMES, round(CLASS_FLIRT_FRAMES/ATTACK_TIME, 3), True),
+          ('idle', _with_reset(globals().get('class_idle', idle)), globals().get('class_idle_frames', 6), globals().get('class_idle_fps', 5), True),
+          ('dead', _with_reset(lambda t: class_fall(round(t/(2*math.pi)*_FALL_N) % _FALL_N)), _FALL_N, globals().get('class_dead_fps', 12), False), ('blush', _with_reset(blush), 8, 8, True), ('sad', _with_reset(sad), 6, 4, True)]
+GROUPS += [(n, _with_reset(fn), frames, fps, loop) for n, fn, frames, fps, loop in globals().get('CLASS_EXTRA_GROUPS', [])]
+CLASS_CONTOUR_GROUPS = ('flirt',) + tuple(g[0] for g in globals().get('CLASS_EXTRA_GROUPS', []))   # gruppi con il contorno delle braccia del flirt
 
 # Viste con il contorno delle braccia nel flirt (ricetta, default come le altre animazioni): un braccio piegato davanti
 # al busto nelle viste frontali senza contorno si fonde con il petto
@@ -115,16 +129,16 @@ def _contours(fn, min_sin):
     return posed
 
 
-GROUPS = [(n, _contours(fn, FLIRT_ARM_CONTOUR_MIN_SIN if n == 'flirt' else _ARM_MIN_SIN), *rest) for n, fn, *rest in GROUPS]
+GROUPS = [(n, _contours(fn, FLIRT_ARM_CONTOUR_MIN_SIN if n in CLASS_CONTOUR_GROUPS else _ARM_MIN_SIN), *rest) for n, fn, *rest in GROUPS]
 
 
-def preview_group(name, out_path, dirs=(1, 2, 6, 0), scale=4):
-    """tutti i fotogrammi di un gruppo in alcune direzioni (indici di DIR8), ingranditi, su fondo grigio"""
+def preview_group(name, out_path, dirs=(1, 2, 6, 0), scale=4, frames=None):
+    """i fotogrammi di un gruppo (tutti, o solo quelli in `frames`) in alcune direzioni (indici di DIR8), ingranditi, su fondo grigio"""
     global REST_FEET
     REST_FEET = None
     fn, n = next((g[1], g[2]) for g in GROUPS if g[0] == name)
     yaws = [DIR8[d] for d in dirs]; bg = np.array([0.55, 0.55, 0.58]); rows = [[] for _ in yaws]
-    for f in range(n):
+    for f in (range(n) if frames is None else frames):
         out = render_pose(fn if fn else (lambda t, f=f: fall(f)), f/n*2*math.pi, yaws=yaws)
         for r, img in enumerate(out):
             a = img[..., 3:4]; rows[r].append(np.concatenate([img[..., :3]*a + bg*(1 - a), np.ones_like(a)], 2))
@@ -148,8 +162,8 @@ def bone_anchor_offsets(fn, frame, frames, bone='hand.L', point='tail', sprite_s
     clear_pose(); fn(frame/frames*2*math.pi)
     out = []
     for yaw in DIR8:
-        root.rotation_euler = (0, 0, R(yaw)); bpy.context.view_layer.update()
-        pb_ = rig.pose.bones[bone]; p = rig.matrix_world @ (pb_.tail if point == 'tail' else pb_.head)
+        root.rotation_euler = (0, 0, R(yaw)); root.scale = (ROOT_SCALE,)*3; bpy.context.view_layer.update()
+        pb_ =rig.pose.bones[bone]; p = rig.matrix_world @ (pb_.tail if point == 'tail' else pb_.head)
         u, v, _ = world_to_camera_view(scene, cam, p)
         px, py = u*SIZE, (1 - v)*SIZE
         out.append('%d:%d' % (round((px - SIZE/2 + sprite_offset[0])*sprite_scale), round((py - SIZE/2 + sprite_offset[1])*sprite_scale)))

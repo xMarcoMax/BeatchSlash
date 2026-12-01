@@ -35,10 +35,63 @@ SUIT_BANDS = [(3, 'front', 430, 510, 40, 0.0, 24, 0.15),          # coppe piene 
               (4, 'front', 596, 610, 62, 0.0, 8)]
 # PROFILE_MATCH non serve: sulla mesh rada la spinta per riga creava creste (una pinna sulla schiena), i volumi gaussiani no
 GLASSES_FRONT = (318, 172, 95)   # centro (colonna, riga) e mezza larghezza degli occhiali nel fronte
+GLASSES_SHIFT = (-0.03, 0.08)     # (y, z) in piu': la chioma a ciocche con la calotta piu' alta ricopriva gli occhiali sulla testa
 GLASSES_SIDE = 790               # colonna del bordo anteriore degli occhiali nel profilo
 PHONE_SIZE = (0.12, 0.19, 0.035)                      # larghezza, altezza, spessore (un po' piu' del concept: leggibile a 64 px)
 PHONE_PALM = 0.02                                     # spostamento verso il palmo (verso il corpo): le dita restano davanti
 PHONE_RAISE = -0.03                                   # meta' superiore stretta tra le dita, meta' inferiore sporge sotto la mano
+
+
+# ---------- chioma a ciocche dal turnaround: biondo miele, volume in cima, onde larghe che si aprono verso le punte, ciocca laterale ----------
+HAIR_HEM = 0.97          # quota dell'orlo dietro (vita-fianchi)
+
+
+def influencer_hair_spec(c, h, z_chin):
+    sc = 1.12; paths = []
+    def scalp(ang, el):
+        return Vector((h.x*sc*math.sin(el)*math.sin(ang), c.y + h.y*sc*math.sin(el)*math.cos(ang), c.z + h.z*sc*math.cos(el)))
+    def y_back(z):
+        k = min(1.0, max(0.0, (c.z - 0.35 - z)/(c.z - 0.35 - HAIR_HEM)))
+        return 0.13 + 0.22*k*k*(3 - 2*k)
+    def radii(n, r0, taper_from=0.5):
+        return [r0*(1.0 if i/(n - 1) < taper_from else max(0.3, 1 - (i/(n - 1) - taper_from)/(1 - taper_from)*0.75)) for i in range(n)]
+    N = 17
+    for layer in (0, 1, 2):
+        for i in range(N):
+            u = i/(N - 1)*2 - 1 + (layer*0.33/(N - 1)*2 if layer else 0)
+            u = max(-1.0, min(1.0, u)); ang = u*math.radians(108); el0 = math.radians(16 + 42*abs(u))
+            pts = [tuple(scalp(ang, el0 + (math.radians(100) - el0)*k/9)) for k in range(10)]
+            ps = Vector(pts[-1]); z_end = HAIR_HEM - 0.06*(1 - abs(u)) + 0.09*math.sin(i*1.9 + layer*1.3) - 0.02
+            flare = 0.42 + 0.08*math.sin(i*0.8)                     # le onde si aprono verso le punte: chioma piu' larga in basso
+            for k in range(1, 31):
+                t = k/30; z = ps.z + (z_end - ps.z)*t
+                x = ps.x*(1 + flare*t) + 0.05*(0.3 + 0.7*t)*math.sin(2*math.pi*t*(ps.z - z_end)/0.24 + i*0.7 + layer*1.1)
+                y = ps.y + (y_back(z) - ps.y)*min(1.0, t*2.0) + layer*0.03
+                pts.append((x, y, z))
+            paths.append({'pts': pts, 'r': radii(len(pts), 0.058 - 0.006*layer)})
+    # ciocche davanti: 4 per lato, ondulate, fino sotto il seno
+    for s in (-1, 1):
+        for j in range(4):
+            ang = s*math.radians(96 + 7*j); el0 = math.radians(50 + 4*j)
+            pts = [tuple(scalp(ang, el0 + (math.radians(96) - el0)*k/8)) for k in range(9)]
+            ps = Vector(pts[-1]); z_end = 1.08 - 0.06*j; x_end = s*(0.33 + 0.02*j)
+            for k in range(1, 30):
+                t = k/29; z = ps.z + (z_end - ps.z)*t
+                x = ps.x + (x_end - ps.x)*t + s*0.05*math.sin(2*math.pi*t*1.6 + j*0.9)*t
+                y = ps.y + (-0.12 - 0.02*j - ps.y)*min(1.0, t*1.8)
+                pts.append((x, y, z))
+            paths.append({'pts': pts, 'r': radii(len(pts), 0.05 - 0.004*j, 0.55)})
+    # ciocca laterale: dalla riga sopra la fronte attraversa la fronte verso la guancia destra del personaggio (a sinistra di chi guarda) con un'onda
+    pts = [tuple(scalp(math.pi + 0.55*k/8, math.radians(22 + 50*k/8))) for k in range(9)]
+    ps = Vector(pts[-1])
+    for k in range(1, 26):
+        t = k/25; z = ps.z + (1.12 - ps.z)*t
+        pts.append((ps.x - 0.03 + 0.06*math.sin(2*math.pi*t*1.3), ps.y + (-0.16 - ps.y)*min(1.0, t*1.6), z))
+    paths.append({'pts': pts, 'r': radii(len(pts), 0.06)})
+    return {'cap': {'scale': 1.13, 'front': 0.26, 'back': -0.6}, 'paths': paths, 'sides': 6}
+
+
+HAIR_LOCKS = influencer_hair_spec
 
 
 def _frac(m, rad):
@@ -123,7 +176,7 @@ def build_glasses(cc, rig, head):
     for poly, m in zip(mesh.polygons, mats): poly.material_index = m
     ob = bpy.data.objects.new('Glasses', mesh); head.users_collection[0].objects.link(ob)
     # sulla testa: centro sopra la fronte, lenti inclinate indietro (guardano in alto e in avanti)
-    ob.location = ((GLASSES_FRONT[0]-cc.cf)/cc.K, (cc.cs-GLASSES_SIDE)/cc.K + 0.05, (cc.foot-GLASSES_FRONT[1])/cc.K)
+    ob.location = ((GLASSES_FRONT[0]-cc.cf)/cc.K, (cc.cs-GLASSES_SIDE)/cc.K + 0.05 + GLASSES_SHIFT[0], (cc.foot-GLASSES_FRONT[1])/cc.K + GLASSES_SHIFT[1])
     ob.rotation_euler = (R(-25), 0, 0)      # poco inclinati: di fronte si leggono come occhiali, non come due puntini
     bpy.context.view_layer.update()
     parent_to_bone(ob, rig, 'head')

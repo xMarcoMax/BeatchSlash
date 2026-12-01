@@ -175,12 +175,13 @@ func _update_visibility():
 func has_new_items(wave: int) -> bool:
 	return item_list.any(func(item: Item): return item.data["min_wave"] == wave and _requirement_met(item))
 
-# Vero se l'oggetto non richiede nulla o l'oggetto richiesto (id nella colonna requires) è stato acquistato almeno una volta
+# Vero se l'oggetto non richiede nulla o almeno uno degli oggetti richiesti (id nella colonna requires, separati da "|") è stato acquistato almeno una volta
 func _requirement_met(item: Item) -> bool:
 	var required: String = item.data.get("requires", "")
 	if required == "":
 		return true
-	return item_list.any(func(other: Item): return other.data["id"] == required and other.purchases > 0)
+	var ids := required.split("|")
+	return item_list.any(func(other: Item): return ids.has(other.data["id"]) and other.purchases > 0)
 
 # Fine ondata: ogni oggetto conosce l'ondata appena finita (sblocchi, attese e prezzi dipendono da lei);
 # gli oggetti temporanei attivi perdono un'ondata, a zero il loro effetto viene tolto

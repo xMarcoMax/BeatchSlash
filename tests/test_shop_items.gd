@@ -23,11 +23,11 @@ func _item(price: int, max_purchases := 0, min_wave := 0, every := 0, cooldown :
 	return item
 
 
-func test_unlimited_price_rises_15_percent_every_5_waves() -> void:
+func test_unlimited_price_rises_20_percent_every_5_waves() -> void:
 	if _in_editor():
 		return
 	var item := _item(100)
-	var expected := {1: 100, 4: 100, 5: 115, 9: 115, 10: 130, 15: 150, 20: 175}
+	var expected := {1: 100, 4: 100, 5: 120, 9: 120, 10: 145, 15: 175, 20: 205}
 	for wave: int in expected:
 		item.wave = wave
 		assert_eq(item.price(), expected[wave], "Prezzo all'ondata %d" % wave)

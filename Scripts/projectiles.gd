@@ -57,9 +57,9 @@ func _on_body_entered(body):
 		_impact()
 		var hit_damage = damage
 		if _burst_damage_percent > 0:
-			hit_damage = floori(body.get_max_health() * _burst_damage_percent / 100.0)
+			hit_damage = body.percent_damage(_burst_damage_percent)
 		if hit_damage > 0:
-			body.take_damage(hit_damage, transform.x, PUSH)
+			body.take_damage(hit_damage, transform.x, PUSH, "burst" if _burst_damage_percent > 0 else "ball")
 
 # Lock the hit before damage/death signals can trigger another contact.
 func _impact():

@@ -18,14 +18,25 @@ const POP_TIME = 0.15
 
 var damage = 0
 var attacker
+#The kiss of a defeated enemy: pops on him like the others but hits for nothing
+var harmless := false
 
-static func launch(from_enemy: Node2D, to_target: Node2D, damage_value) -> void:
+#`index`: which heart of a burst, for its own starting point (enemy.kiss_offset)
+static func launch(from_enemy: Node2D, to_target: Node2D, damage_value, index := 0) -> void:
+	_start(from_enemy, to_target, from_enemy.kiss_offset(index), damage_value, false)
+
+#Last kiss of a defeated enemy: same flight and pop, but it does no damage and does not need her alive (it lives in the level)
+static func launch_harmless(from_enemy: Node2D, to_target: Node2D, from_offset: Vector2) -> void:
+	_start(from_enemy, to_target, from_offset, 0, true)
+
+static func _start(from_enemy: Node2D, to_target: Node2D, from_offset: Vector2, damage_value, no_damage: bool) -> void:
 	var kiss = KissProjectile.new()
 	kiss.damage = damage_value
+	kiss.harmless = no_damage
 	kiss.attacker = from_enemy
 	from_enemy.get_parent().add_child(kiss)
 	Sfx.play(Sfx.KISS)       # lo schiocco del bacio del ragazzo nella scenetta di game over
-	kiss._fly(from_enemy.global_position + from_enemy.kiss_offset(), to_target)
+	kiss._fly(from_enemy.global_position + from_offset, to_target)
 
 func _init():
 	texture = TEXTURE
@@ -51,8 +62,9 @@ func _land() -> void:
 		queue_free()
 		return
 	var pop = create_tween().set_parallel(true)
-	if _any_enemy_alive():
-		SignalManager.attack_target.emit(damage, attacker if is_instance_valid(attacker) else null)
+	if harmless or _any_enemy_alive():
+		if not harmless:
+			SignalManager.attack_target.emit(damage, attacker if is_instance_valid(attacker) else null)
 		pop.tween_property(self, "scale", Vector2.ONE * PIXEL_SCALE * 1.6, POP_TIME)
 	pop.tween_property(self, "modulate:a", 0.0, POP_TIME)
 	pop.chain().tween_callback(queue_free)

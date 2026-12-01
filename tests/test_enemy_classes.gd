@@ -17,7 +17,7 @@ func test_catalog_has_the_decided_values() -> void:
 		"fast": [210.0, 0.55, 0.5, 0.7, 13, 5],
 		"influencer": [120.0, 0.6, 0.8, 2.0, 24, 7],
 	}
-	assert_eq(EnemyClasses.all().size(), expected.size(), "Numero di classi")
+	assert_eq(EnemyClasses.all().size(), expected.size() + 2, "Numero di classi (quattro piu' le due della boss)")
 	for id in expected:
 		var entry = EnemyClasses.by_id(id)
 		var values = expected[id]
@@ -131,3 +131,172 @@ func _drawn(wave: int, alive: Dictionary, first: bool, slots_left := 999) -> Arr
 			ids.append(id)
 	ids.sort()
 	return ids
+
+
+func test_boss_classes_and_aura_bonuses() -> void:
+	for id in ["boss_melee", "boss_ranged"]:
+		var entry = EnemyClasses.by_id(id)
+		assert_eq(entry.boss, 1, id + " e' una boss")
+		assert_eq(entry.min_wave, 5, id + " compare dall'ondata 5")
+		assert_eq(entry.weight, 0.0, id + " non esce dal sorteggio normale")
+		assert_eq(entry.health_mult, 3.0, id + " health_mult")
+		assert_eq(entry.coins, 200, id + " coins")
+		assert_eq(entry.ability_percent_mult, 0.25, id + " subisce un quarto del danno percentuale delle abilita'")
+	assert_eq(EnemyClasses.by_id("boss_melee").attack, "melee", "Boss da vicino")
+	assert_eq(EnemyClasses.by_id("boss_ranged").attack, "kiss", "Boss da lontano")
+	assert_true(EnemyClasses.by_id("boss_ranged").damage_mult > EnemyClasses.by_id("influencer").damage_mult, "Piu' danno dell'Influencer da lontano")
+	assert_true(EnemyClasses.by_id("boss_ranged").attack_time > EnemyClasses.by_id("influencer").attack_time, "Un po' meno frequente dell'Influencer")
+	var seen := {}
+	for i in DRAWS:
+		assert_eq(EnemyClasses.pick(20, {}, false, 999).boss, 0, "pick non sceglie mai la boss")
+		seen[EnemyClasses.pick_boss(20).id] = true
+	assert_true(seen.has("boss_melee") and seen.has("boss_ranged"), "pick_boss sceglie entrambi i modi di attaccare")
+	assert_eq(EnemyClasses.base().aura_damage, 1.15, "Aura della base: danno")
+	assert_eq(EnemyClasses.by_id("heavy").aura_damage, 1.25, "Aura della Pesante: danno")
+	assert_eq(EnemyClasses.by_id("fast").aura_speed, 1.2, "Aura della Veloce: velocita'")
+	assert_eq(EnemyClasses.by_id("influencer").aura_rate, 1.25, "Aura dell'Influencer: frequenza dei baci")
+
+
+func test_attack_columns_are_parsed() -> void:
+	for id in ["base", "heavy", "fast", "influencer", "boss_melee"]:
+		var entry = EnemyClasses.by_id(id)
+		assert_eq(entry.attack_anim, "flirt", id + ": gruppo d'attacco predefinito")
+		assert_true(entry.attack_frames.is_empty(), id + ": nessuna raffica")
+	var ranged = EnemyClasses.by_id("boss_ranged")
+	assert_eq(ranged.attack_anim, "kiss", "La boss a distanza attacca col gruppo kiss")
+	assert_eq(ranged.attack_frames.size(), 3, "Tre cuoricini per raffica")
+
+
+# Enemy non e' @tool: nell'editor la sua istanza e' un segnaposto, quindi la raffica si prova a runtime.
+func _in_editor() -> bool:
+	if Engine.is_editor_hint():
+		skip("Enemy non e' @tool: eseguire il test a runtime")
+		return true
+	return false
+
+
+# Nemica in un'arena con il ragazzo sotto di lei (direzione "down"), a raffica sul gruppo flirt
+func _burst_enemy(frames: Array, offsets: Array) -> Node2D:
+	var arena = Node2D.new()
+	var boyfriend = CharacterBody2D.new()
+	boyfriend.name = "Boyfriend"
+	boyfriend.position = Vector2(0, 400)
+	arena.add_child(boyfriend)
+	var enemy = load("res://Characters/enemy.tscn").instantiate()
+	arena.add_child(enemy)
+	(Engine.get_main_loop() as SceneTree).root.add_child(arena)
+	var entry = EnemyClasses.base().duplicate()
+	entry.attack = "kiss"
+	entry.attack_frames = frames
+	entry.kiss_from = offsets
+	entry.attack_time = 2.0
+	enemy.set_spawn_values(boyfriend, 100, 10, entry)
+	return enemy
+
+
+func _hearts(enemy: Node2D) -> int:
+	return enemy.get_parent().get_children().filter(func(n): return n is KissProjectile).size()
+
+
+func test_kiss_offset_with_8_and_16_offsets() -> void:
+	if _in_editor():
+		return
+	var eight = []
+	var sixteen = []
+	for i in 16:
+		sixteen.append(Vector2(i, -i))
+		if i < 8:
+			eight.append(Vector2(i, -i))
+	var enemy = _burst_enemy([2, 5], eight)
+	var down = EnemyClasses.DIRECTIONS.find("down")
+	assert_eq(enemy.kiss_offset(0), eight[down], "Con 8 offset il primo cuoricino")
+	assert_eq(enemy.kiss_offset(1), eight[down], "Con 8 offset anche il secondo parte dallo stesso punto")
+	enemy.enemy_class.kiss_from = sixteen
+	assert_eq(enemy.kiss_offset(0), sixteen[down], "Con 16 offset il cuoricino 0 usa il blocco 0")
+	assert_eq(enemy.kiss_offset(1), sixteen[8 + down], "Con 16 offset il cuoricino 1 usa il blocco 1")
+	enemy.enemy_class.kiss_from = []
+	assert_eq(enemy.kiss_offset(1), KissProjectile.FROM_OFFSET, "Senza offset: il punto della testa")
+	enemy.get_parent().queue_free()
+
+
+func test_burst_throws_each_heart_once_even_over_several_laps() -> void:
+	if _in_editor():
+		return
+	var enemy = _burst_enemy([2, 5, 8], [])
+	enemy.is_attacking = true
+	enemy.attack()
+	assert_eq(_hearts(enemy), 0, "Il primo cuoricino non parte subito")
+	var frame_count = enemy.animations.sprite_frames.get_frame_count(enemy.animations.animation)
+	for lap in 2:
+		for f in frame_count:
+			enemy.animations.frame = f
+	assert_eq(_hearts(enemy), 3, "Tre cuoricini in due giri, ognuno una volta")
+	enemy.attack()
+	enemy.animations.frame = 11
+	assert_eq(_hearts(enemy), 6, "Un fotogramma saltato lancia tutti i cuoricini rimasti")
+	enemy.attack()
+	enemy.hp = 0
+	enemy.animations.frame = 5
+	assert_eq(_hearts(enemy), 6, "Niente cuoricini a nemica morta")
+	assert_true(enemy.burst_pending.is_empty(), "La lista si svuota")
+	enemy.get_parent().queue_free()
+
+
+func test_dead_kiss_columns_are_parsed() -> void:
+	for id in ["base", "heavy", "fast", "influencer"]:
+		var entry = EnemyClasses.by_id(id)
+		assert_eq(entry.dead_kiss_frame, -1, id + ": nessun bacio in morte")
+		assert_true(entry.dead_kiss_from.is_empty(), id + ": nessun punto di partenza")
+		assert_eq(entry.dead_linger, 0.0, id + ": permanenza predefinita")
+
+
+# Nemica di prova che lancia l'ultimo bacio al fotogramma 4 della caduta
+func _dead_kiss_enemy(linger := 0.0) -> Node2D:
+	var enemy = _burst_enemy([], [])
+	var offsets = []
+	for i in 8:
+		offsets.append(Vector2(i, -i))
+	enemy.enemy_class.dead_kiss_frame = 4
+	enemy.enemy_class.dead_kiss_from = offsets
+	enemy.enemy_class.dead_linger = linger
+	return enemy
+
+
+func test_dead_kiss_is_one_harmless_heart_at_the_right_frame() -> void:
+	if _in_editor():
+		return
+	var enemy = _dead_kiss_enemy(3.5)
+	var hits = []
+	var sm = (Engine.get_main_loop() as SceneTree).root.get_node("SignalManager")
+	var count_hit = func(d, a): hits.append(d)
+	sm.attack_target.connect(count_hit)
+	enemy.hp = 0
+	enemy.dead()
+	assert_eq(enemy.animations.animation, &"dead_down", "Cade guardando il ragazzo")
+	assert_eq(enemy.dead_timer.wait_time, 3.5, "dead_linger cambia il DeadTimer")
+	for f in 4:
+		enemy.animations.frame = f
+	assert_eq(_hearts(enemy), 0, "Nessun cuoricino prima del fotogramma del bacio")
+	enemy.animations.frame = 4
+	for f in [5, 6, 3, 4]:
+		enemy.animations.frame = f
+	assert_eq(_hearts(enemy), 1, "Un solo cuoricino, una volta")
+	var heart = enemy.get_parent().get_children().filter(func(n): return n is KissProjectile)[0]
+	assert_true(heart.harmless, "Il cuoricino e' innocuo")
+	assert_false(enemy.dead_kiss_pending, "Il bacio e' stato dato")
+	heart._land()
+	assert_eq(hits.size(), 0, "All'arrivo nessun attack_target")
+	sm.attack_target.disconnect(count_hit)
+	enemy.get_parent().queue_free()
+
+
+func test_dead_kiss_defaults() -> void:
+	if _in_editor():
+		return
+	var enemy = _burst_enemy([], [])
+	enemy.hp = 0
+	enemy.dead()
+	assert_eq(enemy.dead_timer.wait_time, 1.7, "Senza dead_linger vale il valore di sempre")
+	enemy.animations.frame = 5
+	assert_eq(_hearts(enemy), 0, "Senza dead_kiss_frame nessun bacio")
+	enemy.get_parent().queue_free()

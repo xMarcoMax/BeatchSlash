@@ -1,0 +1,33 @@
+{
+ "_comment": "Schieramento delle nemiche (pose di flirt) in un solo PNG: master = tela 2440x1560 trasparente; le cinque pose a dimensione piena stanno nel gruppo 'enemies' (dal basso: influencer, heavy, base, fast, boss), la variante le scala (nemiche 0.92, boss 1.0 per dare gerarchia) e le allinea ai piedi. Eseguire compose_variants.run() in GIMP.",
+ "master": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/enemies_lineup.xcf",
+ "interpolation": "lohalo",
+ "groups": [
+  {
+   "name": "enemies",
+   "visible": true,
+   "layers": [
+    {"name": "influencer", "png": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Characters/Enemy/FlirtPoses/enemy_influencer_flirt.png"},
+    {"name": "heavy", "png": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Characters/Enemy/FlirtPoses/enemy_heavy_flirt.png"},
+    {"name": "base", "png": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Characters/Enemy/FlirtPoses/enemy_base_flirt.png"},
+    {"name": "fast", "png": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Characters/Enemy/FlirtPoses/enemy_fast_flirt.png"},
+    {"name": "boss", "png": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Characters/Enemy/FlirtPoses/enemy_boss_flirt_queen.png"}
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "name": "lineup",
+   "transforms": [
+    {"items": ["influencer"], "scale": 0.92, "pivot": [0, 0], "move": [-170, 140]},
+    {"items": ["base"], "scale": 0.92, "pivot": [0, 0], "move": [277, 146]},
+    {"items": ["boss"], "scale": 1.0, "pivot": [0, 0], "move": [692, 17]},
+    {"items": ["fast"], "scale": 0.92, "pivot": [0, 0], "move": [1287, 161]},
+    {"items": ["heavy"], "scale": 0.92, "pivot": [0, 0], "move": [1690, 139]}
+   ],
+   "exports": [
+    {"png": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Characters/Illustrations/enemies_flirt_lineup.png"}
+   ]
+  }
+ ]
+}

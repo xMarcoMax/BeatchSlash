@@ -16,9 +16,12 @@ const base_enemy_points = 10
 
 # Negli ultimi secondi del conto alla rovescia ogni numero ha il suo tic
 const COUNTDOWN_TICKS = 5
-# Un'ondata con più nemiche di così le fa nascere una alla volta, a questo intervallo; fino a SPAWN_STAGGER_ABOVE nascono tutte insieme
+# Un'ondata con più nemiche di così le fa nascere una alla volta, a un intervallo che scende con le ondate (Formulas.spawn_interval); fino a SPAWN_STAGGER_ABOVE nascono tutte insieme
 const SPAWN_STAGGER_ABOVE = 4
-const SPAWN_INTERVAL = 1.5
+# A boss is born as the second enemy of every BOSS_EVERY-th wave (counted in the wave's enemies); when she falls the boyfriend's bars
+# and the player's Fatigue are refilled by this share
+const BOSS_EVERY = 5
+const BOSS_RESTORE = 0.25
 
 var enemy = preload("res://Characters/enemy.tscn")
 var bonus_popup = preload("res://Objects/wave_bonus_popup.tscn").instantiate()
@@ -141,11 +144,13 @@ func spawn_enemy():
 		#The first enemy of every wave is a base enemy with the colours of the concept (purple hair, green bikini)
 		var first_of_wave = spawn_number == total_enemies
 		var enemy_class = EnemyClasses.pick(wave, _alive_by_class(), first_of_wave, spawn_number)
+		if wave % BOSS_EVERY == 0 and spawn_number == total_enemies - 1:
+			enemy_class = EnemyClasses.pick_boss(wave)
 		#A class with min_group > 1 (the fast one) is born all together, never alone
 		for i in enemy_class.min_group:
 			_spawn_one(enemy_class, first_of_wave)
 		if total_enemies > SPAWN_STAGGER_ABOVE:
-			spawn_wait = SPAWN_INTERVAL
+			spawn_wait = Formulas.spawn_interval(wave)
 
 func _spawn_one(enemy_class: Dictionary, first_of_wave: bool):
 	var spawn_point = spawn_area.calculate_spawn_point()
@@ -179,6 +184,9 @@ func _on_defeated(defeated_enemy):
 	var earned = roundi(currency_multiplier * defeated_enemy.enemy_class.coins)
 	Global.currency += earned
 	wave_currency += earned
+	if defeated_enemy.enemy_class.boss > 0:
+		target.restore_bars(BOSS_RESTORE)
+		player.abilities.restore_fatigue(BOSS_RESTORE)
 	hud.set_defeated(defeated_total)
 	hud.set_remain(remain)
 

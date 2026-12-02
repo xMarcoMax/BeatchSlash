@@ -68,10 +68,19 @@ const GAIT_FRAMES = 8
 const ATTACK_FRAMES = 8
 const FACINGS = ["up", "down", "right", "left", "up_right", "up_left", "down_right", "down_left"]
 const ATLAS_DIRECTIONS = 4
-const BACKPEDAL_DOT = -0.5
+# After an attack ends while she walks, she keeps facing the aim (arm in its last pose) for this long, so attacking fast while
+# walking the other way does not flash the walk of the movement direction between two attacks
+const AIM_HOLD_TIME := 0.4
 const MOVING_THROW_DIAGONAL = preload("res://Assets/Characters/Player/player_diagonals_moving_throw.png")
 const MOVING_MELEE_CARDINAL = preload("res://Assets/Characters/Player/player_moving_melee.png")
 const MOVING_MELEE_DIAGONAL = preload("res://Assets/Characters/Player/player_diagonals_moving_melee.png")
+# Moving atlases of the drawn ability gestures: [cardinal, diagonal]
+const GESTURE_ATLASES := {
+	"whistle": [preload("res://Assets/Characters/Player/player_moving_whistle.png"), preload("res://Assets/Characters/Player/player_diagonals_moving_whistle.png")],
+	"sand_burst": [preload("res://Assets/Characters/Player/player_moving_sand_burst.png"), preload("res://Assets/Characters/Player/player_diagonals_moving_sand_burst.png")],
+	"shells": [preload("res://Assets/Characters/Player/player_moving_shells.png"), preload("res://Assets/Characters/Player/player_diagonals_moving_shells.png")],
+	"towel": [preload("res://Assets/Characters/Player/player_moving_towel.png"), preload("res://Assets/Characters/Player/player_diagonals_moving_towel.png")],
+}
 @onready var moving_throw_cardinal: Texture2D = moving_throw.texture
 
 var nominal_speed = speed
@@ -81,8 +90,27 @@ var _throw_released := false
 var _attack_progress := 0.0
 var _attack_fps := 0.0
 var _gait_phase := 0.0
-var _backpedaling := false
 var _aim_direction := Vector2.DOWN
+# Global point aimed at when the current attack started; the ball is released towards it
+var _attack_target := Vector2.ZERO
+var aim_hold := 0.0
+
+# Gesture of a BeachAbilities ability: she keeps walking, but throws and swings are blocked until it ends. The effect starts at the
+# key frame. Placeholder times in seconds until each ability has its animation.
+const ABILITY_KEY_TIME := 0.35
+const ABILITY_TIME := 0.6
+# Abilities with a drawn gesture (animation `<id>_<direction>` of 8 frames, like the attacks): playing speed in frames per second and
+# frame at which the effect starts. The gesture keeps the direction she faces when it starts.
+# `hold_from`..`hold_to` frames repeat back and forth for `hold_time` seconds (the effort of a long whistle), then the gesture goes on.
+const ABILITY_GESTURES := {
+	"whistle": {"fps": 14.0, "key_frame": 3, "hold_from": 3, "hold_to": 5, "hold_time": 1.0},
+	"sand_burst": {"fps": 14.0, "key_frame": 3},
+	"shells": {"fps": 14.0, "key_frame": 3},
+	"towel": {"fps": 14.0, "key_frame": TowelWhip.UNFOLD_TIME * TowelWhip.GESTURE_FPS},   # the effect starts when the towel is fully open
+}
+var ability_id := ""
+var _ability_time := 0.0
+var _ability_applied := false
 var _burst_range := -1.0
 
 func _ready():
@@ -101,6 +129,7 @@ func _physics_process(delta: float):
 	if Global.game_over_sequence:
 		return
 	if Global.is_in_purchase:
+		_finish_ability()
 		if is_attacking or not velocity.is_zero_approx():
 			stop_acting()
 			update_animation()
@@ -109,11 +138,11 @@ func _physics_process(delta: float):
 	move_and_slide()
 	if play_area.has_area():
 		global_position = global_position.clamp(play_area.position + Vector2(BODY_HALF_WIDTH, BODY_TOP), play_area.end - Vector2(BODY_HALF_WIDTH, BODY_BOTTOM))
-	var mouse := get_global_mouse_position()
-	_aim_at(mouse)
 	_advance_gait(delta)
-	_tick_attack(delta, mouse)
-	_tick_continuous_fire(delta, mouse)
+	_tick_attack(delta)
+	_tick_ability(delta)
+	_tick_continuous_fire(delta, get_global_mouse_position())
+	_tick_aim_hold(delta)
 	update_animation()
 
 #Shop purchases for the player: damage items add a fraction of the weapon's starting damage, speed items go up one level
@@ -165,7 +194,7 @@ func _tick_continuous_fire(delta: float, mouse: Vector2):
 	if has_continuous_fire and Input.is_action_pressed("shoot_sand") and not (abilities != null and abilities.throw_blocked):
 		start_throw(mouse)
 
-func _tick_attack(delta: float, mouse: Vector2):
+func _tick_attack(delta: float):
 	if not is_attacking:
 		return
 	_attack_progress += delta * _attack_fps
@@ -174,10 +203,17 @@ func _tick_attack(delta: float, mouse: Vector2):
 			_melee_sound_played = true
 			melee_sound.play()
 		_tick_melee()
-	else:
-		_release_throw(mouse)
-	if _attack_progress >= ATTACK_FRAMES:
+	elif attack_kind == "throw":
+		_release_throw()
+	elif not _ability_applied and _attack_progress >= ABILITY_GESTURES[attack_kind]["key_frame"]:
+		_ability_applied = true
+		abilities.apply_pending()
+	if _attack_progress >= _attack_length():
 		is_attacking = false
+		if ABILITY_GESTURES.has(attack_kind):
+			ability_id = ""
+		elif not velocity.is_zero_approx():
+			aim_hold = AIM_HOLD_TIME
 
 # Query the projected blade at its current pose. Checking every physics tick also catches enemies moving into a held frame.
 func _tick_melee():
@@ -222,50 +258,82 @@ func _aim_at(mouse: Vector2):
 func _advance_gait(delta: float):
 	if velocity.is_zero_approx():
 		return
-	var view_angle := snappedf(_aim_direction.angle(), PI / 4.0)
-	var moving_backward := velocity.normalized().dot(Vector2.from_angle(view_angle)) < BACKPEDAL_DOT
-	if moving_backward != _backpedaling:
-		# Both cycles meet at the corresponding foot pose when changing stride direction.
-		_gait_phase = fposmod(-_gait_phase, GAIT_FRAMES)
-		_backpedaling = moving_backward
 	var gait_fps := 12.0 if nominal_speed > speed else 8.0
 	_gait_phase = fposmod(_gait_phase + delta * gait_fps, GAIT_FRAMES)
 
+# Aim hold over (time up, or she stopped): back to the plain walk or idle
+func _tick_aim_hold(delta: float):
+	if aim_hold <= 0.0:
+		return
+	aim_hold -= delta
+	if velocity.is_zero_approx():
+		aim_hold = 0.0
+
 func update_animation():
-	if is_attacking:
+	if is_attacking or aim_hold > 0.0:
 		_show_attack_frame()
 		return
 	moving_throw.hide()
 	animations.show()
 	if velocity.is_zero_approx():
-		var idle := "idle_" + last_animation
-		var frame := animations.frame
-		var progress := animations.frame_progress
-		var changing_view := animations.animation != idle and animations.animation.begins_with("idle_")
-		animations.play(idle)
-		if changing_view:
-			animations.set_frame_and_progress(frame, progress)
+		animations.play("idle_" + last_animation)
 		return
+	last_animation = Formulas.direction_name(velocity)
 	var action := "dash" if nominal_speed > speed else "walk"
-	if _backpedaling:
-		action = "backwalk"
 	animations.animation = action + "_" + last_animation
 	animations.pause()
 	animations.set_frame_and_progress(int(_gait_phase), fposmod(_gait_phase, 1.0))
 
+# An ability may start when she is free, or while a throw has already left her hand
+func can_start_ability() -> bool:
+	return ability_id == "" and not Global.is_in_purchase and not Global.game_over_sequence 		and (not is_attacking or (attack_kind == "throw" and _throw_released))
+
+func begin_ability(id: String, aim: Vector2):
+	is_attacking = false
+	aim_hold = 0.0
+	_melee_queued = 0.0
+	ability_id = id
+	_ability_time = 0.0
+	_ability_applied = false
+	if not aim.is_zero_approx():
+		_aim_direction = aim
+		last_animation = Formulas.direction_name(aim)
+	if ABILITY_GESTURES.has(id):
+		_attack_progress = 0.0
+		_attack_fps = ABILITY_GESTURES[id]["fps"]
+		attack_kind = id
+		is_attacking = true
+		_show_attack_frame()
+
+func _tick_ability(delta: float):
+	if ability_id == "" or ABILITY_GESTURES.has(ability_id):
+		return
+	_ability_time += delta
+	if not _ability_applied and _ability_time >= ABILITY_KEY_TIME:
+		_ability_applied = true
+		abilities.apply_pending()
+	if _ability_time >= ABILITY_TIME:
+		ability_id = ""
+
+# The shop opened during the gesture: the effect is not lost
+func _finish_ability():
+	if ability_id != "" and not _ability_applied:
+		abilities.apply_pending()
+	ability_id = ""
+
 func start_throw(mouse_position: Vector2):
-	if Global.is_in_purchase or ball == null:
+	if Global.is_in_purchase or ball == null or ability_id != "":
 		return
 	# A swing in progress is never interrupted; a throw in progress allows the next one only from the recovery point
 	if is_attacking and (attack_kind != "throw" or not _throw_released or _attack_progress < throw_recovery_frame):
 		return
 	_throw_released = false
 	_begin_attack("throw", mouse_position, ATTACK_FPS_LEVELS[throw_speed_level])
-	_release_throw(mouse_position)
+	_release_throw()
 
 # Melee swing towards the mouse: a new click is ignored until the whole swing (and its wait) is over
 func start_melee(mouse_position: Vector2, queue := true):
-	if Global.is_in_purchase or not has_melee:
+	if Global.is_in_purchase or not has_melee or ability_id != "":
 		return
 	# Not during a swing; during a throw only once the ball has left. A click before that waits for it for a moment (with the
 	# Secchiello held down she is always throwing, so the swing must be able to start between two throws)
@@ -282,17 +350,19 @@ func start_melee(mouse_position: Vector2, queue := true):
 # Attack and gait keep their own phase when the mouse selects a different view.
 func _begin_attack(kind: String, mouse_position: Vector2, fps: float):
 	_aim_at(mouse_position)
+	_attack_target = mouse_position
+	aim_hold = 0.0
 	_attack_progress = 0.0
 	_attack_fps = fps
 	is_attacking = true
 	attack_kind = kind
 	_show_attack_frame()
 
-func _release_throw(mouse: Vector2):
+func _release_throw():
 	if _throw_released or _attack_progress < throw_release_frame:
 		return
 	_throw_released = true
-	shoot_sand(global_position + _aim_direction if mouse.is_equal_approx(global_position) else mouse)
+	shoot_sand(global_position + _aim_direction if _attack_target.is_equal_approx(global_position) else _attack_target)
 	throw_released.emit()
 
 # Index 0 is the stationary attack, then eight walk and eight run poses.
@@ -300,11 +370,36 @@ func _attack_gait_row() -> int:
 	if velocity.is_zero_approx():
 		return 0
 	var action := 1 if nominal_speed > speed else 0
-	var phase := fposmod(-_gait_phase, GAIT_FRAMES) if _backpedaling else _gait_phase
-	return 1 + action * GAIT_FRAMES + int(phase)
+	return 1 + action * GAIT_FRAMES + int(_gait_phase)
+
+# Length of the current attack in frames: the 8 drawn ones, plus the frames repeated while a gesture holds
+func _attack_length() -> float:
+	var gesture: Dictionary = ABILITY_GESTURES.get(attack_kind, {})
+	if not gesture.has("hold_time"):
+		return float(ATTACK_FRAMES)
+	return ATTACK_FRAMES + gesture["hold_time"] * gesture["fps"] - (gesture["hold_to"] - gesture["hold_from"] + 1)
+
+# Drawn frame for the current progress. A holding gesture bounces between its hold frames, then continues after the last one.
+func _attack_frame() -> int:
+	var gesture: Dictionary = ABILITY_GESTURES.get(attack_kind, {})
+	if gesture.has("hold_time"):
+		var from: int = gesture["hold_from"]
+		var to: int = gesture["hold_to"]
+		var hold_frames: float = gesture["hold_time"] * gesture["fps"]
+		if _attack_progress >= from and _attack_progress < from + hold_frames:
+			var steps := to - from
+			var phase := int(fposmod(_attack_progress - from, 2.0 * steps))
+			return from + (phase if phase <= steps else 2 * steps - phase)
+		if _attack_progress >= from + hold_frames:
+			return mini(to + 1 + int(_attack_progress - from - hold_frames), ATTACK_FRAMES - 1)
+	return mini(int(_attack_progress), ATTACK_FRAMES - 1)
+
+# Seconds of the drawn gesture played so far (what an effect that follows the sprite, like the towel, synchronises with)
+func gesture_seconds() -> float:
+	return _attack_progress / _attack_fps
 
 func _show_attack_frame():
-	var frame := mini(int(_attack_progress), ATTACK_FRAMES - 1)
+	var frame := _attack_frame()
 	animations.animation = attack_kind + "_" + last_animation
 	animations.pause()
 	animations.set_frame_and_progress(frame, fposmod(_attack_progress, 1.0))
@@ -314,11 +409,13 @@ func _show_attack_frame():
 		animations.show()
 		return
 	var direction := FACINGS.find(last_animation)
-	var melee := attack_kind == "melee"
-	if direction >= ATLAS_DIRECTIONS:
-		moving_throw.texture = MOVING_MELEE_DIAGONAL if melee else MOVING_THROW_DIAGONAL
+	var diagonal := direction >= ATLAS_DIRECTIONS
+	if GESTURE_ATLASES.has(attack_kind):
+		moving_throw.texture = GESTURE_ATLASES[attack_kind][1 if diagonal else 0]
+	elif attack_kind == "melee":
+		moving_throw.texture = MOVING_MELEE_DIAGONAL if diagonal else MOVING_MELEE_CARDINAL
 	else:
-		moving_throw.texture = MOVING_MELEE_CARDINAL if melee else moving_throw_cardinal
+		moving_throw.texture = MOVING_THROW_DIAGONAL if diagonal else moving_throw_cardinal
 	var action := 1 if gait > GAIT_FRAMES else 0
 	var stride_frame := (gait - 1) % GAIT_FRAMES
 	var atlas_row := (action * ATLAS_DIRECTIONS + direction % ATLAS_DIRECTIONS) * GAIT_FRAMES + stride_frame
@@ -328,7 +425,9 @@ func _show_attack_frame():
 
 #Game over scene: a throw in progress ends at once without releasing the ball, then GameOverSequence takes over
 func stop_acting():
+	ability_id = ""
 	is_attacking = false
+	aim_hold = 0.0
 	_melee_queued = 0.0
 	_throw_released = true
 	velocity = Vector2.ZERO

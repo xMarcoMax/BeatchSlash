@@ -172,3 +172,5 @@ def class_kiss(t):
 CLASS_EXTRA_GROUPS = [('kiss', class_kiss, KISS_FRAMES, KISS_FPS, True)]
 exec(open(os.path.join(BLEND_DIR, 'boss_morte.py'), encoding='utf-8').read())     # morte da diva
 FLIRT_ARM_CONTOUR_MIN_SIN = 0.0        # contorno interno delle braccia in tutte le viste: i gesti sul petto e davanti al viso lo richiedono
+
+exec(open(os.path.join(BLEND_DIR, 'boss_scenetta.py'), encoding='utf-8').read())     # scenetta di game over: rabbia, reazione, bacio

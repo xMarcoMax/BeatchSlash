@@ -17,7 +17,11 @@ extends RefCounted
 #attack_anim (animation group of the attack; empty = "flirt") and attack_frames (frames of that group where one heart flies, comma-separated;
 #empty = no burst), dead_kiss_frame (frame of `dead_<dir>` where her last, harmless kiss flies at the target; empty or -1 = none),
 #dead_kiss_from (8 "x:y" offsets like kiss_from: her hand in that frame) and dead_linger (seconds she lies on the sand before the puff;
-#empty or 0 = the default of enemy.gd), aura_speed, aura_damage and aura_rate (multipliers of walking speed, attack damage and attack rate that this class gets while a boss
+#empty or 0 = the default of enemy.gd), lose_anim (animation group of the game-over scene when she is not the one who kisses the boyfriend; empty = "sad") and
+#lose_hold_anim (a looping group that replaces it once lose_anim, which does not loop, has finished; empty = none), win_react_anim (group she plays
+#when the boyfriend's heart reaches her in the game-over scene; empty = "blush"), win_kiss_anim (group of her kiss, which she gives after walking up to him: empty = the
+#classic scene where he walks up to her) and win_walk_anim (group she walks out with, holding his hand; empty = "walk"), win_ready_anim (the standing pose she turns on the spot with, hand in hand, between
+#the kiss and the walk; empty = none), win_take_anim (group, played once, in which she takes his hand and lifts it before the walk; empty = none), aura_speed, aura_damage and aura_rate (multipliers of walking speed, attack damage and attack rate that this class gets while a boss
 #is alive; 1 = none) and ability_percent_mult (share of the percentage damage of the abilities that hurts her; 1 = all).
 
 const CATALOG_PATH = "res://Files/enemy_classes.csv"
@@ -111,6 +115,10 @@ static func _load() -> Array:
 				row[key] = value.to_float()
 			elif key == "attack_anim":
 				row[key] = value if value != "" else "flirt"
+			elif key == "lose_anim":
+				row[key] = value if value != "" else "sad"
+			elif key == "win_react_anim":
+				row[key] = value if value != "" else "blush"
 			elif key == "attack_frames":
 				row[key] = Array(value.split(",", false)).map(func(n): return n.strip_edges().to_int())
 			elif key == "placeholder_tint":

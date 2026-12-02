@@ -66,17 +66,18 @@ func test_enemy_scene_atlas_regions() -> void:
 	assert_true(errors.is_empty(), "\n".join(errors))
 
 
-# Atlante della boss: 7 gruppi (walk, flirt, idle, dead, blush, sad, kiss) per 8 direzioni, celle 64x64, 36 colonne
+# Atlante della boss: 14 gruppi (walk, flirt, idle, dead, blush, sad, kiss, rage, rage_idle, react, kiss_win, walk_hand, hand_ready, hand_take) per 8 direzioni, celle 64x64, 36 colonne
 func test_boss_frames_atlas_regions() -> void:
 	var frames: SpriteFrames = ResourceLoader.load("res://Assets/Characters/Enemy/enemy_boss_frames.tres", "SpriteFrames", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
 	var errors: PackedStringArray = []
 	if frames == null:
 		errors.append("SpriteFrames della boss mancante")
 	else:
-		if frames.get_animation_names().size() != 56:
-			errors.append("La boss deve avere 56 animazioni")
+		if frames.get_animation_names().size() != 112:
+			errors.append("La boss deve avere 112 animazioni")
 		var groups = [["walk", 12, 12.0, true], ["flirt", 12, 12.0 / 1.8, true], ["idle", 12, 7.0, true], ["dead", 20, 15.0, false],
-			["blush", 8, 8.0, true], ["sad", 6, 4.0, true], ["kiss", 36, 10.0, true]]
+			["blush", 8, 8.0, true], ["sad", 6, 4.0, true], ["kiss", 36, 10.0, true], ["rage", 20, 12.0, false], ["rage_idle", 12, 8.0, true],
+			["react", 16, 10.0, false], ["kiss_win", 24, 10.0, false], ["walk_hand", 12, 12.0, true], ["hand_ready", 8, 7.0, true], ["hand_take", 8, 10.0, false]]
 		var directions = ["up", "down", "right", "left", "up_right", "up_left", "down_right", "down_left"]
 		for group_index in range(groups.size()):
 			var group: Array = groups[group_index]
@@ -96,6 +97,6 @@ func test_boss_frames_atlas_regions() -> void:
 					var expected_region := Rect2(frame_index * 64, (group_index * 8 + direction_index) * 64, 64, 64)
 					if texture == null or texture.region != expected_region or not texture.filter_clip:
 						errors.append("Regione errata: %s/%d" % [animation, frame_index])
-					elif texture.atlas == null or texture.atlas.get_size() != Vector2(2304, 3584):
+					elif texture.atlas == null or texture.atlas.get_size() != Vector2(2304, 7168):
 						errors.append("Dimensioni atlante errate: %s/%d" % [animation, frame_index])
 	assert_true(errors.is_empty(), "\n".join(errors.slice(0, 20)))

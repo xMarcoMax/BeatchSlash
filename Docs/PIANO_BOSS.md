@@ -13,7 +13,7 @@ File di lavoro per Claude Code e Codex. **Lo elimina solo l'utente.**
 5. [Integrazione in Godot](#5-integrazione-in-godot)
 6. [Verifiche](#6-verifiche)
 7. [Punti da confermare](#7-punti-da-confermare)
-8. [Da completare: scenetta di game over della boss](#8-da-completare-scenetta-di-game-over-della-boss)
+8. [Da completare: scenetta di game over della boss [DA RIPRENDERE SUBITO]](#8-da-completare-scenetta-di-game-over-della-boss-da-riprendere-subito)
 
 ## Stato
 
@@ -118,17 +118,17 @@ Approvati: la camminata con bacino mosso come quello del Player e un po' più am
 - **Leggibilità a 64 px:** mano tra i capelli, mano sul gluteo e due mani alla bocca devono restare chiare anche nelle direzioni di spalle (up, up_left, up_right). Se un gesto non si legge, si ingrandisce o si semplifica, non si perde il tono dell'animazione.
 - **Cella:** 64×64 basta se la boss resta più bassa del ragazzo con le braccia alzate. Altrimenti si allarga la cella per la sola boss, con offset da ricalcolare.
 
-## 8. Da completare: scenetta di game over della boss
+## 8. Da completare: scenetta di game over della boss [DA RIPRENDERE SUBITO]
 
 Oggi la boss ha nell'atlante i gruppi `blush` e `sad` generici, derivati dalla nemica base: nessuna animazione di game over propria. Va completata la scenetta (`Scripts/game_over_sequence.gd`, `CODE_MAP.md` sezione 7), che ora fa baciare la nemica vincente dal ragazzo, la fa arrossire e li fa uscire in diagonale, e fa piangere (`sad`) le altre.
 
-**Se la boss è l'ultima nemica che ha colpito il ragazzo (vince lei)**
-- Non arrossisce: sa di essere la più bella di tutte. Quando il ragazzo le manda il bacio, la sua reazione è sempre sensuale ed erotica: con il dorso della mano solleva i capelli verso l'alto e gira la faccia dal lato opposto mentre lo fa.
-- Finita l'animazione il ragazzo non si limita a seguirla: è lei che si avvicina a lui e lo bacia in modo provocante e sexy, alzando una gamba nella classica posa del bacio, poi lo prende per mano ed escono dall'inquadratura nella direzione solita.
-- Mentre se ne vanno, sopra la testa del ragazzo svolazzano dei cuoricini, per dire che è cotto.
+**Se la boss è l'ultima nemica che ha colpito il ragazzo (vince lei) (fatto)**
+- Reazione `react`: con il dorso della mano destra solleva la chioma e gira la testa dalla parte opposta, occhi chiusi e sorriso da diva; niente rossore.
+- Bacio `kiss_win`: lei si avvicina in linea retta (le collisioni non contano), gli prende il mento con la mano sinistra, lo tira a sé e lo bacia, alzando una gamba piegata all'indietro; il ragazzo gioca `kissed` (si china verso di lei, non si ritrae) e sopra la sua testa compaiono i cuoricini. Poi si girano sul posto mano nella mano (`hand_ready`) prima di partire.
+- Uscita: è lei a prendere la mano di lui (`hand_take`: gliela afferra e la solleva, lui ha il braccio lungo il fianco e si lascia portare) e poi `walk_hand` (lei e lui) nella direzione solita, con la sua camminata sculettando, lei con la destra e lui con la sinistra; dalla testa di lui escono cuoricini uno alla volta come fumo. I nomi dei gruppi stanno nel catalogo (`win_react_anim`, `win_kiss_anim`, `win_walk_anim`).
 
-**Se la boss è tra le perdenti**
-- Non si limita a piangere: si dispera e sbatte i piedi a terra, perché non si capacita di non essere arrivata prima.
+**Se la boss è tra le perdenti (fatto)**
+- Si dispera e sbatte i piedi a terra con il movimento congiunto delle braccia, poi resta a guardare il ragazzo arrabbiata e non triste: braccia tese verso il basso, appena piegata in avanti, sguardo duro. Gruppi `rage` (una volta sola) e `rage_idle` (in loop), scelti dalle colonne `lose_anim` e `lose_hold_anim` del catalogo (`CODE_MAP.md`).
 
 **Cosa serve**
 - Nuovi gruppi nell'atlante della boss (Blender, `Tools/blender/boss_animazioni.py` e `boss_morte.py` come base): reazione al bacio (capelli sollevati con il dorso della mano, faccia girata), bacio al ragazzo con la gamba alzata, camminata mano nella mano, disperazione con i piedi che battono a terra. Le direzioni da fare sono quelle che la scenetta usa.

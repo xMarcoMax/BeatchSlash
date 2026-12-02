@@ -13,7 +13,7 @@ File di lavoro per Claude Code e Codex. **Lo elimina solo l'utente.** Le regole 
 5. [Fatica e abilità attive](#5-fatica-e-abilità-attive)
 6. [Punti per nemica](#6-punti-per-nemica)
 7. [Sviluppo del blocco armi](#7-sviluppo-del-blocco-armi)
-8. [Da completare: Fatica, movimento, abilità e bilanciamento](#8-da-completare-fatica-movimento-abilità-e-bilanciamento)
+8. [Da completare: abilità e bilanciamento [DA RIPRENDERE SUBITO]](#8-da-completare-abilità-e-bilanciamento-da-riprendere-subito)
 
 ## 1. Secchiello Senza Fondo
 
@@ -59,7 +59,7 @@ La **Fatica** è la risorsa spesa dalle abilità. La barra ambra va in basso a s
 
 | Oggetto acquistabile | Effetto | Progressione da provare |
 | --- | --- | --- |
-| **Telo Schioccante** | Colpisce tutte le nemiche in un cerchio centrato sulla protagonista, più ampio del Racchettone. Il danno si calcola sulla salute massima di ciascuna nemica. A livello massimo una nemica con 100 di salute massima e 40 rimanenti subisce 50 danni e viene sconfitta. | 10%, 30%, 50% della salute massima, arrotondato per difetto. |
+| **Telo Schioccante** | Colpisce tutte le nemiche in un cerchio centrato sulla protagonista, più ampio del Racchettone. Il danno si calcola sulla salute massima di ciascuna nemica. A livello massimo una nemica con 100 di salute massima e 40 rimanenti subisce 50 danni e viene sconfitta. | 10%, 20%, 30% della salute massima, arrotondato per difetto. |
 | **Fischietto da Bagnino** | Blocca movimento e attacchi di tutte le nemiche vive, comprese quelle che arrivano durante l'effetto. | 3, 6, 10 secondi. |
 | **Borsa di Conchiglie** | Sparge conchiglie attorno alla protagonista. Le nemiche rallentano mentre attraversano la zona. | 3, 6, 10 secondi, rallentamento 25%, 33%, 50% e superficie pari a un terzo, due terzi e il massimo (raggio massimo 260 px). |
 
@@ -67,7 +67,7 @@ Valori iniziali da provare: Fatica massima 100, recupero 6 al secondo, costi di 
 
 Le illustrazioni riprendono lo stile del frullato e occupano slot con cornice color sabbia e fondale turchese. La trave arrotondata è sempre visibile dentro la fascia inferiore. Due chiodi, uno per estremità, la fanno apparire fissata alla fascia. La trave riserva uno spazio per ogni abilità. Un divisore separa attacco a sinistra e supporto a destra. Ogni icona compare dopo il suo acquisto. Al passaggio del mouse, il riquadro fisso sopra la trave mostra nome, costo e descrizione breve, aggiornata ai potenziamenti acquistati. Lo slot pronto ha luminosità normale. Cornice, fondale e illustrazione si illuminano assieme al passaggio del mouse e danno un lampo al clic. Durante la ricarica l'intero slot è grigio e disabilitato. Il colore torna dal basso verso l'alto con un bordo orizzontale. A riempimento completato, il pulsante torna attivo con Fatica sufficiente. Le animazioni dedicate della protagonista si affrontano in una fase successiva.
 
-**Secchiata di Sabbia** è l'abilità di attacco a distanza. Lancia palle di sabbia a ventaglio, con il vertice sulla protagonista. Le palle viaggiano più veloci di quelle del lancio normale anche a cadenza massima e arrivano a metà della portata utile normale. Ogni palla che colpisce infligge il 10%, 30% o 50% della salute massima della nemica raggiunta secondo il livello, arrotondato per difetto. I tre livelli lanciano 3, 6 e 10 palle in un ventaglio di 60°, a 1,8 volte la velocità normale. Il costo è 50 Fatica e la ricarica 10 secondi. Si sblocca dopo l'ondata 10, al prezzo base di 350¢. Il clic usa la direzione dell'ultimo lancio normale o, prima del primo lancio, l'ultima mira sul campo.
+**Secchiata di Sabbia** è l'abilità di attacco a distanza. Lancia palle di sabbia a ventaglio, con il vertice sulla protagonista. Le palle viaggiano più veloci di quelle del lancio normale anche a cadenza massima e arrivano a metà della portata utile normale. Ogni palla che colpisce infligge il 10%, 20% o 30% della salute massima della nemica raggiunta secondo il livello, arrotondato per difetto. I tre livelli lanciano 3, 6 e 10 palle in un ventaglio di 60°, a 1,8 volte la velocità normale. Il costo è 50 Fatica e la ricarica 10 secondi. Si sblocca dopo l'ondata 10, al prezzo base di 350¢. Il clic usa la direzione dell'ultimo lancio normale o, prima del primo lancio, l'ultima mira sul campo.
 
 Verificare soglia ondata 10, acquisto di tutti e tre i livelli sulla stessa scheda e blocco del quarto acquisto, icone assenti prima dell'acquisto, clic senza fendente, consumo e recupero di Fatica, progressione, morte di una nemica ferita con il Telo, arresto e ripresa di movimento e attacchi dopo il Fischietto e velocità normale fuori dalle conchiglie. In Godot, mostrare barra e stati delle icone con una GIF.
 
@@ -192,11 +192,29 @@ Fase 3 (fatta): fruscio del colpo (4 varianti Whooshr `heavy_swing`, `Assets/Sfx
 
 Da provare in partita: vedi `Docs/PROJECT_CONTEXT.md`, sezione 10.2.
 
-## 8. Da completare: Fatica, movimento, abilità e bilanciamento
+## 8. Da completare: abilità e bilanciamento [DA RIPRENDERE SUBITO]
 
 Punti decisi dall'utente, da riprendere in un secondo momento.
 
-- **Recupero della Fatica a negozio aperto:** la Fatica deve continuare a recuperare nel tempo anche mentre il negozio è aperto. Oggi il controllo all'inizio di `_physics_process` in `Scripts/beach_abilities.gd` esce con `Global.is_in_purchase` (e con la scenetta di game over) prima di aggiungere Fatica, e con la stessa uscita si fermano anche le ricariche delle abilità e il timer del Fischietto: il recupero della Fatica va separato dal resto e non deve dipendere dal negozio; da decidere se anche ricariche e Fischietto devono proseguire. L'uso delle abilità resta bloccato a negozio aperto.
-- **Movimento e animazioni del personaggio:** tornare al sistema precedente, in cui la protagonista non segue sempre il mouse con lo sguardo e la direzione. La versione con il personaggio che segue il mouse (`_aim_direction`, `_aim_at()` in `Scripts/player.gd`) è stata introdotta nel commit `0aaf648`; il vecchio sistema è quello del commit `120d50c` (ultimo prima delle nuove armi). Da riportare: movimento, direzione e animazioni di camminata, corsa e lancio come prima, conservando ciò che serve al Racchettone e alle abilità. Prima di modificare confrontare `player.gd` e gli atlanti dei due commit e decidere cosa tenere.
-- **Animazioni delle abilità:** le quattro abilità (Telo Schioccante, Secchiata di Sabbia, Fischietto da Bagnino, Borsa di Conchiglie) hanno gli effetti in gioco ma non le animazioni dedicate della protagonista (sezione 5 del contesto: "restano da definire"). Da definire e realizzare con Blender, nello stile del Player, e collegare agli slot.
+- **Animazioni delle abilità:** fatte per Fischietto, Secchiata, Borsa e Telo (elenco sotto), da approvare in gioco le ultime tre. Ordine deciso dall'utente per questa sezione: prima le animazioni delle abilità, poi la scenetta di game over della boss (`PIANO_BOSS.md` sezione 8), poi il bilanciamento.
+- **Piano delle animazioni:** vedi qui sotto.
+
+### Animazioni delle abilità: piano deciso
+
+Il gesto si muove con la protagonista (può camminare e correre), quindi servono atlanti con tutte le fasi del passo come per il lancio e il Racchettone; lancio e Racchettone restano bloccati durante il gesto. L'effetto scatta a un fotogramma chiave; la Fatica si spende lì. Direzioni: Fischietto e Telo usano la direzione in cui si muove o guarda (il Telo parte da ognuna delle otto e fa un giro completo di 360°); Secchiata e Borsa vanno verso la mira.
+
+Ordine, dal più semplice al più complesso, ognuno con GIF da approvare e suono (Bfxr) prima del successivo:
+1. Borsa nuova (mira, cerchio, conchiglie, rallentamento) e meccanismo comune del gesto: **fatti**, con gesto segnaposto di 0,6 s.
+2. Sprite delle conchiglie in Pixelorama con scomparsa sotto la sabbia: **fatto**.
+3. Fischietto (animazione e suono): **fatto**, da approvare dall'utente in gioco.
+4. Secchiata (animazione e suono): **fatto**, da approvare dall'utente in gioco. La secchia è tenuta con due mani (destra sotto il fondo, sinistra sul bordo) e il polso la inclina in avanti al lancio; le GIF sono approvate dall'utente, resta la prova in gioco.
+5. Borsa (gesto del lancio e suono, compreso il tintinnio delle conchiglie all'atterraggio): **fatto**, da approvare dall'utente in gioco (sacco marrone con conchiglie rosa, tenuto davanti alla pancia con la sinistra; la destra si infila dentro, prende le conchiglie e le lancia di rovescio; fruscio al lancio e un tic per conchiglia all'atterraggio).
+6. Telo Schioccante (giro a 360° da ogni direzione, schiocco): **fatto**, da approvare dall'utente in gioco. La protagonista gira su se stessa con le mani unite; il telo è un vero telo da mare largo, a strisce, che nasce dalle mani (nel punto in cui stanno in ogni fotogramma), si apre fino al limite dell'area, resta indietro rispetto alla rotazione, passa davanti e dietro di lei con l'ombra a terra e rientra nelle mani quando il giro finisce; l'area e la lunghezza del telo crescono con il livello (raggio 121, 171, 210 px); un anello a terra compare con il gesto, si apre con il telo e porta un arco luminoso che ne segue la punta; il danno parte quando il telo è tutto aperto e dura finché resta aperto (colpo unico per nemica); suono del giro e dello schiocco.
+
+Decisioni in sospeso e cose da sapere per riprendere:
+- **Colore del fischietto:** l'icona dell'abilità è turchese con laccio arancione; lo sprite ha il fischietto giallo per distinguerlo dai capelli rossi. Da chiedere all'utente se uniformarlo (rifare gli atlanti del Fischietto costa circa 7 minuti di Blender, molto di più con un gioco pesante aperto).
+- **Fischietto e Secchiata** vanno approvati dall'utente in gioco; le GIF (fermo, camminata e corsa, otto direzioni) si rigenerano con `python Tools/blender/gesto_gif.py <radice progetto> <nome gesto: whistle o sand_burst> <cartella uscita> 14`, poi si aprono in VS Code.
+- **Meccanismo comune** già pronto in `player.gd` (`ABILITY_GESTURES`, `GESTURE_ATLASES`, `begin_ability`, `_attack_frame`): per una nuova abilità basta una voce in `ABILITY_GESTURES` e in `GESTURE_ATLASES`, la ricetta Blender (`abilita_animazione.py` + file dell'abilità), i quattro atlanti e `*_frames.py`. Il segnaposto di 0,6 s (`ABILITY_KEY_TIME` 0,35 s) resta per le abilità future senza gesto disegnato.
+- **Prova in gioco:** `game_eval` con `Engine.time_scale` basso permette gli screenshot dei fotogrammi; il livello va avviato e provato subito, perché dopo circa due minuti le nemiche battono il ragazzo e il gioco va in pausa (game over). I test `shop` (3) e `ground_shadows` (1) falliscono con errori in `upgrades.gd`/`test_shop.gd`, file non toccati da queste modifiche; non è stato verificato se falliscano anche senza di esse.
+
 - **Bilanciamento:** all'ondata 10 si arriva già con quasi tutti i potenziamenti di danno e le abilità, e i bonus si ottengono quasi sempre, anche tenendo conto dei trucchi per partire bene. È eccessivo: dovrebbero servire molto più di quindici ondate per avere tutto. Di conseguenza anche la boss e le altre nemiche non risultano pericolose. Da rivedere con `PlaytestLog` (`Tools/playtest/summarize.py`): ritmo delle monete e dei punti, prezzi e sblocchi (ondate minime degli oggetti), massimi di acquisto, bonus di fine ondata, durezza e danno delle nemiche e della boss (compreso il danno della raffica, 18 per raffica all'ondata 5), numero di nemiche e intervallo di nascita.

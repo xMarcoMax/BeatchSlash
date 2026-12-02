@@ -167,6 +167,43 @@ func test_attack_columns_are_parsed() -> void:
 	assert_eq(ranged.attack_frames.size(), 3, "Tre cuoricini per raffica")
 
 
+func test_winning_animation_columns() -> void:
+	for id in ["base", "heavy", "fast", "influencer"]:
+		var entry = EnemyClasses.by_id(id)
+		assert_eq(entry.win_react_anim, "blush", id + ": arrossisce")
+		assert_eq(entry.win_kiss_anim, "", id + ": e' lui ad avvicinarsi")
+		assert_eq(entry.win_walk_anim, "", id + ": cammina da sola")
+		assert_eq(entry.win_ready_anim, "", id + ": nessuna posa mano nella mano")
+		assert_eq(entry.win_take_anim, "", id + ": nessuna presa della mano")
+	var boss: SpriteFrames = ResourceLoader.load("res://Assets/Characters/Enemy/enemy_boss_frames.tres", "SpriteFrames", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
+	var boy: SpriteFrames = ResourceLoader.load("res://Assets/Characters/Boyfriend/boyfriend_frames.tres", "SpriteFrames", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
+	for id in ["boss_melee", "boss_ranged"]:
+		var entry = EnemyClasses.by_id(id)
+		assert_eq([entry.win_react_anim, entry.win_kiss_anim, entry.win_walk_anim, entry.win_ready_anim, entry.win_take_anim], ["react", "kiss_win", "walk_hand", "hand_ready", "hand_take"], id + ": scenetta da diva")
+		for direction in ["up", "down", "right", "left", "up_right", "up_left", "down_right", "down_left"]:
+			for group in ["react", "kiss_win", "walk_hand", "hand_ready", "hand_take"]:
+				assert_true(boss.has_animation(group + "_" + direction), "Manca " + group + "_" + direction)
+			for group in [GameOverSequence.BOY_KISSED, GameOverSequence.BOY_WALK_HAND, GameOverSequence.BOY_READY, GameOverSequence.BOY_TAKE]:
+				assert_true(boy.has_animation(group + "_" + direction), "Il ragazzo non ha " + group + "_" + direction)
+
+
+func test_losing_animation_columns() -> void:
+	for id in ["base", "heavy", "fast", "influencer"]:
+		var entry = EnemyClasses.by_id(id)
+		assert_eq(entry.lose_anim, "sad", id + ": perde con la delusione di sempre")
+		assert_eq(entry.lose_hold_anim, "", id + ": nessuna posa di attesa")
+	var frames: SpriteFrames = ResourceLoader.load("res://Assets/Characters/Enemy/enemy_boss_frames.tres", "SpriteFrames", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
+	for id in ["boss_melee", "boss_ranged"]:
+		var entry = EnemyClasses.by_id(id)
+		assert_eq(entry.lose_anim, "rage", id + ": la boss perde arrabbiata")
+		assert_eq(entry.lose_hold_anim, "rage_idle", id + ": poi resta arrabbiata a guardare")
+		for direction in ["up", "down", "right", "left", "up_right", "up_left", "down_right", "down_left"]:
+			assert_true(frames.has_animation(entry.lose_anim + "_" + direction), "Manca " + entry.lose_anim + "_" + direction)
+			assert_true(frames.has_animation(entry.lose_hold_anim + "_" + direction), "Manca " + entry.lose_hold_anim + "_" + direction)
+			assert_false(frames.get_animation_loop(entry.lose_anim + "_" + direction), "rage non ripete")
+			assert_true(frames.get_animation_loop(entry.lose_hold_anim + "_" + direction), "rage_idle ripete")
+
+
 # Enemy non e' @tool: nell'editor la sua istanza e' un segnaposto, quindi la raffica si prova a runtime.
 func _in_editor() -> bool:
 	if Engine.is_editor_hint():

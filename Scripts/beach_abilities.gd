@@ -1,12 +1,18 @@
 extends Node2D
 class_name BeachAbilities
 
-const TOWEL_RADIUS := 210.0
+const TOWEL_MAX_RADIUS := 210.0
 const SHELLS_MAX_RADIUS := 260.0
+# The towel deals its damage while it stays fully open (from the key frame until it starts to fold), to each enemy once
+const TOWEL_DAMAGE_TIME := TowelWhip.FOLD_START - TowelWhip.UNFOLD_TIME
 const BASE_MAX_FATIGUE := 100.0
-const BASE_RECOVERY := 6.0
-# The ability that is aimed with a preview and thrown at the second click (the others fire at once)
-const AIMED := "sand_burst"
+const BASE_RECOVERY := 3.0
+# Seconds after the Fatica is spent before it starts to recover
+const FATIGUE_RECOVERY_DELAY := 3.0
+# The abilities aimed with a preview and thrown at the second click (the others start at once)
+const AIMED := ["sand_burst", "shells"]
+# Farthest distance from the player where the Borsa di Conchiglie can be put
+const SHELLS_REACH := 380.0
 const PREVIEW_COLOR := Color(0.23, 0.08, 0.09, 0.58)
 const PREVIEW_RINGS := 10
 const PREVIEW_SLICES := 16
@@ -25,10 +31,14 @@ var _cooldowns := {}
 var aiming := ""
 # The right click that cancelled the aiming must not throw a ball either, even held down with the Secchiello Senza Fondo
 var throw_blocked := false
-var _shells_center := Vector2.ZERO
-var _shells_left := 0.0
-var _shells_radius := 0.0
-var _shells_speed_multiplier := 1.0
+# Ability chosen and waiting for its gesture to reach the key frame (the player calls apply_pending then): id, aim, target
+var _pending := {}
+var _recovery_pause := 0.0
+var _towel_left := 0.0
+var _towel_radius := 0.0
+var _towel_damage := 0
+var _towel_hit := {}
+var _patch: ShellPatch
 
 func _ready():
 	process_physics_priority = -10
@@ -43,22 +53,31 @@ func _process(_delta: float):
 		queue_redraw()
 
 func _physics_process(delta: float):
-	if Global.is_in_purchase or Global.game_over_sequence:
+	if Global.game_over_sequence:
 		cancel_aim()
 		return
-	fatigue = minf(fatigue + recovery * delta, max_fatigue)
+	# Fatigue, cooldowns and the whistle keep running with the shop open; only using an ability is blocked there
+	if Global.is_in_purchase:
+		cancel_aim()
+	if _recovery_pause > 0.0:
+		_recovery_pause -= delta
+	else:
+		fatigue = minf(fatigue + recovery * delta, max_fatigue)
 	for id in _cooldowns:
 		_cooldowns[id] = maxf(_cooldowns[id] - delta, 0.0)
 	Global.whistle_left = maxf(Global.whistle_left - delta, 0.0)
-	if _shells_left > 0.0:
-		_shells_left = maxf(_shells_left - delta, 0.0)
-		_update_shells_slow()
+	if _towel_left > 0.0:
+		_towel_left -= delta
+		_hit_towel()
 
 func restore_fatigue(fraction: float):
 	fatigue = minf(fatigue + max_fatigue * fraction, max_fatigue)
 
 func cooldown_left(id: String) -> float:
 	return float(_cooldowns.get(id, 0.0))
+
+func shells_left() -> float:
+	return _patch.active_left() if is_instance_valid(_patch) else 0.0
 
 func has_any() -> bool:
 	return not _levels.is_empty()
@@ -71,7 +90,7 @@ func describe(id: String) -> String:
 
 func is_ready(id: String) -> bool:
 	return is_owned(id) and not Global.is_in_purchase and not Global.game_over_sequence \
-		and not get_tree().paused and float(_cooldowns.get(id, 0.0)) <= 0.0 and fatigue >= definitions[id]["cost"]
+		and not get_tree().paused and _pending.is_empty() and float(_cooldowns.get(id, 0.0)) <= 0.0 and fatigue >= definitions[id]["cost"]
 
 func cooldown_progress(id: String) -> float:
 	return 1.0 - float(_cooldowns.get(id, 0.0)) / definitions[id]["cooldown"]
@@ -85,11 +104,13 @@ func activate(id: String) -> bool:
 			return false
 	if not is_ready(id):
 		return false
-	if id == AIMED:
+	if id in AIMED:
 		aiming = id
 		queue_redraw()
 		return true
-	_fire(id, Vector2.ZERO)
+	if not get_parent().can_start_ability():
+		return false
+	_request(id, Vector2.ZERO, Vector2.ZERO)
 	return true
 
 func cancel_aim():
@@ -114,54 +135,90 @@ func _input(event: InputEvent):
 	if get_viewport().gui_get_hovered_control() != null:
 		return
 	get_viewport().set_input_as_handled()
+	# Still busy with a throw that has not left the hand: keep aiming, the player clicks again
+	if not get_parent().can_start_ability():
+		return
 	var id := aiming
 	cancel_aim()
 	if is_ready(id):
-		var aim: Vector2 = get_global_mouse_position() - get_parent().burst_origin()
-		_fire(id, aim.normalized() if not aim.is_zero_approx() else Vector2.RIGHT)
+		var target := shells_target()
+		var aim: Vector2 = (target if id == "shells" else get_global_mouse_position()) - get_parent().burst_origin()
+		_request(id, aim.normalized() if not aim.is_zero_approx() else Vector2.RIGHT, target)
 
-func _fire(id: String, aim: Vector2):
+# Where the shells would land: the pointer, kept within reach of the player
+func shells_target() -> Vector2:
+	var origin: Vector2 = get_parent().global_position
+	return origin + (get_global_mouse_position() - origin).limit_length(SHELLS_REACH)
+
+# Radius of the Telo Schioccante: the level scales the area of the circle, so its radius scales with the square root
+func towel_radius(level: int) -> float:
+	return float(floori(TOWEL_MAX_RADIUS * sqrt(AbilityCatalog.level_at(definitions["towel"], level)["area_fraction"])))
+
+func shells_radius(level: int) -> float:
+	# The level scales the area of the patch, so its radius scales with the square root.
+	return float(floori(SHELLS_MAX_RADIUS * sqrt(AbilityCatalog.level_at(definitions["shells"], level)["area_fraction"])))
+
+# The choice is made: the player starts the gesture and calls apply_pending at its key frame. Fatica and cooldown are spent there.
+func _request(id: String, aim: Vector2, target: Vector2):
+	_pending = {"id": id, "aim": aim, "target": target}
+	if id == "shells":
+		var rank := AbilityCatalog.level_at(definitions[id], _levels[id])
+		_patch = ShellPatch.new()
+		get_parent().get_parent().add_child(_patch)
+		_patch.setup(target, shells_radius(_levels[id]), rank["duration"], 1.0 - AbilityCatalog.slow_percent(rank) / 100.0)
+	get_parent().begin_ability(id, aim)
+	if id == "towel":
+		# The spin starts at once: the towel unfolds with it (the gesture has just set the direction she faces)
+		var whip := TowelWhip.new()
+		add_child(whip)
+		whip.setup(towel_radius(_levels[id]), get_parent().last_animation)
+		Sfx.play(Sfx.TOWEL_SPIN)
+
+func apply_pending():
+	if _pending.is_empty():
+		return
+	var id: String = _pending["id"]
+	var aim: Vector2 = _pending["aim"]
+	_pending = {}
 	var definition: Dictionary = definitions[id]
 	var rank := AbilityCatalog.level_at(definition, _levels[id])
-	fatigue -= definition["cost"]
+	fatigue = maxf(fatigue - definition["cost"], 0.0)
+	_recovery_pause = FATIGUE_RECOVERY_DELAY
 	_cooldowns[id] = definition["cooldown"]
 	match id:
 		"towel":
-			var damage_percent: int = rank["damage_percent"]
-			for enemy in get_tree().get_nodes_in_group("enemy"):
-				if enemy.hp > 0 and global_position.distance_squared_to(enemy.global_position) <= TOWEL_RADIUS * TOWEL_RADIUS:
-					var damage: int = enemy.percent_damage(damage_percent)
-					if damage > 0:
-						enemy.take_damage(damage, enemy.global_position - global_position, 0.5, "towel")
+			_towel_radius = towel_radius(_levels[id])
+			_towel_damage = rank["damage_percent"]
+			_towel_hit.clear()
+			_towel_left = TOWEL_DAMAGE_TIME
+			_hit_towel()
+			Sfx.play(Sfx.TOWEL_SNAP)
 		"sand_burst":
 			get_parent().launch_sand_burst(rank["damage_percent"], rank["projectile_count"], aim)
+			Sfx.play(Sfx.SAND_BUCKET_TOSS)
 		"whistle":
 			Global.whistle_left = rank["duration"]
+			Sfx.play(Sfx.WHISTLE_BLOW)
 		"shells":
-			_shells_center = global_position
-			_shells_left = rank["duration"]
-			# The level scales the area of the patch, so its radius scales with the square root.
-			_shells_radius = float(floori(SHELLS_MAX_RADIUS * sqrt(rank["area_fraction"])))
-			_shells_speed_multiplier = 1.0 - AbilityCatalog.slow_percent(rank) / 100.0
-			_update_shells_slow()
+			_patch.launch(get_parent().burst_origin())
+			Sfx.play(Sfx.SHELL_TOSS)
 	SignalManager.ability_used.emit(id, _levels[id], fatigue)
 
-func _update_shells_slow():
+# Each enemy inside the open towel is hit once while the damage window lasts
+func _hit_towel():
 	for enemy in get_tree().get_nodes_in_group("enemy"):
-		var inside: bool = _shells_left > 0.0 and enemy.hp > 0 and not enemy.is_boss() \
-			and _shells_center.distance_squared_to(enemy.global_position) <= _shells_radius * _shells_radius
-		enemy.shells_slow_multiplier = _shells_speed_multiplier if inside else 1.0
-	queue_redraw()
+		if enemy.hp > 0 and not _towel_hit.has(enemy.get_instance_id()) and global_position.distance_squared_to(enemy.global_position) <= _towel_radius * _towel_radius:
+			_towel_hit[enemy.get_instance_id()] = true
+			var damage: int = enemy.percent_damage(_towel_damage)
+			if damage > 0:
+				enemy.take_damage(damage, enemy.global_position - global_position, 0.5, "towel")
 
-# The patch stays on the sand while the player moves.
+# The aiming preview of the active ability (the patch itself is a ShellPatch in the level)
 func _draw():
-	if aiming != "":
+	if aiming == "sand_burst":
 		_draw_burst_preview()
-	if _shells_left <= 0.0:
-		return
-	var center := to_local(_shells_center)
-	draw_circle(center, _shells_radius, Color(0.67, 0.35, 0.16, 0.16))
-	draw_arc(center, _shells_radius, 0.0, TAU, 64, Color(0.43, 0.21, 0.13, 0.70), 3.0, true)
+	elif aiming == "shells":
+		ShellPatch.draw_shadow(self, to_local(shells_target()), shells_radius(_levels["shells"]))
 
 # Soft shadow shaped like a circle sector from the throwing hand towards the pointer: as wide as the fan and as long as the balls fly.
 # It stays solid near the hand and fades out before the arc and the side rays, so no edge shows.

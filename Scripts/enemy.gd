@@ -64,6 +64,8 @@ var blocked_normal = Vector2.ZERO
 #Same side for the whole life, so every blocked enemy goes around obstacles the same way
 var slide_side = 1.0 if randf() < 0.5 else -1.0
 var move_speed = 0.0
+#Seconds of the game-over losing animation played so far (when it ends, enemy_class.lose_hold_anim takes over)
+var _lose_time := 0.0
 var flash_left = 0.0
 var stun_left = 0.0
 var shells_slow_multiplier: float = 1.0
@@ -406,7 +408,15 @@ func update_animation(delta):
 	var to_target = target.position - position
 	if Global.game_over_sequence:
 		animations.speed_scale = 1.0
-		animations.play((game_over_pose if game_over_pose != "" else "idle") + "_" + Formulas.direction_name(to_target))
+		var direction = Formulas.direction_name(to_target)
+		var pose = game_over_pose if game_over_pose != "" else "idle"
+		if pose == enemy_class.lose_anim and enemy_class.lose_hold_anim != "":
+			_lose_time += delta
+			var frames = animations.sprite_frames
+			var lose_name = pose + "_" + direction
+			if _lose_time >= frames.get_frame_count(lose_name) / frames.get_animation_speed(lose_name):
+				pose = enemy_class.lose_hold_anim
+		animations.play(pose + "_" + direction)
 		return
 	var moved = get_real_velocity() - knockback
 	var walking_speed = _walk_speed()

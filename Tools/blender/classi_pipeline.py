@@ -169,3 +169,6 @@ def bone_anchor_offsets(fn, frame, frames, bone='hand.L', point='tail', sprite_s
         out.append('%d:%d' % (round((px - SIZE/2 + sprite_offset[0])*sprite_scale), round((py - SIZE/2 + sprite_offset[1])*sprite_scale)))
     root.rotation_euler = (0, 0, 0); clear_pose()
     return ' '.join(out)
+
+# La ricetta puo' aggiungere espressioni del viso (pochi pixel dopo il timbro degli occhi): avvolge stamp_face
+if 'install_expressions' in globals(): install_expressions()

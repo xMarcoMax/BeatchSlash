@@ -126,8 +126,8 @@ func test_ability_catalog_and_ranked_shop_items() -> void:
 		return
 	var definitions := AbilityCatalog.load_definitions()
 	var expected := {
-		"towel": {"damage_percent": [10, 30, 50]},
-		"sand_burst": {"damage_percent": [10, 30, 50], "projectile_count": [3, 6, 10]},
+		"towel": {"damage_percent": [10, 20, 30], "area_fraction": [1.0 / 3.0, 2.0 / 3.0, 1.0]},
+		"sand_burst": {"damage_percent": [10, 20, 30], "projectile_count": [3, 6, 10]},
 		"whistle": {"duration": [3, 6, 10]},
 		"shells": {
 			"duration": [3, 6, 10],

@@ -294,7 +294,7 @@ def boy_walk(t):
 
 # Bacio mandato (game over), un frame per riga:
 # (braccio dx X, braccio dx Z, avambraccio dx X, mano dx X, spine X, testa X, testa Z, occhi chiusi)
-# 0 riposo; 1-3 la mano sale alle labbra; 4 bacio; 5-7 il braccio si distende verso di lei (soffio); 8-9 tiene
+# 0 riposo; 1-3 la mano sale alle labbra; 4 bacio; 5-7 il braccio si distende verso di lei (soffio); 8-9 tiene; 10-13 il braccio torna giu' (posizione ferma)
 KISS = [
     (5, 6, -10, 0, 1, -5, 0, False),
     (-25, 0, -60, 0, 2, -4, 0, False),
@@ -306,6 +306,10 @@ KISS = [
     (-86, 10, -12, -20, 9, -4, 0, False),
     (-86, 10, -12, -20, 8, -4, 0, False),
     (-84, 10, -14, -18, 7, -4, 0, False),
+    (-58, 8, -50, -8, 5, -3, 0, False),    # dopo il lancio il braccio torna giu': 10-13
+    (-24, 6, -28, 0, 3, -4, 0, False),
+    (2, 6, -12, 0, 1, -5, 0, False),
+    (5, 6, -10, 0, 1, -5, 0, False),
 ]
 
 def boy_kiss(i):
@@ -321,24 +325,51 @@ def boy_kiss(i):
 ANIMS = [("idle", 6, 5.0, True), ("glance", 8, 8.0, False), ("admire", 8, 6.0, True), ("flex", 8, 8.0, True),
          ("walk", 8, 12.8, True), ("kiss", len(KISS), 8.0, False)]
 
-def anim_frames(name, n):
-    """frame [direzione][frame] di un'animazione"""
+def boy_frame(name, f, n):
+    """le 8 direzioni (ordine DIR8) del fotogramma f di un'animazione"""
     global EYES_CLOSED
-    out = [[None]*n for _ in DIR8]
-    for f in range(n):
-        t = f/n*2*math.pi
-        if name == "glance":
-            EYES_CLOSED = False
-            for d, yaw in enumerate(DIR8):
-                clear_pose(); boy_glance(f, yaw); out[d][f] = render_sprites(yaws=[0])[0]
-            continue
-        EYES_CLOSED = name == "idle"
-        clear_pose()
-        if name == "kiss": boy_kiss(f)
-        else: {"idle": boy_idle, "admire": boy_admire, "flex": boy_flex, "walk": boy_walk}[name](t)
-        for d, fr in enumerate(render_sprites(yaws=DIR8)): out[d][f] = fr
+    t = f/n*2*math.pi
+    if name == "glance":
+        EYES_CLOSED = False; out = []
+        for d, yaw in enumerate(DIR8):
+            clear_pose(); boy_glance(f, yaw); out.append(render_sprites(yaws=[0])[0])
+        EYES_CLOSED = False; clear_pose()
+        return out
+    EYES_CLOSED = name == "idle"
+    clear_pose()
+    extra = globals().get("BOY_EXTRA", {})                 # animazioni aggiunte da una ricetta (ragazzo_scenetta.py): nome -> posa(t)
+    if name == "kiss": boy_kiss(f)
+    elif name in extra: extra[name](t)
+    else: {"idle": boy_idle, "admire": boy_admire, "flex": boy_flex, "walk": boy_walk}[name](t)
+    out = list(render_sprites(yaws=DIR8))
     EYES_CLOSED = False; clear_pose()
     return out
+
+def anim_frames(name, n):
+    """frame [direzione][frame] di un'animazione"""
+    out = [[None]*n for _ in DIR8]
+    for f in range(n):
+        for d, fr in enumerate(boy_frame(name, f, n)): out[d][f] = fr
+    return out
+
+def build_boyfriend_steps(only=None):
+    """come build_boyfriend, una posa (le 8 direzioni di un fotogramma) per next(): si puo' dividere in lotti MCP o girare in background.
+    Solo StopIteration conferma che atlante e .tres sono stati scritti"""
+    bpy.data.objects["SandBall"].hide_render = True
+    os.makedirs(PROJ, exist_ok=True)
+    path = os.path.join(PROJ, "boyfriend_spritesheet.png")
+    sheet = np.zeros((len(ANIMS)*8*SIZE, max(n for _, n, _, _ in ANIMS)*SIZE, 4))
+    if only is not None:
+        old = grab(path); sheet[:old.shape[0], :old.shape[1]] = old
+    for g, (name, n, fps, loop) in enumerate(ANIMS):
+        if only is not None and name not in only: continue
+        for f in range(n):
+            for d, fr in enumerate(boy_frame(name, f, n)):
+                r = g*8 + d; sheet[r*SIZE:(r+1)*SIZE, f*SIZE:(f+1)*SIZE] = fr
+            yield name, f
+    save_rgba(sheet, path)
+    write_frames_tres(os.path.join(PROJ, "boyfriend_frames.tres"))
+    return sheet.shape
 
 def build_boyfriend(only=None):
     """boyfriend_spritesheet.png (celle 64x64, righe = gruppo*8 + direzione, colonne = frame) e boyfriend_frames.tres.

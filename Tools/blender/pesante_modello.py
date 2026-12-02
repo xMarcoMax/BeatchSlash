@@ -47,6 +47,36 @@ PAREO_OPEN = 0.0                         # niente apertura: di fronte spezzava i
 PAREO_RISE = 0.26                        # quanto sale l'orlo sulla gamba destra (orlo in diagonale, telo unito)
 
 
+# ---------- chioma a ciocche dal turnaround: chignon di anelli in cima, capelli tirati su, boccoli ai lati del viso e sulla nuca ----------
+def heavy_hair_spec(c, h, z_chin):
+    sc = 1.08; paths = []; head_only = lambda t: 0.0       # tutto sulla testa (nessun osso dei capelli, come prima)
+    def scalp(ang, el):
+        return Vector((h.x*sc*math.sin(el)*math.sin(ang), c.y + h.y*sc*math.sin(el)*math.cos(ang), c.z + h.z*sc*math.cos(el)))
+    B = Vector((0.0, c.y + 0.06, c.z + h.z*1.0 + 0.10))      # centro del chignon
+    paths.append({'pts': [tuple(B + Vector((0, 0, z))) for z in (-0.13, 0.0, 0.11)], 'r': [0.12, 0.14, 0.10], 'hw': head_only})
+    for j in range(6):                                          # anelli che si avvolgono: il chignon e' un nodo di matasse
+        paths.append({'pts': loop_path(B + Vector((0.02*math.sin(j*2.1), 0.0, 0.03*math.cos(j*1.7))), 0.125 + 0.015*math.sin(j*1.3), 0.45*j, 0.9*j, 22, j),
+                      'r': [0.058]*23, 'hw': head_only})
+    # capelli tirati su verso il chignon, ondulati
+    for i in range(14):
+        ang = 2*math.pi*i/14 + 0.2; start = scalp(ang, math.radians(88 - 12*(i % 3)))
+        pts = [tuple(start.lerp(B, (k/9)) + Vector((0.025*math.sin(2*math.pi*k/9*1.5 + i), 0.02*math.sin(i + k), 0))) for k in range(10)]
+        paths.append({'pts': pts, 'r': [0.046]*len(pts), 'hw': head_only})
+    # boccoli davanti, ai lati del viso: eliche corte che arrivano alle spalle
+    for s in (-1, 1):
+        for j in range(4):
+            top = scalp(s*math.radians(98 + 5*j), math.radians(66 + 7*j))
+            paths.append({'pts': helix_path(top, 0.36 + 0.05*j, 0.042, 3.2, 28, phase=j*1.3, drift=(s*0.01, -0.02)), 'r': [0.034]*28, 'hw': head_only})
+    # boccoli dietro, sulla nuca
+    for i in range(6):
+        u = i/5*2 - 1; top = scalp(u*math.radians(95) + 0.0, math.radians(95))
+        paths.append({'pts': helix_path(top + Vector((0, 0.03, -0.02)), 0.22 + 0.04*math.sin(i*1.9), 0.045, 2.6, 28, phase=i*0.9), 'r': [0.036]*28, 'hw': head_only})
+    return {'cap': {'scale': 1.08, 'front': 0.16, 'back': -0.45}, 'paths': paths, 'sides': 6}
+
+
+HAIR_LOCKS = heavy_hair_spec
+
+
 def girl_classify(c):
     r, g, b = c[..., 0], c[..., 1], c[..., 2]
     gr, br, sat = g/np.maximum(r, 1e-3), b/np.maximum(r, 1e-3), c.max(2) - c.min(2)

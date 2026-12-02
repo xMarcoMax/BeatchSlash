@@ -66,8 +66,54 @@ def build_scrunchie(cc, rig, head, major=0.05, minor=0.022, axis=(0, 0.45, 0.89)
     return [round(x, 4) for x in center]
 
 
+# ---------- chioma a ciocche dal turnaround: coda alta e voluminosa che sale dall'elastico, poi ricade dietro; frangia e ciocche ai lati ----------
+def fast_hair_spec(c, h, z_chin):
+    cc = class_concept()
+    root = Vector(((SCRUNCHIE_FRONT[0] - cc.cf)/cc.K, (cc.cs - SCRUNCHIE_SIDE[0])/cc.K, (cc.foot - (SCRUNCHIE_FRONT[1] + SCRUNCHIE_SIDE[1])/2)/cc.K))
+    sc = 1.10; paths = []
+    def scalp(ang, el):
+        return Vector((h.x*sc*math.sin(el)*math.sin(ang), c.y + h.y*sc*math.sin(el)*math.cos(ang), c.z + h.z*sc*math.cos(el)))
+    def radii(n, r0, taper_from=0.5):
+        return [r0*(1.0 if i/(n - 1) < taper_from else max(0.25, 1 - (i/(n - 1) - taper_from)/(1 - taper_from)*0.8)) for i in range(n)]
+    # coda: spline dal centro dell'elastico, su, indietro e giu' (profilo del concept: cima 0,2 sopra l'elastico, 0,43 dietro, punta 0,83 sotto)
+    ctrl = [(0, 0, 0), (0, 0.10, 0.20), (0, 0.30, 0.15), (0, 0.42, -0.10), (0, 0.43, -0.45), (0, 0.38, -0.75), (0, 0.32, -0.88)]
+    spine = catmull([tuple(root + Vector(q)) for q in ctrl], 34)
+    tail_w = lambda t: min(1.0, max(0.0, (t - 0.06)/0.22))              # peso dell'osso 'hair': 0 all'elastico, 1 dopo il primo quarto
+    M = 11
+    for layer in (0, 1):
+        for i in range(M):
+            u = i/(M - 1)*2 - 1
+            pts = []
+            for k, p in enumerate(spine):
+                t = k/(len(spine) - 1); belly = math.sin(math.pi*min(1.0, t*1.12))**0.8   # la coda si apre a meta' e si richiude in punta
+                pts.append((p[0] + u*0.13*belly + 0.012*math.sin(2*math.pi*t*1.6 + i), p[1] + 0.03*abs(u)*belly + layer*0.045*belly, p[2]))
+            paths.append({'pts': pts, 'r': radii(len(pts), 0.075 - 0.02*abs(u) - 0.01*layer, 0.62), 'hw': tail_w})
+    # capelli tirati verso l'elastico: ciocche corte dal cranio (tutto attorno) che convergono sulla radice della coda
+    for i in range(10):
+        ang = 2*math.pi*i/10 + 0.3; start = scalp(ang, math.radians(78))
+        pts = [tuple(start.lerp(root, (k/8)**0.9) + Vector((0, 0, 0.03*math.sin(math.pi*k/8)))) for k in range(9)]
+        paths.append({'pts': pts, 'r': [0.04]*len(pts)})
+    # frangia a ciocche appuntite, spazzata verso la guancia sinistra di chi guarda (destra del personaggio), e ciocche davanti alle orecchie
+    for j in range(4):
+        pts = [tuple(scalp(math.pi - 0.18*j - 0.55*k/7, math.radians(26 + 40*k/7 + 5*j))) for k in range(8)]
+        ps = Vector(pts[-1]); ps_end = Vector((ps.x - 0.06, ps.y - 0.03, c.z + 0.02 - 0.03*j))
+        for k in range(1, 8): pts.append(tuple(ps.lerp(ps_end, k/7)))
+        paths.append({'pts': pts, 'r': radii(len(pts), 0.04, 0.4)})
+    for s in (-1, 1):
+        pts = [tuple(scalp(s*math.radians(100), math.radians(48 + 6*k))) for k in range(8)]
+        ps = Vector(pts[-1])
+        for k in range(1, 12):
+            t = k/11; pts.append((s*(abs(ps.x) + 0.005*t), ps.y - 0.02*t, ps.z - (ps.z - (z_chin - 0.02))*t))
+        paths.append({'pts': pts, 'r': radii(len(pts), 0.036, 0.6)})
+    return {'cap': {'scale': 1.10, 'front': 0.12, 'back': -0.55}, 'paths': paths, 'sides': 6}
+
+
+HAIR_LOCKS = fast_hair_spec
+
+
 def class_extras(cc, rig, body, head):
     root = build_scrunchie(cc, rig, head)
+    if HAIR_LOCKS: return {'scrunchie': root}     # i pesi della coda li da' la chioma a ciocche (funzione 'hw' dei percorsi della coda)
     # la coda oscilla con l'osso 'hair' (frusta nell'attacco), legata alla testa vicino all'elastico
     return {'scrunchie': root, 'tail_vertices': weight_tail(rig, root)}
 
@@ -129,6 +175,6 @@ def class_fall_frames():
         {'hips': (12, 0, 0), 'spine': (22, 0, 0), 'chest': (8, 0, 0), 'head': (-10, 0, 0), **legs(5, 6, 100), **arms(-10, 0, -10)},                    # si accascia
         {'hips': (45, 0, 0), 'spine': (12, 0, 0), 'head': (-14, 0, 0), **legs(4, 6, 70), **arms(-60, 10, -30), 'forward': 0.05},                        # cade in avanti, mani avanti
         {'hips': (75, 0, 0), 'spine': (4, 0, 0), 'head': (-16, 25, 0), **legs(0, 7, 30), **arms(-50, 12, -25), 'forward': 0.1},                        # sta per toccare
-        {'hips': (88, 0, 0), 'head': (-14, 55, 0), **legs(-3, 8, 12), **arms(-15, 5, -15), 'hair': (20, 0, 0), 'forward': 0.1, 'lift': 0.02},           # tonfo, la coda ricade
-        {'hips': (89, 0, 0), 'head': (-12, 60, 0), **legs(-3, 8, 6), **arms(5, -5, -10), 'hair': (10, 0, 0), 'forward': 0.1},                          # distesa, braccia lungo i fianchi
+        {'hips': (88, 0, 0), 'head': (-14, 55, 0), **legs(-3, 8, 12), **arms(-15, 5, -15), 'hair': (-25, 0, 0), 'forward': 0.1, 'lift': 0.02},          # tonfo, la coda ricade lungo la schiena (con +20 usciva dalla cella)
+        {'hips': (89, 0, 0), 'head': (-12, 60, 0), **legs(-3, 8, 6), **arms(5, -5, -10), 'hair': (-25, 0, 0), 'forward': 0.1},                         # distesa, braccia lungo i fianchi
     ]

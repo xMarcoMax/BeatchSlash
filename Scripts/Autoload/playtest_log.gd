@@ -111,7 +111,7 @@ func _track(delta: float) -> void:
 		_w["whistle_s"] += delta
 	var abilities = _abilities()
 	if abilities != null:
-		if abilities._shells_left > 0.0:
+		if abilities.shells_left() > 0.0:
 			_w["shells_s"] += delta
 		if abilities.fatigue >= abilities.max_fatigue - 0.01:
 			_w["full_s"] += delta

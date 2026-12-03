@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://8exk53qnwn82"
-path="res://.godot/imported/row_movement.png-0bfc2da1c432fc25dcbee213093a3229.ctex"
+uid="uid://68aujg6mggfj"
+path="res://.godot/imported/restore_cup.png-61f1b5cca2c59e941ab51a6eddcd57cd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Icons/row_movement.png"
-dest_files=["res://.godot/imported/row_movement.png-0bfc2da1c432fc25dcbee213093a3229.ctex"]
+source_file="res://Assets/Icons/restore_cup.png"
+dest_files=["res://.godot/imported/restore_cup.png-61f1b5cca2c59e941ab51a6eddcd57cd.ctex"]
 
 [params]
 

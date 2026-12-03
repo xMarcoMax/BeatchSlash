@@ -92,6 +92,10 @@ func play(player_body, boy_body, last_attacker, home: Vector2, view: Rect2, path
 		finished.emit.call_deferred()
 		return
 	girl.scripted = true
+	# The losers whose class has a waiting pose (the boss, stunned) take it at once
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if enemy != girl and enemy.hp > 0:
+			enemy.game_over_pose = enemy.enemy_class.lose_wait_anim
 	_couple_speed = girl.speed * COUPLE_PACE
 	_player_watches_boy = true
 	# Down to the stage, at once while the player walks to her beach umbrella; the kiss waits for all three
@@ -107,6 +111,10 @@ func play(player_body, boy_body, last_attacker, home: Vector2, view: Rect2, path
 	# He blows a kiss, the heart flies to her, she blushes with two small hearts over her head
 	var kiss_end := Time.get_ticks_msec() + int(KISS_TIME * 1000.0)
 	boy.animations.play("kiss_right")
+	# The stunned loser breaks down the moment the kiss starts: her losing animation (the boss's rage) starts now
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if enemy != girl and enemy.hp > 0 and enemy.enemy_class.lose_wait_anim != "":
+			enemy.game_over_pose = enemy.enemy_class.lose_anim
 	while boy.animations.animation == "kiss_right" and boy.animations.frame < KISS_SMACK_FRAME:
 		await get_tree().process_frame
 	Sfx.play(Sfx.KISS)
@@ -136,7 +144,7 @@ func play(player_body, boy_body, last_attacker, home: Vector2, view: Rect2, path
 	_player_watches_boy = false
 	player.animations.play("cry_down")
 	for enemy in get_tree().get_nodes_in_group("enemy"):
-		if enemy != girl and enemy.hp > 0:
+		if enemy != girl and enemy.hp > 0 and enemy.enemy_class.lose_wait_anim == "":
 			enemy.game_over_pose = enemy.enemy_class.lose_anim
 	if hand_walk != "":
 		# Hand in hand: he leaves with her at once and hearts come out of his head like smoke

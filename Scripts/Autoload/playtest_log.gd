@@ -202,8 +202,8 @@ func _wave_started() -> void:
 	var abilities = _abilities()
 	var gear := ""
 	if player != null:
-		gear = " ball_dmg=%d melee_dmg=%d throw_lvl=%d melee_lvl=%d move_lvl=%d bucket=%d racket=%d" % [
-			player.damage, player.melee_damage, player.throw_speed_level, player.melee_speed_level, player.speed_level,
+		gear = " ball_dmg=%d melee_dmg=%d throw_lvl=%d melee_lvl=%d bucket=%d racket=%d" % [
+			player.damage, player.melee_damage, player.throw_speed_level, player.melee_speed_level,
 			int(player.has_continuous_fire), int(player.has_melee)]
 	var skills := ""
 	if abilities != null:

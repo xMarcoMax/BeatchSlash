@@ -34,9 +34,10 @@ def make_whistle(name="Whistle", rig_name="Rig", bone="hand.R", grip_at=0.07, si
     return o
 
 
-# Ricetta del Fischietto di Beatch Slash!: corpo giallo (i capelli della protagonista sono rossi: il rosso non si vedrebbe), bocchino bianco, ingrandito per leggersi a 48 px
+# Ricetta del Fischietto di Beatch Slash!: corpo e bocchino turchesi come l'icona dell'abilità (i capelli della protagonista sono rossi: il rosso non si vedrebbe), ingrandito per leggersi a 48 px.
+# Gli atlanti esistenti sono stati ricolorati con Tools/pixelorama/whistle_recolor.py (stessi toni): rifare il gesto in Blender dà lo stesso colore.
 WHISTLE_RECIPE = dict(name="Whistle", bone="hand.R", grip_at=0.10, side=1.0, body_len=0.07, body_h=0.04, body_th=0.05, mouth_len=0.06,
-                      mouth_r=0.02, hole_r=0.014, body_hex=("#b8791c", "#e9a826", "#ffd04a", "#fff09a"))
+                      mouth_r=0.02, hole_r=0.014, body_hex=("#027785", "#03a8b5", "#31f1e2", "#fdfce5"), mouth_hex=("#027785", "#0295aa", "#0dd7ca", "#fdfce5"))
 
 
 def build_fischietto():

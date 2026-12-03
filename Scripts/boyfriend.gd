@@ -33,6 +33,8 @@ var glance_left = 0.0
 #Last girl whose attack landed, the direction he looks in now (an animation name suffix) and seconds before he picks it again
 var last_attacker = null
 var look = "down"
+#The boss whose attack landed: from then on he looks at her, not at the last girl who hit him, for as long as she is alive
+var engaged_boss = null
 var look_left = 0.0
 #Game over scene: GameOverSequence moves him and picks his animations
 var scripted = false
@@ -65,7 +67,7 @@ func _process(delta):
 #Sunbathing when nobody attacks. Under attack: with morality left (any fidelity) an occasional glance at the girl who hit him last;
 #with no morality, admires a girl and shows off his muscles once fidelity is at half or less: exactly every LOOK_REFRESH seconds he turns
 #to the last girl who hit him since the previous turn (or to the nearest attacker if she is gone), and keeps that direction until the next
-#turn. Any attacker counts, the influencer's too.
+#turn. Any attacker counts, the influencer's too. Once a boss has hit him, the one he watches is always her (while she is alive).
 func update_animation(delta):
 	attackers = get_tree().get_nodes_in_group("enemy").filter(func(e): return e.is_attacking and e.hp > 0)
 	if attackers.is_empty():
@@ -90,8 +92,10 @@ func update_animation(delta):
 		look = Formulas.direction_name(_watched().position - position)
 	animations.play(("admire_" if hp > max_hp * FLEX_HP_RATIO else "flex_") + look)
 
-#The girl who hit him last, or the nearest attacker if she is gone
+#The boss once she has hit him and while she is alive; otherwise the girl who hit him last, or the nearest attacker if she is gone
 func _watched():
+	if is_instance_valid(engaged_boss) and engaged_boss.hp > 0:
+		return engaged_boss
 	return last_attacker if attackers.has(last_attacker) else _nearest_attacker()
 
 func _nearest_attacker():
@@ -106,6 +110,8 @@ func _on_enemy_attack(damage, attacker):
 	if Global.game_over_sequence:
 		return
 	last_attacker = attacker
+	if attacker.is_in_group("boss"):
+		engaged_boss = attacker
 	calculate_health_values(damage)
 	if hp <= 0:
 		Global.game_over_sequence = true

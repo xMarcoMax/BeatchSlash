@@ -1,0 +1,28 @@
+{
+  "_comment": "Prompt per Codex/ImageGen: icone dei premi e dell'oggetto del Racchettone, già generate e in uso in Assets/Icons/ (colonna image di Files/item_list.csv). Uscita: PNG trasparente quadrato 1254x1254.",
+  "tool": "image_gen.imagegen (built-in)",
+  "references": [
+    "Assets/Icons/carbon_paddle.png",
+    "Assets/Icons/smash_course.png",
+    "Assets/Icons/melting_ice_cream.png",
+    "Assets/Icons/crab_piggy_bank.png",
+    "Assets/ConceptArt/Shop/shop_with_shopkeeper_turnaround.png"
+  ],
+  "icons": {
+    "tireless_wristband": {
+      "item": "Polsino Instancabile (continuous_melee, Giocatore / Corpo a corpo)",
+      "output": "Assets/Icons/tireless_wristband.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent inventory icon for the beach game Beatch Slash!. Input images 1 and 2 are the approved inventory icon style references for the player's weapons (the beach paddle and the smash course); input image 5 is the shop concept art style reference. Create a single thick sporty wristband in matte terry cloth with simple stylized fabric loops, dimensional cel shading that follows its rounded shape, and no glossy reflections or realistic texture (a tennis sweatband worn on the wrist, shown on its own, without any arm or hand), slightly tilted in a three-quarter view, in vivid turquoise with two bold coral stripes and a small warm cream seashell sewn on the front. Add two or three short curved motion lines in warm cream beside it, to suggest tireless repeated swings, integrated into the composition. Recognizable as a wristband at 48x48 pixels. Match the exact polished 2D cartoon style of the approved inventory icons: confident dark warm-brown outlines, rounded bold forms, rich vivid colors, clearly bounded 3-4 tone cel shading, warm light from upper left. Center the entire object in a square canvas with 8-10% transparent margin. Genuine transparent background. No text, no letters, no numbers, no logos, no characters, no hands, no badge frame, no environment, no floor, no cast shadow and no halo. No pixel art, no photorealism, no 3D rendering."
+    },
+    "restore_cup": {
+      "item": "Coppa Duetto (large_both, premio: ripristina il 50% di moralità e fedeltà)",
+      "output": "Assets/Icons/restore_cup.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent inventory icon for the beach game Beatch Slash!. Input image 3 is the approved inventory icon style reference (a melting ice cream, the same family of sweets and drinks); input image 5 is the shop concept art style reference. Create a single glass ice cream sundae cup for two, seen in a slight three-quarter view: a wide footed glass cup with two big scoops side by side, the left scoop vivid blue (similar to #1A8CF2, the colour of the morale bar) and the right scoop strawberry red (the colour of the fidelity bar), with a swirl of cream on top, two long spoons leaning out of the cup in opposite directions, one small heart-shaped wafer cookie stuck in the red scoop and one small round shield-shaped wafer cookie stuck in the blue scoop, a few scattered sprinkles. Recognizable as a sweet shared treat at 48x48 pixels. Match the exact polished 2D cartoon style of the approved inventory icons: confident dark warm-brown outlines, rounded bold forms, rich vivid colors, clearly bounded 3-4 tone cel shading, warm light from upper left. Center the entire object in a square canvas with 8-10% transparent margin. Genuine transparent background. No text, no letters, no numbers, no logos, no characters, no hands, no badge frame, no environment, no floor, no cast shadow and no halo. No pixel art, no photorealism, no 3D rendering."
+    },
+    "tip_jar": {
+      "item": "Mancia dei Bagnanti (coin_reward, premio: monete +5% per sempre)",
+      "output": "Assets/Icons/tip_jar.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent inventory icon for the beach game Beatch Slash!. Input image 4 is the approved inventory icon style reference (a crab piggy bank, the other coin item of the shop); input image 5 is the shop concept art style reference. Create a single chunky glass tip jar in a slight three-quarter view, with a wide cork lid with a coin slot, filled to the top with shiny golden coins, a few small pastel seashells and one little starfish pressed against the glass; a single golden coin leans against the base in the foreground. A plain rope of warm cream twine is tied around the neck of the jar with a simple bow. Recognizable as a jar of tips at 48x48 pixels. Warm gold, cream and turquoise palette. Match the exact polished 2D cartoon style of the approved inventory icons: confident dark warm-brown outlines, rounded bold forms, rich vivid colors, clearly bounded 3-4 tone cel shading, warm light from upper left. Center the entire object in a square canvas with 8-10% transparent margin. Genuine transparent background. No text, no letters, no numbers, no logos, no characters, no hands, no badge frame, no environment, no floor, no cast shadow and no halo. No pixel art, no photorealism, no 3D rendering."
+    }
+  }
+}

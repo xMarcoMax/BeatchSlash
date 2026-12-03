@@ -4,13 +4,13 @@ class_name UpgradesPurchase
 
 # Ordine delle righe per tab. Eventuali righe nuove compaiono in fondo.
 const ROW_ORDER := {
-	"Player": ["Abilities", "Throw", "Melee", "Active", "Fatigue", "Rewards"],
-	"Target": ["Shield", "Health", "Rewards"],
+	"Player": ["Throw", "Melee", "Active", "Fatigue"],
+	"Target": ["Shield", "Health"],
 	"Bonus": ["Bonus"],
+	"Reward": ["Rewards"],
 }
 
 const ROW_LABELS := {
-	"Abilities": "Movimento",
 	"Active": "Abilità",
 	"Fatigue": "Fatica",
 	"Throw": "Lancio",
@@ -25,34 +25,40 @@ const ROW_LABELS := {
 const ROW_ICONS := {
 	"Target/Shield": "res://Assets/Icons/shield.png",
 	"Target/Health": "res://Assets/Icons/health.png",
-	"Target/Rewards": "res://Assets/Icons/shield_health.png",
-	"Player/Abilities": "res://Assets/Icons/row_movement.png",
 	"Player/Throw": "res://Assets/Icons/row_player.png",
 	"Player/Melee": "res://Assets/Icons/row_melee.png",
 	"Player/Active": "res://Assets/Icons/snapping_towel.png",
 	"Player/Fatigue": "res://Assets/Icons/fatigue.png",
-	"Player/Rewards": "res://Assets/Icons/row_rewards.png",
+	"Reward/Rewards": "res://Assets/Icons/row_rewards.png",
 	"Bonus/Bonus": "res://Assets/Icons/row_bonus.png",
 }
 const PLACEHOLDER_ROW_ICON := "res://Assets/icon.svg"
 const ROW_ICON_SIZE := 52
 
 const ITEM_COLUMNS := 3
-# Riga dei premi a scelta (gruppo "reward"; ogni tab può averne una) e ordine dei premi al suo interno (per sub_category)
+# Premi a scelta (gruppo "reward"): hanno un tab tutto per loro (chiave "Reward"), con una sola riga, nell'ordine di REWARD_ORDER (id)
 const REWARD_ROW := "Rewards"
-const REWARD_ORDER := ["Shield", "Health", "Both", "Damage"]
+const REWARD_ORDER := ["large_both", "damage_item", "coin_reward"]
+const REWARD_TAB := 3
+# Pallino rosso accanto al nome del tab Premi finché un premio è disponibile
+const REWARD_DOT_SIZE := 14
 @onready var tab_container: TabContainer = %TabContainer
 @onready var currency_label: Label = %CurrencyLabel
 @onready var row_containers := {
 	"Player": %PlayerRows,
 	"Target": %TargetRows,
 	"Bonus": %BonusRows,
+	"Reward": %RewardRows,
 }
 
 var item_list: Array = []
 var ability_definitions: Dictionary = {}
 # Righe e separatori di ogni tab, per nasconderli quando le schede sono ancora bloccate.
 var rows_by_tab := {}
+# Finestra dei premi (ondata finita / per_waves) in cui il giocatore ha già scelto; -1 = nessuna
+var _reward_window := -1
+var _reward_note: Label
+var _dot_texture: ImageTexture
 
 func _ready():
 	SignalManager.wave_purchase_item.connect(_on_wave_finished)
@@ -65,20 +71,23 @@ func _ready():
 	populate_tab("Target")
 	tab_container.set_tab_title(2, "Bonus")
 	populate_tab("Bonus")
+	tab_container.set_tab_title(REWARD_TAB, "Premi")
+	populate_tab("Reward")
+	_add_reward_note()
 	_on_currency_changed(Global.currency)
 	_update_visibility()
 
 func populate_tab(type: String):
+	# I premi (gruppo "reward", di qualunque categoria) stanno solo nel tab "Reward", in una riga, nell'ordine di REWARD_ORDER
 	var items = item_list.filter(func(item: Item):
-		return item.data["category"] == type)
+		var reward: bool = item.data.get("group", "") == "reward"
+		return reward if type == "Reward" else (not reward and item.data["category"] == type))
 	items.sort_custom(func(a: Item, b: Item): return a.data["order"] < b.data["order"])
 
-	# I premi di ogni tab (gruppo "reward": ripristini al 100% ed Entrambi nel tab Partner, Barretta nel tab Giocatore)
-	# stanno tutti nella riga Premi, nell'ordine di REWARD_ORDER
 	var groups := {}
 	for item: Item in items:
 		var key: String = item.data["sub_category"]
-		if item.data.get("group", "") == "reward":
+		if type == "Reward":
 			key = REWARD_ROW
 		elif type == "Bonus":
 			key = "Bonus"
@@ -87,7 +96,7 @@ func populate_tab(type: String):
 		groups[key].append(item)
 	if groups.has(REWARD_ROW):
 		groups[REWARD_ROW].sort_custom(func(a: Item, b: Item):
-			return REWARD_ORDER.find(a.data["sub_category"]) < REWARD_ORDER.find(b.data["sub_category"]))
+			return REWARD_ORDER.find(a.data["id"]) < REWARD_ORDER.find(b.data["id"]))
 
 	var order: Array = ROW_ORDER[type].duplicate()
 	for key: String in groups:
@@ -169,6 +178,45 @@ func _update_visibility():
 			if not tab_container.is_tab_hidden(tab):
 				tab_container.current_tab = tab
 				break
+	_update_reward_notice()
+
+# Sotto i premi: finché uno è disponibile, il pallino rosso sul tab; dopo la scelta, il testo con le ondate che mancano al prossimo.
+# Il tab Premi resta sempre visibile dallo sblocco (ondata 5).
+func _update_reward_notice():
+	var rewards: Array = item_list.filter(func(item: Item): return item.data.get("group", "") == "reward")
+	if rewards.is_empty():
+		return
+	# Tutti i premi hanno lo stesso sblocco e la stessa finestra: basta guardarne uno
+	var lead: Item = rewards[0]
+	var open: bool = lead.unlocked() and lead.lock_text() == ""
+	tab_container.set_tab_icon(REWARD_TAB, _reward_dot() if open else null)
+	var wait := lead.wait_waves()
+	_reward_note.visible = lead.unlocked() and not open
+	_reward_note.text = "Premi già riscossi, prova fra %d %s (e vincile!)" % [wait, "ondata" if wait == 1 else "ondate"]
+
+func _add_reward_note():
+	_reward_note = Label.new()
+	_reward_note.name = "RewardNote"
+	_reward_note.theme_type_variation = &"ItemTitleLabel"
+	_reward_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reward_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row_containers["Reward"].add_child(_reward_note)
+
+# Cerchio rosso con bordo chiaro, disegnato una volta sola
+func _reward_dot() -> Texture2D:
+	if _dot_texture == null:
+		var size := REWARD_DOT_SIZE
+		var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+		var centre := (size - 1) / 2.0
+		for y in size:
+			for x in size:
+				var distance := Vector2(x, y).distance_to(Vector2(centre, centre))
+				if distance <= size / 2.0 - 2.0:
+					image.set_pixel(x, y, Color(0.9, 0.12, 0.12))
+				elif distance <= size / 2.0 - 0.5:
+					image.set_pixel(x, y, Color(1, 1, 1))
+		_dot_texture = ImageTexture.create_from_image(image)
+	return _dot_texture
 
 # Una scheda si sblocca proprio con l'ondata finita (min_wave): Sandro lo annuncia. Una scheda nascosta perché manca l'oggetto
 # richiesto non conta come novità. Calcolato dai dati, quindi non dipende dall'ordine dei gestori del segnale di fine ondata.
@@ -209,16 +257,8 @@ func _on_partner_health_changed(_hp, _shield):
 	_refresh_items()
 
 func _refresh_items():
-	# Gli oggetti dello stesso gruppo dividono i crediti: un solo acquisto per credito, a scelta fra loro
-	var group_purchases := {}
 	for item: Item in item_list:
-		var group: String = item.data.get("group", "")
-		if group != "":
-			group_purchases[group] = group_purchases.get(group, 0) + item.purchases
-	for item: Item in item_list:
-		var group: String = item.data.get("group", "")
-		item.credit_purchases = group_purchases[group] if group != "" else -1
-	for item: Item in item_list:
+		item.reward_window_picked = _reward_window
 		item.requirement_met = _requirement_met(item)
 		item.useless_text = _restore_block(item)
 		item.useless = item.useless_text != ""
@@ -237,6 +277,9 @@ func _purchase_item(item: Item):
 	if not item.can_buy(Global.currency) or not _requirement_met(item):
 		return
 	var cost := item.price() # prima del conteggio: il prezzo dipende dagli acquisti già fatti
+	if item.data.get("group", "") == "reward":
+		# Scelto un premio, gli altri si bloccano fino alla finestra dopo (prima del cambio di valuta, che aggiorna le schede)
+		_reward_window = floori(item.wave / float(item.data["per_waves"]))
 	item.purchases += 1
 	item.bought_wave = item.wave
 	# Copia con la quota effettiva della pausa corrente
@@ -257,6 +300,7 @@ func _purchase_item(item: Item):
 		"Bonus":
 			SignalManager.item_bonus_purchased.emit(data)
 	# Comprare un oggetto può far comparire i bonus che lo richiedono
+	_refresh_items()
 	_update_visibility()
 
 func load_item_file():

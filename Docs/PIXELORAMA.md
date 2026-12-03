@@ -92,3 +92,9 @@ Ritocco di pixel su tutte le celle dell'atlante (`Assets/Characters/Enemy/enemy_
 - **Passaggio:** `python Tools/pixelorama/shell_gen.py <cartella>` → `open_file` di `shells.png` → `save_project` in `shells.pxo` → `export_png` scala 1 in `Assets/Effects/Shells/` (cartella da creare prima). Verificato: 0 pixel diversi dall'uscita dello script, alpha 0/255.
 - **Dimensione:** circa 10×8 px d'arte (40×32 a schermo); più grandi di così a 70 conchiglie formano un tappeto.
 
+
+## 14. Fischietto ricolorato negli atlanti della protagonista (scambio di palette)
+
+- **Obiettivo:** il fischietto del gesto aveva il corpo giallo e il bocchino bianco; ora ha i toni turchesi dell'icona dell'abilità (`Assets/Icons/lifeguard_whistle.png`: `#027785`, `#03a8b5`, `#31f1e2`, crema `#fdfce5`; bocchino `#027785`, `#0295aa`, `#0dd7ca`, crema).
+- **Metodo:** i toni del fischietto sono unici negli atlanti (nessun pixel corrispondente negli atlanti senza fischietto), quindi basta uno scambio esatto di colori su quattro PNG (`player_whistle_spritesheet`, `player_diagonals_whistle_spritesheet`, `player_moving_whistle`, `player_diagonals_moving_whistle`): 77, 63, 1323 e 1040 pixel. Non si ritocca a mano in Pixelorama: sono circa 2500 pixel in 16 viste per atlante. Script generico `game-tools/scripts/pixelorama/palette_remap.py` (tolleranza 3 per canale, per i toni sfalsati di un'unità dal ricampionamento) chiamato dalla ricetta `Tools/pixelorama/whistle_recolor.py`, che prima controlla che gli atlanti da non toccare non contengano quei toni.
+- **Sorgente Blender:** `WHISTLE_RECIPE` in `Tools/blender/fischietto_modello.py` ha gli stessi toni, quindi rifare il gesto dà lo stesso colore.

@@ -12,7 +12,7 @@ const PRICE_WAVE_STEP := 5
 const PRICE_ROUNDING := 5
 
 # Riga del CSV: id, name, description, bonus, order, category, sub_category, price, max_purchases, effect, duration,
-# min_wave, every, cooldown, per_waves, group
+# min_wave, every, cooldown, per_waves, group, early_bonus, full_from_wave, requires
 var data: Dictionary = {}
 var purchases := 0
 # Impostato dal negozio: l'effetto sarebbe nullo o sprecato ora (barra già piena, ripristino più grande di quanto manca);
@@ -20,10 +20,12 @@ var purchases := 0
 var useless := false
 var useless_text := ""
 # Regole dei ripristini: quelli fino a questa quota del massimo (il più piccolo) bastano a barra non piena; i ripristini al 100%
-# (premi) si usano con la barra non piena; quelli in mezzo solo se non ripristinano più di quanto manca
+# si usano con la barra non piena; quelli in mezzo solo se non ripristinano più di quanto manca
 const RESTORE_ALWAYS_UP_TO := 0.25
-# Acquisti già fatti dal gruppo di oggetti che condividono i crediti (colonna group); -1 = l'oggetto usa i propri. Lo imposta il negozio
-var credit_purchases := -1
+# Premi (colonna group = reward): ogni per_waves ondate finite si apre una finestra in cui se ne sceglie uno solo. Qui l'indice della
+# finestra (ondata / per_waves) in cui il giocatore ha già scelto un premio; -1 = nessuna. Lo imposta il negozio. Una finestra non scelta
+# scade: non si accumula.
+var reward_window_picked := -1
 # Ondate che restano a un oggetto temporaneo (colonna duration del CSV); 0 = non attivo
 var waves_left := 0
 # Ondata appena finita, cioè la pausa in cui si compra; la imposta il negozio
@@ -85,12 +87,12 @@ func wait_waves() -> int:
 		wait = every - wave % every
 	if bought_wave >= 0 and data["cooldown"] > 0:
 		wait = maxi(wait, bought_wave + data["cooldown"] + 1 - wave)
-	# per_waves: un acquisto di credito ogni N ondate finite; il credito non scade e si accumula (acquisti < ondata / N = si può comprare)
-	# group: più oggetti dividono gli stessi crediti (se ne sceglie uno solo per credito)
+	# per_waves: i premi si scelgono una volta per finestra di N ondate finite; scelto uno, gli altri restano bloccati fino alla finestra dopo
 	var per_waves: int = data.get("per_waves", 0)
-	var used := credit_purchases if credit_purchases >= 0 else purchases
-	if per_waves > 0 and used >= floori(wave / float(per_waves)):
-		wait = maxi(wait, (used + 1) * per_waves - wave)
+	if per_waves > 0:
+		var window := floori(wave / float(per_waves))
+		if reward_window_picked == window:
+			wait = maxi(wait, (window + 1) * per_waves - wave)
 	return wait
 
 # Motivo per cui ora non si può comprare per sblocco o attesa; vuoto se è acquistabile

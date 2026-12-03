@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://chrfvfh50j1n7"
-path="res://.godot/imported/berry_strawberry_smoothie.png-2a2e9b974f68822f5dfdbe21d0f61144.ctex"
+uid="uid://cagacvhf3xp58"
+path="res://.godot/imported/tireless_wristband.png-23e09359dcdfc19876201489e02d02e8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Icons/berry_strawberry_smoothie.png"
-dest_files=["res://.godot/imported/berry_strawberry_smoothie.png-2a2e9b974f68822f5dfdbe21d0f61144.ctex"]
+source_file="res://Assets/Icons/tireless_wristband.png"
+dest_files=["res://.godot/imported/tireless_wristband.png-23e09359dcdfc19876201489e02d02e8.ctex"]
 
 [params]
 

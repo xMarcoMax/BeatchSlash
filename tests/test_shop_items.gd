@@ -192,45 +192,38 @@ func test_ability_catalog_and_ranked_shop_items() -> void:
 					"La descrizione indica il danno effettivo: %s livello %d" % [id, level])
 
 
-func test_restores_are_one_shared_reward_every_5_waves() -> void:
+func test_rewards_are_three_free_choices_every_5_waves() -> void:
 	if _in_editor():
 		return
 	var rows := _catalog()
 	assert_false(rows.has("little_both") or rows.has("medium_both"), "Entrambi è un solo oggetto")
-	for id in ["large_shield", "large_health", "large_both"]:
+	assert_false(rows.has("large_shield") or rows.has("large_health"), "Niente ripristini al 100% di una sola barra")
+	for id in ["large_both", "damage_item", "coin_reward"]:
 		var pack: Dictionary = rows[id]
 		assert_eq(int(pack["price"]), 0, "Premio gratuito: " + id)
-		assert_eq(pack["effect"], "restore")
-		assert_eq(int(pack["per_waves"]), 5)
-		assert_eq(int(pack["min_wave"]), 5)
-		assert_eq(int(pack["every"]), 0)
-		assert_eq(pack["group"], "reward", "I tre ripristini premio dividono i crediti")
-		assert_eq(int(pack["max_purchases"]), 0)
-	assert_eq(rows["large_both"]["sub_category"], "Both")
-	assert_eq(float(rows["large_shield"]["bonus"]), 1.0)
-	assert_eq(float(rows["large_health"]["bonus"]), 1.0)
+		assert_eq(int(pack["per_waves"]), 5, id)
+		assert_eq(int(pack["min_wave"]), 5, id)
+		assert_eq(int(pack["every"]), 0, id)
+		assert_eq(pack["group"], "reward", "Si sceglie un solo premio per finestra: " + id)
+		assert_eq(int(pack["max_purchases"]), 0, id)
+	var both: Dictionary = rows["large_both"]
+	assert_eq(both["effect"], "restore")
+	assert_eq(both["sub_category"], "Both")
+	assert_eq(float(both["bonus"]), 0.5, "Ripristina il 50% di entrambe le barre, sempre")
+	assert_eq(float(both["early_bonus"]), 0.0, "Nessuna quota ridotta nelle prime ondate")
+	var bar: Dictionary = rows["damage_item"]
+	assert_eq(bar["category"], "Player", "La Barretta riguarda la protagonista")
+	assert_eq(bar["effect"], "all_damage")
+	assert_eq(float(bar["bonus"]), 0.1, "+10% di danno a entrambe le armi")
+	var coins: Dictionary = rows["coin_reward"]
+	assert_eq(coins["category"], "Bonus")
+	assert_eq(coins["effect"], "coin_bonus")
+	assert_eq(float(coins["bonus"]), 0.05, "+5% di monete")
+	assert_eq(int(coins["duration"]), 0, "Permanente")
 
 
-func test_both_reward_becomes_full_after_wave_15() -> void:
-	if _in_editor():
-		return
-	var both := _item(0, 0, 5, 0, 0, 5)
-	var row: Dictionary = _catalog()["large_both"]
-	both.data["bonus"] = float(row["bonus"])
-	both.data["early_bonus"] = float(row["early_bonus"])
-	both.data["full_from_wave"] = int(row["full_from_wave"])
-	both.data["description"] = row["description"]
-	var percentages := {5: 50, 10: 50, 14: 50, 15: 100, 20: 100, 50: 100}
-	for wave: int in percentages:
-		var percent: int = percentages[wave]
-		both.wave = wave
-		both.refresh(0)
-		assert_eq(both.effective_bonus(), percent / 100.0, "Quota dopo l'ondata %d" % wave)
-		assert_eq(both.item_description.text, "Ripristina il %d%% di moralità e fedeltà del tuo partner" % percent)
-	both.free()
-
-
-func test_reward_group_gives_one_pick_per_credit() -> void:
+# Una finestra di premi si apre ogni 5 ondate finite: se ne sceglie uno, gli altri aspettano la finestra dopo; la finestra non scelta scade
+func test_reward_window_gives_one_pick_and_does_not_accumulate() -> void:
 	if _in_editor():
 		return
 	var pick := _item(0, 0, 5, 0, 0, 5)
@@ -238,13 +231,19 @@ func test_reward_group_gives_one_pick_per_credit() -> void:
 	assert_false(pick.can_buy(0), "Prima dell'ondata 5 non c'è premio")
 	assert_eq(pick.lock_text(), "Premio disponibile dopo l'ondata 5")
 	pick.wave = 5
-	pick.credit_purchases = 0
 	assert_true(pick.can_buy(0), "Dopo l'ondata 5 si può scegliere (gratis)")
-	pick.credit_purchases = 1
-	assert_false(pick.can_buy(0), "Uno dei tre è già stato scelto: gli altri aspettano")
+	pick.reward_window_picked = 1
+	assert_false(pick.can_buy(0), "Un premio è già stato scelto: gli altri aspettano")
 	assert_eq(pick.lock_text(), "Premio disponibile tra 5 ondate")
+	pick.wave = 9
+	assert_eq(pick.lock_text(), "Premio disponibile tra 1 ondata")
 	pick.wave = 10
-	assert_true(pick.can_buy(0), "Nuovo credito all'ondata 10")
+	assert_true(pick.can_buy(0), "Nuova finestra all'ondata 10")
+	pick.reward_window_picked = -1
+	pick.wave = 15
+	assert_true(pick.can_buy(0), "Finestra non scelta: a ondata 15 se ne apre una sola, senza crediti arretrati")
+	pick.reward_window_picked = 3
+	assert_false(pick.can_buy(0), "Scelto il premio dell'ondata 15 non ne restano altri")
 	pick.free()
 
 
@@ -267,49 +266,6 @@ func test_block_text_explains_why_an_item_cannot_be_bought() -> void:
 	item.free()
 
 
-func test_per_waves_gives_one_cumulative_purchase_every_n_waves() -> void:
-	if _in_editor():
-		return
-	var item := _item(100, 0, 5, 0, 0, 5)
-	item.wave = 4
-	assert_false(item.can_buy(1000000), "Prima dell'ondata 5 non c'è credito")
-	item.wave = 5
-	assert_true(item.can_buy(1000000), "Dopo l'ondata 5 c'è un acquisto")
-	item.wave = 7
-	assert_true(item.can_buy(1000000), "Il credito non scade nelle pause dopo")
-	item.purchases = 1
-	assert_false(item.can_buy(1000000), "Comprato: il prossimo credito arriva all'ondata 10")
-	assert_eq(item.lock_text(), "Acquistabile tra 3 ondate")
-	item.wave = 10
-	assert_true(item.can_buy(1000000), "Secondo credito all'ondata 10")
-	item.purchases = 2
-	item.wave = 14
-	assert_eq(item.lock_text(), "Acquistabile tra 1 ondata")
-	item.purchases = 0
-	item.wave = 10
-	assert_true(item.can_buy(1000000), "Credito non usato all'ondata 5: a ondata 10 ne restano due")
-	item.purchases = 1
-	assert_true(item.can_buy(1000000), "Secondo acquisto con il credito accumulato")
-	item.purchases = 2
-	assert_false(item.can_buy(1000000), "Crediti finiti")
-	item.free()
-
-
-func test_energy_bar_is_a_reward_that_shares_the_credits_of_the_restores() -> void:
-	if _in_editor():
-		return
-	var rows := _catalog()
-	var bar: Dictionary = rows["damage_item"]
-	assert_eq(bar["category"], "Player", "La Barretta riguarda la protagonista: resta nel tab Giocatore")
-	assert_eq(bar["effect"], "all_damage")
-	assert_eq(float(bar["bonus"]), 0.1, "+10% di danno a entrambe le armi")
-	assert_eq(int(bar["price"]), 0, "Premio gratuito")
-	assert_eq(bar["group"], "reward", "Divide i crediti con i ripristini al 100%")
-	assert_eq(int(bar["per_waves"]), rows["large_shield"]["per_waves"].to_int())
-	assert_eq(int(bar["min_wave"]), rows["large_shield"]["min_wave"].to_int())
-	assert_eq(int(bar["every"]), 0)
-
-
 func test_weapon_items_in_the_catalog() -> void:
 	if _in_editor():
 		return
@@ -321,7 +277,7 @@ func test_weapon_items_in_the_catalog() -> void:
 		"melee_unlock": ["Melee", "melee_unlock", 10, 450, 1, ""],
 		"melee_damage": ["Melee", "melee_damage", 10, 120, 5, "melee_unlock"],
 		"melee_speed": ["Melee", "melee_speed", 10, 120, 2, "melee_unlock"],
-		"move_speed": ["Abilities", "move_speed", 4, 225, 2, ""],
+		"continuous_melee": ["Melee", "continuous_melee", 10, 250, 1, "melee_unlock"],
 	}
 	for id: String in expected:
 		var row: Dictionary = rows[id]

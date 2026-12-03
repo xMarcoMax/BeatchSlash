@@ -5,6 +5,10 @@ Brief (piano boss, sezione 8; indicazioni dell'utente):
 - `rage` (boss tra le perdenti): si dispera e sbatte i piedi a terra con le braccia che accompagnano ogni colpo (quattro colpi, destra e
   sinistra), poi resta a guardare il ragazzo arrabbiata e non triste: braccia tese verso il basso, appena piegata in avanti, sguardo di
   ghiaccio e frustrazione. Una volta sola: l'ultimo fotogramma resta fino alla fine della scenetta.
+- `shock_idle` (boss tra le perdenti, dall'inizio della scenetta fino al bacio del ragazzo alla vincitrice): incredula e sconvolta perche' un'altra
+  l'ha battuta. Brief: loop, otto direzioni (guarda il ragazzo che si muove); si prende la testa tra le mani (alle tempie), gomiti larghi, busto appena
+  indietro (rinculo) con il mento in su, gambe tese e piedi fermi; tremito leggero (spalle, mani, testa); viso con sopracciglia alte e bocca
+  aperta a "O" (`FACE_MODE` 'shock'). Fasi della pipeline non toccate: modello, UV, materiali, esportazione (il personaggio e' quello approvato).
 - (seguiranno `react`, `kiss_boy`, `walk_hand`: vedi le funzioni in fondo quando esistono.)
 Lo sguardo e' fatto di pochi pixel: `FACE_MODE` ('angry', ...) cambia il timbro degli occhi dopo `stamp_face` (vedi `install_expressions`, chiamata
 in fondo a classi_pipeline.py).
@@ -225,6 +229,35 @@ CLASS_EXTRA_GROUPS.append(('hand_take', class_hand_take, HAND_TAKE_FRAMES, HAND_
 
 
 
+# ---------- stupore (boss perdente, prima del bacio) ----------
+SHOCK_FRAMES, SHOCK_FPS = 12, 8
+# Mani alle tempie, gomiti larghi: si prende la testa tra le mani (come 'hair' su entrambi i lati). Scartate: mani alle guance e alla bocca (davanti
+# coprivano bocca e occhi, o restavano sul petto: il viso, che porta lo stupore, non si leggeva).
+SHOCK_ARM = {'R': (-10, 0, 108, 0, 0, 90), 'L': (-10, 0, -108, 0, 0, -90)}
+
+
+def class_shock_idle(t):
+    """incredula e sconvolta: mani alle guance e alla bocca, busto appena indietro con il mento in su, gambe tese; tremito di spalle, mani e testa
+    (tre oscillazioni per ciclo), respiro corto; viso con sopracciglia alte e bocca a 'O'. In loop."""
+    P = pb(); f = (t/(2*math.pi) % 1.0)*SHOCK_FRAMES; ph = 2*math.pi*f/SHOCK_FRAMES
+    global FACE_MODE
+    FACE_MODE = 'shock'
+    feet = _feet(); targets = {s_: feet[s_].copy() for s_ in 'LR'}
+    shiver = math.sin(ph*3); gasp = 0.5 - 0.5*math.cos(ph)
+    P['hips'].location = (0.004*shiver, 0, 0)
+    _torso((2, 0, 0), (-3 - 1.0*gasp, 0, 1.2*shiver), (-3 - 1.0*gasp, 0, -1.2*shiver), head_x=4 + 1.0*gasp, head_z=2.5*math.sin(ph*3 + 0.8), yaw=0)
+    P['thigh.L'].rotation_euler = (R(-2), 0, R(1)); P['thigh.R'].rotation_euler = (R(-2), 0, R(-1))
+    P['shin.L'].rotation_euler = (R(6), 0, 0); P['shin.R'].rotation_euler = (R(6), 0, 0)
+    pin_feet(targets)
+    for side in 'LR':
+        pose = list(SHOCK_ARM[side]); pose[3] += 2.5*math.sin(ph*3 + 1.6); pose[0] += 2.0*gasp
+        _arm(side, tuple(pose))
+    hair_flow(ph*1.0 + 0.5, pitch=4, swing=1.5, side=1.5, lag=0.8, drag=(-2*gasp, 0))
+
+
+CLASS_EXTRA_GROUPS.append(('shock_idle', class_shock_idle, SHOCK_FRAMES, SHOCK_FPS, True))
+
+
 # ---------- espressioni: pochi pixel dopo il timbro degli occhi ----------
 if '_boss_reset_base' not in globals():      # una sola volta: ricaricare il file non deve far chiamare la funzione a se stessa
     _boss_reset_base = globals().get('class_pose_reset')
@@ -275,10 +308,31 @@ def apply_closed_smile(rgb, alpha, stamps, size):
             _paint(rgb, alpha, x, y - 1, mouth, size)
 
 
+def apply_shock(rgb, alpha, stamps, size):
+    """FACE_MODE 'shock': sopracciglia alte (una riga scura due pixel sopra l'occhio, dritta) e bocca aperta a 'O': i pixel della bocca diventano
+    scuri e la riga sotto si scurisce (2x2 circa)"""
+    dark = EYE['D']
+    for st in stamps:
+        x0, y0, w = st['x'], st['y'], st['width']
+        for x in range(x0, x0 + w):
+            _paint(rgb, alpha, x, y0 - 2, dark, size)
+    mouth = hx8('#c25a4a')
+    ys, xs = np.nonzero((np.abs(rgb - mouth).sum(axis=2) < 0.02) & (alpha > 0))
+    for y, x in zip(ys, xs):
+        rgb[y, x] = dark
+    if len(xs):
+        y = int(ys.max())
+        for x in range(int(xs.min()), int(xs.max()) + 1):
+            _paint(rgb, alpha, x, y + 1, dark, size)
+
+
 def apply_expression(rgb, alpha, stamps, size):
     """FACE_MODE 'angry': la palpebra superiore dell'occhio e' scura (sguardo di ghiaccio) e il sopracciglio scende verso il naso"""
     if FACE_MODE == 'closed' and stamps:
         apply_closed_smile(rgb, alpha, stamps, size)
+        return
+    if FACE_MODE == 'shock' and stamps:
+        apply_shock(rgb, alpha, stamps, size)
         return
     if FACE_MODE != 'angry' or not stamps: return
     dark = EYE['D']

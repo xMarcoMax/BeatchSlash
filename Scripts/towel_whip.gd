@@ -105,7 +105,8 @@ func _process(delta: float):
 	var player := get_parent().get_parent()
 	if player == null or not player.has_method("gesture_seconds"):
 		show_at(_time + delta)
-	elif player.is_attacking:
+	# A throw can start the moment the gesture ends: it is not the towel's gesture
+	elif player.is_attacking and player.attack_kind == "towel":
 		show_at(player.gesture_seconds())
 	else:
 		queue_free()

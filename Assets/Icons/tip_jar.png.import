@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dl4gh6b6mw30u"
-path="res://.godot/imported/berry_smoothie.png-afd50bf27de932f27898ef6c50154115.ctex"
+uid="uid://btjpii0he0tr5"
+path="res://.godot/imported/tip_jar.png-ac17dfbe1e529eecab98bfdc745d1159.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Icons/berry_smoothie.png"
-dest_files=["res://.godot/imported/berry_smoothie.png-afd50bf27de932f27898ef6c50154115.ctex"]
+source_file="res://Assets/Icons/tip_jar.png"
+dest_files=["res://.godot/imported/tip_jar.png-ac17dfbe1e529eecab98bfdc745d1159.ctex"]
 
 [params]
 

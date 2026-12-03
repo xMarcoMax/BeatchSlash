@@ -37,3 +37,16 @@ func direction_name(v: Vector2) -> String:
 	if minf(ax, ay) > 0.414 * maxf(ax, ay):
 		return vertical + "_" + horizontal
 	return horizontal if ax > ay else vertical
+
+const DIRECTIONS = ["up", "down", "left", "right", "up_left", "up_right", "down_left", "down_right"]
+
+# Plays "<group>_<direction>"; if another direction of the same group is already playing, the new one carries on from the same frame
+# instead of restarting (a turn must not replay a one-shot animation from the start). Every direction of a group has the same frames.
+func play_turning(sprite: AnimatedSprite2D, group: String, direction: String):
+	var anim = group + "_" + direction
+	var turning = sprite.animation != anim and sprite.animation.begins_with(group + "_") and sprite.animation.trim_prefix(group + "_") in DIRECTIONS
+	var frame = sprite.frame
+	var progress = sprite.frame_progress
+	sprite.play(anim)
+	if turning:
+		sprite.set_frame_and_progress(frame, progress)

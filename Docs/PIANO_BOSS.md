@@ -127,7 +127,12 @@ Oggi la boss ha nell'atlante i gruppi `blush` e `sad` generici, derivati dalla n
 - Bacio `kiss_win`: lei si avvicina in linea retta (le collisioni non contano), gli prende il mento con la mano sinistra, lo tira a sé e lo bacia, alzando una gamba piegata all'indietro; il ragazzo gioca `kissed` (si china verso di lei, non si ritrae) e sopra la sua testa compaiono i cuoricini. Poi si girano sul posto mano nella mano (`hand_ready`) prima di partire.
 - Uscita: è lei a prendere la mano di lui (`hand_take`: gliela afferra e la solleva, lui ha il braccio lungo il fianco e si lascia portare) e poi `walk_hand` (lei e lui) nella direzione solita, con la sua camminata sculettando, lei con la destra e lui con la sinistra; dalla testa di lui escono cuoricini uno alla volta come fumo. I nomi dei gruppi stanno nel catalogo (`win_react_anim`, `win_kiss_anim`, `win_walk_anim`).
 
-**Se la boss è tra le perdenti (fatto)**
+**Se la boss è tra le perdenti (fatto, da approvare in gioco con le GIF)**
+- Dall'inizio della scenetta, mentre il ragazzo e la ragazza che ha vinto si avvicinano, la boss resta in una posa di stupore in loop (`shock_idle`): incredula e sconvolta perché un'altra l'ha battuta, si prende la testa tra le mani con la bocca aperta, tremando appena. Disegnata nelle otto direzioni, perché guarda il ragazzo che si muove.
+- Nel momento in cui il ragazzo fa partire il bacio verso la vincitrice (stesso istante del suo `kiss_right`), la boss gioca `rage` una volta sola (la disperazione con i piedi che battono a terra), poi resta in `rage_idle` per sempre, sempre con lo sguardo su di lui.
+- La sequenza è stupore → bacio → rabbia → rabbia in idle e vale solo per la boss; le altre perdenti restano ferme fino alla partenza della coppia e poi giocano `sad`. La colonna `lose_wait_anim` del catalogo (accanto a `lose_anim` e `lose_hold_anim`) indica il gruppo di stupore (dettagli in `CODE_MAP.md`).
+
+**Animazioni della boss perdente già disponibili (fatto)**
 - Si dispera e sbatte i piedi a terra con il movimento congiunto delle braccia, poi resta a guardare il ragazzo arrabbiata e non triste: braccia tese verso il basso, appena piegata in avanti, sguardo duro. Gruppi `rage` (una volta sola) e `rage_idle` (in loop), scelti dalle colonne `lose_anim` e `lose_hold_anim` del catalogo (`CODE_MAP.md`).
 
 **Cosa serve**

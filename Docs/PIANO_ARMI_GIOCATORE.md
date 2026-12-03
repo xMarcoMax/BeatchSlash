@@ -34,11 +34,11 @@ File di lavoro per Claude Code e Codex. **Lo elimina solo l'utente.** Le regole 
 
 ## 3. Bonus divisi per arma
 
-**In gioco.** Il tab Giocatore distingue Abilità, Lancio, Corpo a corpo e Premi.
+**In gioco.** Il tab Giocatore distingue Abilità, Lancio, Corpo a corpo e Fatica; i premi stanno nel tab Premi.
 
 - A distanza, il **Sacchetto Umido** aumenta il danno e il **Corso di Schiacciata** la velocità di lancio.
 - Nel corpo a corpo, il **Racchettone in Carbonio** aumenta il danno e le **Lezioni di Rovescio** accelerano il gesto e il ciclo. La colonna `requires` rende visibili questi oggetti dopo l'acquisto del Racchettone.
-- La **Barretta Energetica** aggiunge il 10% del danno iniziale a entrambe le armi. In gioco è un premio gratuito con credito condiviso con i ripristini del Partner. La proposta di un prezzo più alto va valutata nella taratura economica della Barretta.
+- La **Barretta Energetica** aggiunge il 10% del danno iniziale a entrambe le armi. In gioco è uno dei tre premi gratuiti del tab Premi (una scelta ogni 5 ondate, senza accumulo). La proposta di un prezzo più alto va valutata nella taratura economica della Barretta.
 - Due o tre potenziamenti corpo a corpo potrebbero bastare per mantenere il catalogo leggibile. È un'ipotesi da verificare.
 - Usare PlaytestLog per tarare prezzi, sblocchi, massimi di acquisto, danni, cicli e bonus della Barretta.
 
@@ -129,7 +129,6 @@ Da correggere se non vanno bene. Tutti i valori sono provvisori e si tarano con 
   | `melee_damage` | Racchettone in Carbonio | Corpo a corpo | `melee_damage` | 0,2 | 120 | 5 | 10 | `melee_unlock` |
   | `melee_speed` | Lezioni di Rovescio | Corpo a corpo | `melee_speed` | 1 | 120 | 2 | 10 | `melee_unlock` |
   | `damage_item` | Barretta Energetica | Premi | `all_damage` | 0,1 | 0 (premio) | – | 5 | – |
-  | `move_speed` | Infradito Conchiglia | Abilità | `move_speed` | 1 | 225 | 2 | 4 | – |
 
   La Barretta ha `group` = `reward`, `per_waves` 5, `min_wave` 5 e prezzo 0 (pulsante "Premio"): condivide i crediti con i ripristini. Oggi ha un credito ogni 4 ondate; con questo passa a uno ogni 5, quindi il danno cresce più piano: si ritara alla fine, come da decisione.
 - **Giocatore.** `damage` resta il danno della palla; nuovo `melee_damage` (`@export`, 20). Ogni oggetto somma `roundi(danno_base_dell_arma × bonus)`; `all_damage` somma a entrambe. `melee_speed_level` e `throw_speed_level` da 0 a 2 usano la stessa tabella `ATTACK_FPS_LEVELS = [8.0, 16.0, 32.0]`. Nuove variabili `has_continuous_fire`, `has_melee`.

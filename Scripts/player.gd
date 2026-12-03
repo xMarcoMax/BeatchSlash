@@ -35,7 +35,7 @@ var throw_speed_level = 0
 # Secchiello Senza Fondo: holding the throw button keeps throwing at the normal rate
 var has_continuous_fire = false
 
-# Melee weapon (Racchettone, bought in the shop): left click swings it in a half circle towards the mouse.
+# Melee weapon (Racchettone, bought in the shop): left click swings it in a half circle towards the mouse, which it follows during the swing.
 const MELEE_CONTACT = preload("res://Assets/Characters/Player/racket_contact_frames.tres")
 const MELEE_HURTBOX_MASK = 2
 const MELEE_PUSH = 1.0
@@ -44,6 +44,10 @@ const MELEE_QUEUE_TIME = 0.4
 # The whoosh starts a little before the sweep (the sound swells for about a tenth of a second before its peak)
 const MELEE_SOUND_AT = 1.5
 var has_melee = false
+# Polsino Instancabile: holding the melee button keeps swinging as soon as the previous swing allows it
+var has_continuous_melee = false
+# The melee button went down on the field (not on a HUD control or an ability aim) and has not been released
+var _melee_held := false
 var melee_speed_level = 0
 var attack_kind := ""
 # Enemies already hit by the swing in progress (one hit each)
@@ -56,10 +60,9 @@ var _previous_blade_frame := -1
 var _melee_sound_played = false
 var _melee_queued = 0.0
 
-# Walking speed per level (the run key doubles it): the player starts slower, the shop raises the level (+25% each).
-const SPEED_LEVELS = [320.0, 400.0, 480.0]
-var speed_level = 0
-var speed = SPEED_LEVELS[0]
+# Walking speed (the run key doubles it)
+const WALK_SPEED = 350.0
+var speed = WALK_SPEED
 var damage_base
 var melee_damage_base
 
@@ -103,7 +106,7 @@ const ABILITY_TIME := 0.6
 # frame at which the effect starts. The gesture keeps the direction she faces when it starts.
 # `hold_from`..`hold_to` frames repeat back and forth for `hold_time` seconds (the effort of a long whistle), then the gesture goes on.
 const ABILITY_GESTURES := {
-	"whistle": {"fps": 14.0, "key_frame": 3, "hold_from": 3, "hold_to": 5, "hold_time": 1.0},
+	"whistle": {"fps": 14.0, "key_frame": 3, "hold_from": 3, "hold_to": 5, "hold_time": 0.6},
 	"sand_burst": {"fps": 14.0, "key_frame": 3},
 	"shells": {"fps": 14.0, "key_frame": 3},
 	"towel": {"fps": 14.0, "key_frame": TowelWhip.UNFOLD_TIME * TowelWhip.GESTURE_FPS},   # the effect starts when the towel is fully open
@@ -163,9 +166,8 @@ func _on_item_purchased(data: Dictionary):
 			has_continuous_fire = true
 		"melee_unlock":
 			has_melee = true
-		"move_speed":
-			speed_level = mini(speed_level + 1, SPEED_LEVELS.size() - 1)
-			speed = SPEED_LEVELS[speed_level]
+		"continuous_melee":
+			has_continuous_melee = true
 
 #Input events (shoot, attack, etc.)
 func _input(event):
@@ -180,6 +182,7 @@ func _unhandled_input(event):
 	if Global.game_over_sequence:
 		return
 	if event.is_action_pressed("melee"):
+		_melee_held = true
 		start_melee(get_global_mouse_position())
 
 # With the Secchiello Senza Fondo, holding the throw button throws again as soon as the previous throw allows it
@@ -191,6 +194,9 @@ func _tick_continuous_fire(delta: float, mouse: Vector2):
 		if is_attacking and attack_kind == "melee":
 			return
 	var abilities = get_node_or_null("BeachAbilities")
+	_melee_held = _melee_held and Input.is_action_pressed("melee")
+	if has_continuous_melee and _melee_held and (abilities == null or abilities.aiming == ""):
+		start_melee(mouse, false)
 	if has_continuous_fire and Input.is_action_pressed("shoot_sand") and not (abilities != null and abilities.throw_blocked):
 		start_throw(mouse)
 
@@ -202,6 +208,8 @@ func _tick_attack(delta: float):
 		if not _melee_sound_played and _attack_progress >= MELEE_SOUND_AT:
 			_melee_sound_played = true
 			melee_sound.play()
+		# The racket follows the mouse for the whole swing: the frame carries on in the new direction, the blade turns with it
+		_aim_at(get_global_mouse_position())
 		_tick_melee()
 	elif attack_kind == "throw":
 		_release_throw()

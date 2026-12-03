@@ -416,7 +416,8 @@ func update_animation(delta):
 			var lose_name = pose + "_" + direction
 			if _lose_time >= frames.get_frame_count(lose_name) / frames.get_animation_speed(lose_name):
 				pose = enemy_class.lose_hold_anim
-		animations.play(pose + "_" + direction)
+		# The boyfriend walks away, so her direction changes: turning must not restart the one-shot losing animation
+		Formulas.play_turning(animations, pose, direction)
 		return
 	var moved = get_real_velocity() - knockback
 	var walking_speed = _walk_speed()

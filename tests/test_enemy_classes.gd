@@ -192,16 +192,20 @@ func test_losing_animation_columns() -> void:
 		var entry = EnemyClasses.by_id(id)
 		assert_eq(entry.lose_anim, "sad", id + ": perde con la delusione di sempre")
 		assert_eq(entry.lose_hold_anim, "", id + ": nessuna posa di attesa")
+		assert_eq(entry.lose_wait_anim, "", id + ": nessuno stupore")
 	var frames: SpriteFrames = ResourceLoader.load("res://Assets/Characters/Enemy/enemy_boss_frames.tres", "SpriteFrames", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
 	for id in ["boss_melee", "boss_ranged"]:
 		var entry = EnemyClasses.by_id(id)
 		assert_eq(entry.lose_anim, "rage", id + ": la boss perde arrabbiata")
 		assert_eq(entry.lose_hold_anim, "rage_idle", id + ": poi resta arrabbiata a guardare")
+		assert_eq(entry.lose_wait_anim, "shock_idle", id + ": prima resta sconvolta")
 		for direction in ["up", "down", "right", "left", "up_right", "up_left", "down_right", "down_left"]:
 			assert_true(frames.has_animation(entry.lose_anim + "_" + direction), "Manca " + entry.lose_anim + "_" + direction)
 			assert_true(frames.has_animation(entry.lose_hold_anim + "_" + direction), "Manca " + entry.lose_hold_anim + "_" + direction)
 			assert_false(frames.get_animation_loop(entry.lose_anim + "_" + direction), "rage non ripete")
 			assert_true(frames.get_animation_loop(entry.lose_hold_anim + "_" + direction), "rage_idle ripete")
+			assert_true(frames.has_animation(entry.lose_wait_anim + "_" + direction), "Manca " + entry.lose_wait_anim + "_" + direction)
+			assert_true(frames.get_animation_loop(entry.lose_wait_anim + "_" + direction), "shock_idle ripete")
 
 
 # Enemy non e' @tool: nell'editor la sua istanza e' un segnaposto, quindi la raffica si prova a runtime.

@@ -1,0 +1,34 @@
+{
+  "_comment": "Prompt per Codex/ImageGen dell'illustrazione di Sandro (approvata). Uscita: PNG con sfondo trasparente.",
+  "tool": "image_gen.imagegen (built-in)",
+  "workflow": "One image per call, 2-3 candidates, saved outside the project and shown to the user; overwrite the official file only after the user's choice (no _v2 copies).",
+  "references": {
+    "shopkeeper_pose": "Characters/Illustrations/shopkeeper_pose.png (approved Sandro)",
+    "player_style": "Characters/Illustrations/player_pose.png",
+    "boyfriend_style": "Characters/Illustrations/boyfriend_pose.png",
+    "style_only": [
+      "Characters/Enemy/FlirtPoses/enemy_base_flirt.png",
+      "Characters/Enemy/FlirtPoses/enemy_fast_flirt.png",
+      "Characters/Enemy/FlirtPoses/enemy_influencer_flirt.png"
+    ],
+    "style_poses": [
+      "Characters/Illustrations/player_pose.png",
+      "Characters/Illustrations/boyfriend_pose.png",
+      "Characters/Illustrations/shopkeeper_pose.png"
+    ],
+    "shop_concept": "Assets/ConceptArt/Shop/shop_with_shopkeeper_turnaround.png (usata solo dal prompt di Sandro, già approvato)"
+  },
+  "images": {
+    "shopkeeper": {
+      "output": "Characters/Illustrations/shopkeeper_pose.png",
+      "size": "1024x1536",
+      "refs": [
+        "shop_concept",
+        "player_style",
+        "boyfriend_style",
+        "style_only"
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: full-body character illustration of Sandro, the beach kiosk owner of the cartoon beach comedy Beatch Slash!, a reusable cutout with a genuinely transparent alpha background.\nInput image 1 is the approved kiosk concept sheet: Sandro is the small man behind the counter in the FRONT and VISTA GIOCO panels. Take from it ONLY his identity (straw hat with teal band, coral Hawaiian shirt with cream leaves over an ivory tank top, tanned skin, general face type) and redraw him large and full-body; never copy the kiosk. Input images 2 and 3 are the approved pose illustrations of the heroine and the boyfriend: they are the style and rendering reference. Input images 4-6 are enemy illustrations used for STYLE ONLY: ignore their poses, attitude and expressions completely.\nPrimary request: Sandro standing in a natural, friendly beach-kiosk shopkeeper pose, as if he is welcoming a customer to his counter. Full figure from hat to feet, body in a relaxed three-quarter view turned slightly toward the viewer's LEFT, weight on one leg and the other knee relaxed, shoulders loose. His right hand (viewer's left) is extended forward at waist height with the open palm up, in an easy 'what can I get you?' gesture. His left hand holds a tall glass with a bent straw and a folded cream cloth, as if he has just finished drying it. Head tilted slightly toward the customer, a small warm closed-mouth smile, relaxed attentive eyes looking at the viewer. Wholesome, easy-going, a little tired of the heat, but glad to see you.\nIDENTITY: clearly adult man about 55-60, ordinary and weathered, NOT handsome and NOT a romantic lead. Slightly irregular ELONGATED face with softer cheeks, a modestly prominent imperfect nose, small relaxed eyes with a few crow's-feet, a few forehead creases, ordinary chin. Lightly receding wavy salt-and-pepper hair with sandy sun-bleached tips, visible at the sides and at the neck under the hat. Deeply sun-tanned skin. Clean-shaven: absolutely NO moustache, beard or goatee. Slightly stocky, soft normal body, no muscle definition. Compact stylized adult cartoon proportions with a large head, a little less exaggerated than the heroine because he is a mature ordinary man. Subtle age cues drawn with a few clear lines, no heavy wrinkle texture, no caricature. Must not look like a round-faced moustached man, a plumber, or any famous character.\nCLOTHING: small straw beach hat with a narrow dark teal band; loose open short-sleeved CORAL / faded terracotta Hawaiian shirt with a FEW large simple CREAM tropical leaf shapes, softly rolled sleeves, worn open over a plain IVORY TANK TOP; knee-length sand-coloured linen shorts; worn brown flip-flops. No apron, no tie, no uniform, no sunglasses, no jewellery. Bare tanned forearms and legs.\nMatch exactly the polished 2D cartoon illustration style of the approved pose illustrations of the game: confident dark warm-brown outline, rounded bold forms, rich vivid colours, clearly bounded 2-3 tone cel shading that gives real volume, warm light from the upper left, level of finish of those illustrations. Same cutout logic as the other pose illustrations: frame the whole figure (hat, hands, feet) with a comfortable transparent margin.\nForbidden: pin-up or glamour pose, anything sensual, flexing, smirk, wink, hand on the hip, exaggerated toothy grin, sunglasses. No counter, kiosk, stools, scenery, floor, cast shadow, glow, text, logo or extra characters. No props other than the glass and the cloth. No pixel art, no photorealism, no 3D rendering."
+    }
+  }
+}

@@ -10,6 +10,7 @@ const PRICE_GROWTH := 0.15        # per livello già comprato (oggetti con massi
 const PRICE_WAVE_GROWTH := 0.20   # ogni PRICE_WAVE_STEP ondate (oggetti acquistabili sempre)
 const PRICE_WAVE_STEP := 5
 const PRICE_ROUNDING := 5
+const GRAYSCALE_SHADER := preload("res://Assets/Shaders/icon_grayscale.gdshader")
 
 # Riga del CSV: id, name, description, bonus, order, category, sub_category, price, max_purchases, effect, duration,
 # min_wave, every, cooldown, per_waves, group, early_bonus, full_from_wave, requires
@@ -149,6 +150,13 @@ func refresh(currency: int):
 	else:
 		buy_button.text = "Max" if is_maxed() else ("Premio" if data["price"] == 0 else "%d¢" % price())
 	buy_button.disabled = not can_buy(currency)
+	# Premi e oggetti con attese (Gelato Fondente): se non sono disponibili (non per le sole monete) l'icona è in grigio
+	var unavailable: bool = (data.get("per_waves", 0) > 0 or data.get("cooldown", 0) > 0) and (is_maxed() or waves_left > 0 or useless or lock_text() != "")
+	if unavailable and item_image.material == null:
+		item_image.material = ShaderMaterial.new()
+		item_image.material.shader = GRAYSCALE_SHADER
+	elif not unavailable:
+		item_image.material = null
 	# Solo sul pulsante: sulla scheda intera il motivo del blocco compariva appena il mouse ci passava sopra
 	buy_button.tooltip_text = block_text(currency)
 
@@ -158,13 +166,13 @@ func get_data() -> Dictionary:
 
 # Motivo per cui un ripristino non si può comprare con le barre così (vuoto se si può). `bonus` è la quota del massimo che ripristina,
 # `sub_category` "Shield", "Health" o "Both". Regola di ogni barra: il 25% basta che la barra non sia piena; il 50% non deve
-# ripristinare più di quanto manca; il 100% (premio) basta che la barra non sia piena. Entrambi: stessa regola, basta che la rispetti una
-# delle due barre.
+# ripristinare più di quanto manca; il 100% (premio) basta che la barra non sia piena. Entrambi: sempre acquistabile, si blocca solo
+# con le due barre entrambe piene.
 static func restore_block(bonus: float, sub_category: String, max_shield: float, shield: float, max_hp: float, hp: float) -> String:
 	var shield_block := _bar_block(bonus, "moralità", max_shield, shield)
 	var hp_block := _bar_block(bonus, "fedeltà", max_hp, hp)
-	# Un ripristino doppio al 100% si usa se almeno una barra non è piena.
-	if sub_category == "Both" and bonus >= 1.0:
+	# Un ripristino doppio (Entrambi) si usa sempre, a meno che le due barre siano entrambe piene.
+	if sub_category == "Both":
 		var full := max_shield - shield < 0.01 and max_hp - hp < 0.01
 		return "Moralità e fedeltà sono già al massimo" if full else ""
 	match sub_category:

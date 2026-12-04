@@ -31,6 +31,15 @@ func _ready():
 	icon_material.shader = ICON_SHADER
 	icon.material = icon_material
 	add_child(icon)
+	# Number of the key that activates the slot, on its top left corner
+	var key := Label.new()
+	key.text = str(controller.slot_number(ability_id))
+	key.position = Vector2(2, -2)
+	key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	key.add_theme_font_size_override("font_size", 12)
+	key.add_theme_color_override("font_outline_color", Color.BLACK)
+	key.add_theme_constant_override("outline_size", 4)
+	add_child(key)
 	pressed.connect(_on_pressed)
 
 func _process(delta: float):

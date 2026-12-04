@@ -28,6 +28,17 @@ func spawn_interval(wave_real) -> float:
 		return lerpf(SPAWN_INTERVAL_START, SPAWN_INTERVAL_MID, clampf((wave_real - 4) / 4.0, 0.0, 1.0))
 	return lerpf(SPAWN_INTERVAL_MID, SPAWN_INTERVAL_END, clampf((wave_real - 8) / 12.0, 0.0, 1.0))
 
+# Nemiche vive insieme in campo al massimo: raggiunto il limite non ne nascono altre finché una non cade. Parte da MAX_ALIVE_BASE e
+# sale di 1 ogni MAX_ALIVE_EVERY ondate, fino a MAX_ALIVE_CAP; nelle ondate con due boss scende di DOUBLE_BOSS_REDUCTION.
+const MAX_ALIVE_BASE = 6
+const MAX_ALIVE_EVERY = 4
+const MAX_ALIVE_CAP = 12
+const DOUBLE_BOSS_REDUCTION = 3
+
+func max_alive(wave_real) -> int:
+	var limit := mini(MAX_ALIVE_BASE + floori(wave_real / float(MAX_ALIVE_EVERY)), MAX_ALIVE_CAP)
+	return limit - DOUBLE_BOSS_REDUCTION if EnemyClasses.boss_count(int(wave_real)) > 1 else limit
+
 # 8 direzioni degli sprite: diagonale se l'asse minore supera tan(22.5°) di quello maggiore.
 func direction_name(v: Vector2) -> String:
 	var horizontal = "left" if v.x < 0 else "right"

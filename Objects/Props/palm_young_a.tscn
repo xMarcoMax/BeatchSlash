@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Props/props_atlas.png" id="1_atlas"]
 [ext_resource type="Material" path="res://Assets/Shaders/ground_body.tres" id="2_body"]
 [ext_resource type="Material" path="res://Assets/Shaders/ground_shadow.tres" id="3_shadow"]
+[ext_resource type="Script" path="res://Scripts/prop_sway.gd" id="4_sway"]
 
 [node name="palm_young_a" type="Node2D"]
 metadata/_edit_group_ = true
@@ -30,3 +31,7 @@ offset = Vector2(-14, -22)
 texture = ExtResource("1_atlas")
 region_enabled = true
 region_rect = Rect2(42, 215, 33, 27)
+script = ExtResource("4_sway")
+amplitude = 0.8
+speed = 1.2
+crown_from = 0.3

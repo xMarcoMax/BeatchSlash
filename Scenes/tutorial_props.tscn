@@ -105,10 +105,10 @@ position = Vector2(1248, -493.6)
 position = Vector2(1350.4, -468)
 
 [node name="rock_pebble_c_1" parent="." unique_id=685434361 instance=ExtResource("19_rock_pebble_c")]
-position = Vector2(1056, -493.6)
+position = Vector2(960, -474.4)
 
 [node name="shell_starfish_1" parent="." unique_id=2085984260 instance=ExtResource("20_shell_starfish")]
-position = Vector2(1049.6, -615.2)
+position = Vector2(947.2, -576.8)
 
 [node name="shell_cone_1" parent="." unique_id=1021709069 instance=ExtResource("21_shell_cone")]
 position = Vector2(1401.6, -391.2)

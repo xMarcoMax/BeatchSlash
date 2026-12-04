@@ -1,0 +1,60 @@
+# Prossimi punti
+
+Punti decisi o proposti dall'utente, **da riprendere dall'alto**. Ogni punto ha una riga «Dove» con i documenti e i file da leggere. Quando un punto viene fatto si scrive in `PROJECT_CONTEXT.md` (e `CODE_MAP.md` per la parte tecnica) e si cancella da qui. Questo è l'unico file di piano: i vecchi piani separati non esistono più.
+
+## Come riprendere in una nuova chat
+
+1. `AGENTS.md` (regole fisse), poi `Docs/CODE_MAP.md` (come funziona il codice) e `Docs/PROJECT_CONTEXT.md` (come funziona il gioco e stato dei punti; le tre nuove classi sono descritte in §10.3).
+2. Prima di usare uno strumento: skill `game-tools` (`C:\Users\stefa\.agent-knowledge\game-tools\SKILL.md`, guide generiche in `references/`, script generici in `scripts/`) e la guida del progetto: `Docs/GODOT.md`, `Docs/BLENDER.md`, `Docs/PIXELORAMA.md`, `Docs/GIMP.md`, `Docs/LMMS.md`, `Docs/BFXR.md`. Per Blender anche la skill `blender-skills`.
+3. Le lezioni nuove vanno **sia** nella guida del progetto **sia**, in forma generica, nella guida della skill (e negli script generici, se serve codice).
+4. Prove in gioco senza giocare: `game_eval` (`Docs/GODOT.md` §35 e guida generica `godot.md`), GIF degli sprite (`Docs/GODOT.md` §32), registro delle partite `PlaytestLog` (`Docs/GODOT.md` §30, `Docs/CODE_MAP.md` §4), letto con `python Tools/playtest/summarize.py <file> [--events]`.
+
+## Decisioni già prese (non rimetterle in discussione)
+
+- **Ondata massima per livello: 30** (circa 23 minuti). Le boss cadono alle ondate 5, 10, 15, 20, 25 e 30; la 30 è l'ondata finale. Dopo la 10 oggi non si sblocca più nulla (tutti gli sblocchi sono entro l'ondata 10): le novità dopo la 10 sono le tre nuove classi alle ondate 15, 20 e 25. Il codice **non** ha ancora un limite né una fine partita.
+- **Schermata di vittoria: placeholder**, uguale alla schermata di game over che compare dopo la scenetta (stesso punteggio e stessi pulsanti), con il testo di vittoria. Il vero design si fa più avanti.
+- **Il jingle di inizio ondata con boss** è fatto e in gioco (LMMS, stessa frase in minore e più lenta, `Assets/Sfx/wave_start_boss.wav`); l'avviso scritto d'arrivo della boss (`Scripts/boss_banner.gd`) c'è già. Esito dell'ascolto del jingle: da chiedere all'utente.
+
+## 0. Avviso d'arrivo della boss: cambiare posizione
+
+Oggi la scritta («Attenzione, sta arrivando una delle regine della spiaggia!») sta in alto, sotto la banda dell'HUD, e all'utente non piace così in alto. L'animazione (dissolvenza con piccolo «pop», 2,6 s di permanenza, dissolvenza d'uscita) va bene: spostare la scritta **verso il centro dello schermo**. Valutare insieme se serve altro (sfondo, cornice, icona). *Dove:* `Scripts/boss_banner.gd` (`TOP_MARGIN`, ancoraggi di `_label`), `Docs/CODE_MAP.md` (voce «Avviso della boss»), `Docs/PROJECT_CONTEXT.md`. Da vedere come GIF in VS Code dopo la modifica (stessa cattura del livello vero con `Engine.time_scale` basso, `Docs/GODOT.md`, sezione «Vedere un effetto disegnato dal gioco senza giocare»).
+
+## 0b. Rifacimento dei tre personaggi originali (giocatrice, nemica base, ragazzo) nello stile delle ultime nemiche
+
+Controllo fatto: il turnaround della **giocatrice** ha il viso piatto (occhi senza palpebra né ciglia, un riflesso solo, naso e labbra appena accennati); nella **nemica base** i capelli lisci (suo tratto) sono una massa unica; nel **ragazzo** viso e muscoli sono piatti e nel file della posa ci sono puntini sparsi. Decisione: **ridisegnarli da zero con lo stesso metodo dei turnaround delle ultime nemiche** (surfista, mature, bagnina), non ritoccare gli originali: il personaggio è descritto a parole (blocco Character/Face/Hair/Swimwear/Accessories/Skin) sotto il testo comune dei prompt delle nemiche, con il turnaround della Surfista come riferimento di stile, layout e proporzioni. I turnaround originali **non** si allegano ai nuovi turnaround; le pose originali si allegano solo come riferimento di posizione. Quindi tutti e tre prendono stile e proporzioni delle ultime nemiche (disegno 2D piatto, contorno pulito, ombre a 3 toni) e la **nemica base perde la forma chibi**. Restano identici i tratti descritti: giocatrice (chioma rossa lunga e mossa, occhi marroni, bikini azzurro turchese, viso espressivo: priorità), nemica base (capelli viola lunghissimi e lisci, bikini verde smeraldo a fiocchi), ragazzo (capelli castani corti pettinati di lato, barba con pizzetto, collana di perline, pantaloncini terracotta con cordino crema). Le pose restano **identiche**. Prompt in `Tools/concept/original_characters_refresh_prompts.json` (per ogni personaggio `turnaround` e `pose`; ordine: tre turnaround, approvazione, tre pose). Le prime due versioni dei prompt sono state scartate: la prima chiedeva modellazione e volume e produceva un aspetto 3D gonfio, la seconda copiava l'originale esagerando i dettagli. I file ufficiali si sovrascrivono solo dopo la scelta dell'utente (candidati fuori dal progetto; sovrapposizione vecchio/nuovo per controllare la deriva). Gli sprite in gioco non cambiano. La Veloce e la Pesante si valutano dopo (la Veloce con un passaggio leggero sul corpo, la Pesante probabilmente no).
+
+## 1. Tre nuove classi di nemiche (idee dell'utente, tutte da fare)
+
+L'attacco di ogni nemica è sempre **sedurre il ragazzo**, mai fargli male in senso fisico. Ogni classe ha la sua sagoma e i suoi capelli (si deve distinguere dalle altre). Costumi: opachi e attillati, di cui si vedono le forme del corpo (anche seno e inguine sotto il tessuto, come in una muta bagnata o in un costume sottile e teso); non è nudità. Le descrizioni complete sono in `Docs/PROJECT_CONTEXT.md` §10.3.
+
+1. **Surfista** (ondata 15). Velocità poco sotto la Veloce, forza tra base e Pesante, salute poco sopra la base e sotto la Pesante. Muta nera a maniche corte, attillatissima, capelli bagnati, tavola da surf turchese. Cammina verso il ragazzo tenendo la tavola in orizzontale; arrivata, pianta la tavola a terra di fianco a sé e ripete due animazioni, una dopo l'altra: (a) si appoggia alla tavola con movimenti sensuali, da strip tease; (b) si gira di spalle, squat fino in fondo mettendo in mostra il sedere. Non attacca con la tavola.
+2. **Matura** (ondata 20; **il nome è da decidere**, i precedenti non convincevano). La donna matura divorziata a caccia di ragazzi giovani: curata, elegante, formosa ma meno dell'Influencer e della boss. Bikini retrò anni '80-'90 (slip a vita molto alta ai lati, taglio sgambato dietro, reggiseno a triangolo sottile ma non troppo), nello spirito del costume della base ma più scoperto, soprattutto dietro. Attacca da lontano mandando baci con **entrambe** le braccia (come la boss a distanza), con più danno dell'Influencer e meno della boss.
+3. **Bagnina** (ondata 25; è la classe non boss più forte). Forza della Pesante, velocità della Veloce, il resto appena sopra la base. Attacca da lontano e da vicino. Da lontano manda due baci di fila con le stesse animazioni dei primi due attacchi a distanza della boss (un braccio, poi l'altro); da vicino si accarezza il seno facendo le mani su e giù. Costume da bagnina classica rossa (stile Baywatch), sottile, molto attillato e sgambato; il design si ispira alla bagnina del cartone di Lilo & Stitch. Sta nell'ondata finale insieme alle boss.
+
+### Passi, nell'ordine
+
+1. **Concept: fatti** (turnaround in `Assets/ConceptArt/Enemies/enemy_surfer_turnaround.png`, `enemy_mature_turnaround.png`, `enemy_lifeguard_turnaround.png`; pose in `Characters/Enemy/FlirtPoses/`: `enemy_surfer_flirt.png`, `enemy_mature_flirt.png`, `enemy_lifeguard_flirt.png`, `enemy_lifeguard_flirt_kiss.png`, `enemy_lifeguard_flirt_close.png`). L'utente li ha approvati (la Surfista è la sua preferita). Da tenere presente negli sprite: la Surfista porta la tavola lungo il fianco, in avanti, e la pianta in verticale per sedurre (serve una tavola come elemento a parte o dentro i fotogrammi, con il guinzaglio alla caviglia); la Bagnina ha i capelli neri come la boss, e si distingue per treccia laterale e costume rosso; la tracolla con il salvagente a 64 px può diventare rumore, da semplificare se serve.
+2. **Sprite e animazioni** con la pipeline del progetto (Blender, poi Pixelorama per i ritocchi): stile e proporzioni delle altre classi, caduta come le altre, varianti di colore come per le altre classi, ma diverse per ognuna: **Surfista** pochissime (la muta è quasi sempre nera: varia soprattutto il colore dei capelli, al massimo i filetti della muta e la tavola); **Bagnina** cambiano **solo i capelli**, il costume resta sempre rosso (anche salvagente e fischietto); **Matura** capelli e costume. Da tarare con `hair_tones`/`costume_tones` e `hair_variants`/`costume_variants` in `Files/enemy_classes.csv`; attenzione ai capelli neri della Bagnina, uguali a quelli della boss, e al biondo, già della Veloce. Animazioni di attacco nuove: Surfista (camminata con tavola orizzontale, appoggio sensuale alla tavola, squat di spalle), Matura (baci con due braccia: parte dall'animazione della boss a distanza), Bagnina (due baci di fila e carezze al seno).
+3. **Dati e comportamento:** una riga per classe in `Files/enemy_classes.csv` (`min_wave` 15, 20, 25; valori di velocità, salute e danno come sopra); la Bagnina richiede l'**attacco doppio** (da lontano bacio, da vicino carezze) in `Scripts/enemy.gd`, perché oggi `attack` vale `melee` oppure `kiss`. Controllare che la Bagnina non sia una boss (`boss` 0) e che non conti per il bonus regina.
+4. **Prova in gioco** con uno scenario di debug (`game_eval`, `PlaytestLog`) e GIF in VS Code per ogni animazione, come per le altre classi.
+
+*Dove:* `Docs/PROJECT_CONTEXT.md` §3 «Nemiche e ondate» e §10.3 «Classi di nemiche»; `Docs/CODE_MAP.md` (sezioni su nemiche, classi e animazioni); `Scripts/enemy.gd`, `Scripts/enemy_classes.gd`, `Files/enemy_classes.csv`; `Docs/BLENDER.md` e `Docs/PIXELORAMA.md`.
+
+## 2. Ondata finale (la 30) e fine della partita
+
+- Ondata finale: quasi solo boss e nemiche non base (Bagnina in testa), come ultima prova d'amore della ragazza per il suo ragazzo, con poche varianti di colore per le boss così si riconoscono come il finale.
+- Dopo l'ondata 30 la partita finisce: la scena di vittoria è la scenetta esistente, seguita dalla schermata placeholder di vittoria (uguale al game over, vedi sopra). Serve un limite di ondate nel livello (ora non c'è) e il collegamento con la schermata.
+- *Dove:* `Docs/PROJECT_CONTEXT.md` §3 («Game over e menu»), §11 («Livelli successivi»); `Scripts/level.gd` (`set_next_wave`, `_on_game_over`, `_show_game_over`); `Scripts/enemy_palette.gd` per le varianti di colore.
+
+## 3. Bilanciamento complessivo (dopo i punti 1 e 2 e dopo una nuova partita dell'utente)
+
+Quadro dell'ultima partita (game over all'ondata 24): poco danno fino all'ondata 14, poi le Veloci portano la moralità a zero e la partita è tesa fino alla fine; crollo improvviso all'ondata 24 (400 punti persi in 20 secondi con fino a 16 nemiche attorno); le boss pesano poco; le abilità si comprano tardi (ondata 13) e si usano poco; l'economia regge (si spende quasi tutto a ogni pausa). Va tarato sul massimo di 30 ondate e sulle nuove classi (a 15, 20 e 25). Obiettivi di taratura già scritti nel contesto: moralità persa 20-40% per ondata dalla 10, fedeltà toccata verso la 20. Si parte da una nuova partita dell'utente con `PlaytestLog`.
+
+*Dove:* `Docs/PROJECT_CONTEXT.md` §10.2 («Taratura di difficoltà ed economia») e §10.3 («Bilanciamento»); partite di riferimento in `Docs/Playtests/` (la cartella al momento non c'è: da ricontrollare), `Tools/playtest/summarize.py`; `Scripts/Autoload/Formulas.gd` (crescita delle nemiche), `Files/enemy_classes.csv`, `Files/item_list.csv`, `Files/abilities.csv`.
+
+## Da far valutare all'utente (niente da costruire)
+
+- Vento sui cespugli: finora solo simulato e provato in gioco senza errori, mai visto in movimento.
+- Gesti di riposo del ragazzo e mare vivo.
+- Jingle di inizio ondata con boss (nuova versione LMMS).
+- Avviso scritto d'arrivo della boss: animazione approvata a grandi linee, posizione da cambiare (punto 0).

@@ -9,6 +9,9 @@ extends CharacterBody2D
 @export var speed = 100
 @export var target: CharacterBody2D
 @export var hp = 100
+# Shield over the health (bosses only): damage takes it first; it does not regenerate
+var shield := 0
+var shield_bar: LiquidBar
 @export var damage = 10
 
 const REPATH_INTERVAL = 0.5
@@ -42,6 +45,7 @@ const PUFF_COVER_TIME = 0.2
 const PUFF_OFFSET = Vector2(0, 8)
 const PUFF = preload("res://Objects/puff.tscn")
 const DAMAGE_TEXT_COLOR = Color(1.0, 0.92, 0.35)
+const SHIELD_TEXT_COLOR = Color(0.55, 0.8, 1.0)
 const BODY_SHADER = preload("res://Assets/Characters/Enemy/enemy_body.gdshader")
 #Look of the classes without their own sprites yet (EnemyClasses `placeholder_scale` set)
 const PLACEHOLDER_TEXTURE = preload("res://Assets/icon.svg")
@@ -114,6 +118,9 @@ func _process(delta):
 	hit_material.set_shader_parameter("flash", 1.0 if flash_left > 0.0 else 0.0)
 	health.text = "Salute: 0" if hp <= 0 else "Salute: "+str(hp)
 	progress_bar.value = hp
+	if shield_bar:
+		shield_bar.value = shield
+		shield_bar.visible = shield > 0 and hp > 0 and progress_bar.visible
 	set_healthbar_color()
 	if is_attacking and attack_cooldown.is_stopped():
 		attack()
@@ -455,6 +462,9 @@ func set_spawn_values(target_body, hp_value, damage_value, class_data := {}):
 	# snapped: 5 * 0.8 must give 4, not 5 through a float error
 	damage = ceili(snappedf(damage_value * enemy_class.damage_mult, 0.001))
 	progress_bar.max_value = hp
+	shield = roundi(hp * enemy_class.shield_mult)
+	if shield > 0:
+		_add_shield_bar()
 	attack_cooldown.wait_time = enemy_class.attack_time
 	if enemy_class.frames != "":
 		animations.sprite_frames = load(enemy_class.frames)
@@ -492,10 +502,12 @@ static func _placeholder_frames_from(source: SpriteFrames) -> SpriteFrames:
 func take_damage(amount, from_direction = Vector2.ZERO, push := 1.0, source := ""):
 	if hp <= 0:
 		return
-	hp -= amount
+	var absorbed := mini(int(amount), shield)
+	shield -= absorbed
+	hp -= amount - absorbed
 	SignalManager.enemy_damaged.emit(self, amount, source)
 	Sfx.play(Sfx.ENEMY_DEFEAT if hp <= 0 else Sfx.ENEMY_HIT)
-	FloatingText.spawn(get_parent(), position + FloatingText.HEAD_OFFSET, "-%d" % amount, DAMAGE_TEXT_COLOR)
+	FloatingText.spawn(get_parent(), position + FloatingText.HEAD_OFFSET, "-%d" % amount, SHIELD_TEXT_COLOR if absorbed > 0 else DAMAGE_TEXT_COLOR)
 	flash_left = HIT_FLASH_TIME
 	knockback = from_direction.normalized() * HIT_KNOCKBACK * enemy_class.knockback_mult * push
 	if hp <= 0:
@@ -525,6 +537,19 @@ func _on_dead_timer_timeout():
 	get_parent().add_child(puff)
 	await get_tree().create_timer(PUFF_COVER_TIME).timeout
 	queue_free()
+
+#Thin bar over the health bar for the shield, born full and emptied by the damage that takes it
+func _add_shield_bar():
+	shield_bar = LiquidBar.new()
+	shield_bar.offset_left = progress_bar.offset_left
+	shield_bar.offset_right = progress_bar.offset_right
+	shield_bar.offset_top = progress_bar.offset_top - 28.0
+	shield_bar.offset_bottom = progress_bar.offset_top - 3.0
+	shield_bar.max_value = shield
+	shield_bar.value = shield
+	shield_bar.liquid_color = Color(0.25, 0.78, 1.0)
+	shield_bar.border_width = progress_bar.border_width
+	add_child(shield_bar)
 
 #Hit zone of the target: melee attacks only (a ring attacker pushed inside keeps her own state)
 func _on_enemy_attacking(attacker):

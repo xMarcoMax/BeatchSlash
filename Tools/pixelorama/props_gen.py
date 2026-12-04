@@ -417,12 +417,16 @@ def rock(w, h, seed, pal_name="rock", grass=0, facets=4, flip=False):
     sy0 = np.array([s[1] for s in seeds])[:, None, None]
     d = (cv.xx[None] - sx0) ** 2 + (cv.yy[None] - sy0) ** 2
     face = np.argmin(d, axis=0)
-    for i, (sx, sy) in enumerate(seeds):
-        lit = -(((sx - cx) / (w / 2)) * LIGHT[0] + ((sy - cy) / (h / 2)) * LIGHT[1])
-        tone = 3 if lit > 0.45 else 2 if lit > -0.1 else 1 if lit > -0.6 else 0
-        if i == 0:
-            tone = 3
-        cv.paint(mask & (face == i), pal[tone])
+    # tono per pixel dalla normale di un ellissoide (luce in alto a sinistra: chiaro in alto a sinistra, viola solo sul bordo in basso a destra),
+    # con un piccolo scarto per faccia che tiene gli spigoli angolari senza creare grandi rettangoli scuri
+    nx = (cv.xx + 0.5 - cx) / (w / 2)
+    ny = (cv.yy + 0.5 - cy) / (h / 2)
+    nz = np.sqrt(np.clip(1 - nx ** 2 - ny ** 2, 0, 1))
+    jit = np.array([rng.uniform(-0.16, 0.16) for _ in seeds])
+    bright = nx * LIGHT[0] + ny * LIGHT[1] + 0.5 * nz + jit[face]
+    tone = np.where(bright > 0.55, 3, np.where(bright > 0.1, 2, np.where(bright > -0.35, 1, 0)))
+    for t in range(4):
+        cv.paint(mask & (tone == t), pal[t])
     # cima chiara: lato alto-sinistra
     top = mask & (((cv.xx + 0.5 - cx) / (w / 2)) * LIGHT[0] + ((cv.yy + 0.5 - cy) / (h / 2)) * LIGHT[1] < -0.45) & (cv.yy < cy)
     cv.paint(top & (face == face[int(cy - h * 0.25), int(cx)]), pal[3])

@@ -85,6 +85,21 @@ func has_any() -> bool:
 func is_owned(id: String) -> bool:
 	return _levels.has(id)
 
+# Number key (1-4) of an ability: its position among the slots, whether or not it is already bought
+func slot_number(id: String) -> int:
+	return definitions.keys().find(id) + 1
+
+# Keys 1-4 do the same as a click on the slot
+func _unhandled_input(event: InputEvent):
+	for id in definitions:
+		if event.is_action_pressed("ability_%d" % slot_number(id)):
+			activate(id)
+			get_viewport().set_input_as_handled()
+			return
+
+func level_of(id: String) -> int:
+	return int(_levels.get(id, 0))
+
 func describe(id: String) -> String:
 	return AbilityCatalog.describe(definitions[id], _levels.get(id, 1))
 

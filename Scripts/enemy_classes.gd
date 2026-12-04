@@ -24,7 +24,7 @@ extends RefCounted
 #when the boyfriend's heart reaches her in the game-over scene; empty = "blush"), win_kiss_anim (group of her kiss, which she gives after walking up to him: empty = the
 #classic scene where he walks up to her) and win_walk_anim (group she walks out with, holding his hand; empty = "walk"), win_ready_anim (the standing pose she turns on the spot with, hand in hand, between
 #the kiss and the walk; empty = none), win_take_anim (group, played once, in which she takes his hand and lifts it before the walk; empty = none), aura_speed, aura_damage and aura_rate (multipliers of walking speed, attack damage and attack rate that this class gets while a boss
-#is alive; 1 = none) and ability_percent_mult (share of the percentage damage of the abilities that hurts her; 1 = all).
+#is alive; 1 = none) ability_percent_mult (share of the percentage damage of the abilities that hurts her; 1 = all) and shield_mult (shield she is born with, as a multiple of her health; 0 = none: damage takes the shield first, which does not regenerate).
 
 const CATALOG_PATH = "res://Files/enemy_classes.csv"
 const BASE_ID = "base"
@@ -36,7 +36,7 @@ const SPECIAL_CHANCE_TO = 0.5
 const INT_COLUMNS = ["min_wave", "coins", "max_alive", "attack_frame", "min_group", "boss"]
 #Order of the per-direction columns (as the sprite sheet rows)
 const DIRECTIONS = ["up", "down", "right", "left", "up_right", "up_left", "down_right", "down_left"]
-const FLOAT_COLUMNS = ["weight", "speed", "health_mult", "damage_mult", "attack_time", "knockback_mult", "ring_radius", "placeholder_scale", "puff_scale", "aura_speed", "aura_damage", "aura_rate", "ability_percent_mult", "dead_linger"]
+const FLOAT_COLUMNS = ["weight", "speed", "health_mult", "damage_mult", "attack_time", "knockback_mult", "ring_radius", "placeholder_scale", "puff_scale", "aura_speed", "aura_damage", "aura_rate", "ability_percent_mult", "shield_mult", "dead_linger"]
 
 static var _catalog: Array = []
 
@@ -87,6 +87,15 @@ static func pick(wave: int, alive_counts: Dictionary, first_of_wave: bool, slots
 		if roll < 0.0:
 			return entry
 	return choices.back()
+
+#A boss every BOSS_EVERY waves from the first one; from DOUBLE_BOSS_FROM on the wave has two, each of a random type (two of the same or one each)
+const BOSS_EVERY = 5
+const DOUBLE_BOSS_FROM = 20
+
+static func boss_count(wave: int) -> int:
+	if wave < BOSS_EVERY or wave % BOSS_EVERY != 0:
+		return 0
+	return 2 if wave >= DOUBLE_BOSS_FROM else 1
 
 #A boss class chosen at random: her way of attacking (close or from her ring) is decided here, when she is born
 static func pick_boss(wave: int) -> Dictionary:

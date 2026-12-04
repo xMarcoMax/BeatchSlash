@@ -41,7 +41,7 @@ const REWARD_ROW := "Rewards"
 const REWARD_ORDER := ["large_both", "damage_item", "coin_reward"]
 const REWARD_TAB := 3
 # Pallino rosso accanto al nome del tab Premi finché un premio è disponibile
-const REWARD_DOT_SIZE := 14
+const REWARD_NOTICE_ICON := preload("res://Assets/Icons/reward_notice.png")
 @onready var tab_container: TabContainer = %TabContainer
 @onready var currency_label: Label = %CurrencyLabel
 @onready var row_containers := {
@@ -58,7 +58,6 @@ var rows_by_tab := {}
 # Finestra dei premi (ondata finita / per_waves) in cui il giocatore ha già scelto; -1 = nessuna
 var _reward_window := -1
 var _reward_note: Label
-var _dot_texture: ImageTexture
 
 func _ready():
 	SignalManager.wave_purchase_item.connect(_on_wave_finished)
@@ -180,7 +179,7 @@ func _update_visibility():
 				break
 	_update_reward_notice()
 
-# Sotto i premi: finché uno è disponibile, il pallino rosso sul tab; dopo la scelta, il testo con le ondate che mancano al prossimo.
+# Sotto i premi: finché uno è disponibile, l'icona di avviso (cerchio con punto esclamativo) sul tab; dopo la scelta, il testo con le ondate che mancano al prossimo.
 # Il tab Premi resta sempre visibile dallo sblocco (ondata 5).
 func _update_reward_notice():
 	var rewards: Array = item_list.filter(func(item: Item): return item.data.get("group", "") == "reward")
@@ -189,7 +188,7 @@ func _update_reward_notice():
 	# Tutti i premi hanno lo stesso sblocco e la stessa finestra: basta guardarne uno
 	var lead: Item = rewards[0]
 	var open: bool = lead.unlocked() and lead.lock_text() == ""
-	tab_container.set_tab_icon(REWARD_TAB, _reward_dot() if open else null)
+	tab_container.set_tab_icon(REWARD_TAB, REWARD_NOTICE_ICON if open else null)
 	var wait := lead.wait_waves()
 	_reward_note.visible = lead.unlocked() and not open
 	_reward_note.text = "Premi già riscossi, prova fra %d %s (e vincile!)" % [wait, "ondata" if wait == 1 else "ondate"]
@@ -201,22 +200,6 @@ func _add_reward_note():
 	_reward_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_reward_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row_containers["Reward"].add_child(_reward_note)
-
-# Cerchio rosso con bordo chiaro, disegnato una volta sola
-func _reward_dot() -> Texture2D:
-	if _dot_texture == null:
-		var size := REWARD_DOT_SIZE
-		var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
-		var centre := (size - 1) / 2.0
-		for y in size:
-			for x in size:
-				var distance := Vector2(x, y).distance_to(Vector2(centre, centre))
-				if distance <= size / 2.0 - 2.0:
-					image.set_pixel(x, y, Color(0.9, 0.12, 0.12))
-				elif distance <= size / 2.0 - 0.5:
-					image.set_pixel(x, y, Color(1, 1, 1))
-		_dot_texture = ImageTexture.create_from_image(image)
-	return _dot_texture
 
 # Una scheda si sblocca proprio con l'ondata finita (min_wave): Sandro lo annuncia. Una scheda nascosta perché manca l'oggetto
 # richiesto non conta come novità. Calcolato dai dati, quindi non dipende dall'ordine dei gestori del segnale di fine ondata.

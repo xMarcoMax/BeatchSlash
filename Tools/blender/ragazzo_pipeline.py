@@ -244,6 +244,7 @@ def preview_boy():
 DIR_NAMES = ["up", "down", "right", "left", "up_right", "up_left", "down_right", "down_left"]
 DIR8 = [180, 0, 90, -90, 135, -135, 45, -45]
 EYES_CLOSED = False
+ANIM_DIRS = {}          # nome gruppo -> direzioni (DIR_NAMES) scritte nel .tres; assente = tutte e otto (i gesti di riposo hanno solo `down`)
 
 def hands_on_hips(P, side="LR"):
     for s, sg in (("L", 1), ("R", -1)):
@@ -394,6 +395,7 @@ def write_frames_tres(path):
     subs, anims = [], []
     for g, (name, n, fps, loop) in enumerate(ANIMS):
         for d, dn in enumerate(DIR_NAMES):
+            if dn not in ANIM_DIRS.get(name, DIR_NAMES): continue
             an = "%s_%s" % (name, dn); frames = []
             for f in range(n):
                 sid = "Atlas_%s_%d" % (an, f)

@@ -4,6 +4,9 @@ extends CharacterBody2D
 const FLEX_HP_RATIO = 0.5
 #While morality holds he only glances at an attacker now and then, after a random pause in this range (seconds)
 const GLANCE_PAUSE = Vector2(2.5, 5.0)
+# Idle gestures (stretch, scratch the head, look around) played once at random, REST_PAUSE seconds apart, while nobody is attacking
+const REST_GESTURES := ["rest_stretch_down", "rest_scratch_down", "rest_look_down"]
+const REST_PAUSE := Vector2(4.0, 9.0)
 #With no morality left he turns to the last girl who hit him every this many seconds, so he never stays fixed
 const LOOK_REFRESH = 2.0
 #Floating numbers use the colors of the HUD bars: blue = morality, red = fidelity
@@ -30,6 +33,8 @@ var guard_health = 0.0
 #Enemies attacking him right now: those in the hit zone and those flirting from their ring (the influencer); refreshed every frame
 var attackers: Array = []
 var glance_left = 0.0
+var rest_left := randf_range(REST_PAUSE.x, REST_PAUSE.y)
+var last_rest := ""
 #Last girl whose attack landed, the direction he looks in now (an animation name suffix) and seconds before he picks it again
 var last_attacker = null
 var look = "down"
@@ -72,7 +77,7 @@ func update_animation(delta):
 	attackers = get_tree().get_nodes_in_group("enemy").filter(func(e): return e.is_attacking and e.hp > 0)
 	if attackers.is_empty():
 		look_left = 0.0 # the first turn of the next attack is at once
-		animations.play("idle_down")
+		_rest(delta)
 		return
 	if shield > 0:
 		look_left = 0.0
@@ -91,6 +96,19 @@ func update_animation(delta):
 		look_left = LOOK_REFRESH
 		look = Formulas.direction_name(_watched().position - position)
 	animations.play(("admire_" if hp > max_hp * FLEX_HP_RATIO else "flex_") + look)
+
+#Nobody attacks: the idle, with a gesture at random every few seconds (it plays once; an attack cuts it at once, since the idle replaces it)
+func _rest(delta):
+	if animations.animation.begins_with("rest_") and animations.is_playing():
+		return
+	rest_left -= delta
+	if rest_left > 0.0:
+		animations.play("idle_down")
+		return
+	rest_left = randf_range(REST_PAUSE.x, REST_PAUSE.y)
+	var choices = REST_GESTURES.filter(func(name): return name != last_rest)
+	last_rest = choices[randi() % choices.size()]
+	animations.play(last_rest)
 
 #The boss once she has hit him and while she is alive; otherwise the girl who hit him last, or the nearest attacker if she is gone
 func _watched():

@@ -52,7 +52,7 @@ func _process(delta):
 		if Global.is_in_purchase or Global.game_over_sequence or get_tree().paused:
 			ability_tooltip.hide()
 		else:
-			ability_title.text = "%s - %d Fatica" % [abilities.definitions[hovered_ability]["name"], abilities.definitions[hovered_ability]["cost"]]
+			ability_title.text = "%d %s L%d - %d Fatica" % [abilities.slot_number(hovered_ability), abilities.definitions[hovered_ability]["name"], abilities.level_of(hovered_ability), abilities.definitions[hovered_ability]["cost"]]
 			ability_description.text = abilities.describe(hovered_ability)
 			var left := abilities.cooldown_left(hovered_ability)
 			cooldown_label.text = str(ceili(left)) if left > 0.0 else ""

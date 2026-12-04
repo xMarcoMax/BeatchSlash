@@ -27,6 +27,8 @@ Come si usa Pixelorama via MCP in questo progetto: installazione, metodo di dise
 | --- | --- |
 | `puff.pxo`, `puff_gen.py` | Nuvoletta del puff della nemica (6 frame 32x32, palette sabbia #fff6e8 #f6e2b0 #e3c084, contorno #3a1418); lo script genera le griglie da incollare con `draw_pixels`. Esportato in `Assets/Effects/Puff/puff.png`. |
 | `sand_ball_land.pxo`, `sand_ball_land_gen.py` | Caduta della palla di sabbia (8 frame 24x24). Esportato in `Assets/Projectiles/SandBall/sand_ball_land.png`. |
+| `notice_icon.pxo`, `notice_icon.json` | Icona di avviso del tab Premi (16×16: cerchio rosso con punto esclamativo bianco, palette contorno #3a1418, base #e8283c, luce #ff6a78, ombra #a8243f, punto #fff6e8, luce in alto a sinistra); la ricetta `notice_icon.json` (maschera di contorno per riga, glifo, palette) passa allo script generico `game-tools/scripts/pixelorama/round_icon_grid.py`, che stampa la griglia per `draw_pixels` (con una soglia sulla distanza a 16 px il cerchio veniva a punte). Esportata a scala 1 in `Assets/Icons/reward_notice.png`. |
+| `props.pxo` (rocce) | Le rocce (`rock_*`) si ombreggiano per pixel dalla normale di un ellissoide (luce in alto a sinistra) con un piccolo scarto per faccia: prima il tono veniva dal seme della faccia e le facce scure diventavano grandi rettangoli viola. Si rigenera con `props_gen.py` in una cartella temporanea, si copiano nell'atlante esistente solo le regioni delle rocce (il resto resta com'era) e si passa da Pixelorama (`open_file`, `save_project` su `props.pxo`, `export_png`): l'export cambia solo il canale rosso dell'ombra (57 invece di 58). |
 | `boyfriend.pxo` | Ritocco a mano di un modello del ragazzo ormai superato: non usarlo come base. |
 
 ## 5. Errori incontrati

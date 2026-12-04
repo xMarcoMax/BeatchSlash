@@ -5,13 +5,13 @@ max_shield;Crema Protezione 50+;Aumenta del 25% la moralità massima del tuo par
 medium_health;Patatine al Rosmarino;Ripristina il 50% della fedeltà del tuo partner;0.5;1;Target;Health;rosemary_chips.png;75;0;restore;0;0;0;0;0;;;;
 little_health;Caramelle alla menta;Ripristina il 25% della fedeltà del tuo partner;0.25;0;Target;Health;mint_candies.png;45;0;restore;0;0;0;0;0;;;;
 max_health;Braccialetto Portafortuna;Aumenta del 25% la fedeltà massima del tuo partner;0.25;3;Target;Health;lucky_bracelet.png;300;4;max;0;5;0;0;0;;;;
-damage_item;Barretta Energetica;Aumenta del 10% il danno della sabbia e del Racchettone;0.1;3;Player;Damage;energy_bar.png;0;0;all_damage;0;5;0;0;5;reward;;;
-throw_speed;Corso di Schiacciata;Aumenta del 100% la velocità di lancio della sabbia;1;0;Player;Throw;smash_course.png;120;2;throw_speed;0;2;0;0;0;;;;
+damage_item;Barretta Energetica;Aumenta del 10% il danno di tutti gli attacchi;0.1;3;Player;Damage;energy_bar.png;0;0;all_damage;0;5;0;0;5;reward;;;
+throw_speed;Corso di Schiacciata;Aumenta del 100% la velocità di lancio della sabbia;1;0;Player;Throw;smash_course.png;120;2;throw_speed;0;6;0;0;0;;;;
 coin_bonus;Salvadanaio a Forma di Granchio;Aumenta del 10% le monete guadagnate;0.1;0;Bonus;Coins;crab_piggy_bank.png;150;5;coin_bonus;0;5;0;0;0;;;;
 ombrellone;Ombrellone;Dimezza la perdita di moralità per 3 ondate;0.5;4;Target;Shield;beach_umbrella.png;120;0;guard;3;0;0;0;0;;;;
 crosswords;Settimana Enigmistica;Dimezza la perdita di fedeltà per 3 ondate;0.5;4;Target;Health;crosswords.png;120;0;guard;3;0;0;0;0;;;;
 melting_ice_cream;Gelato Fondente;Raddoppia le monete guadagnate nella prossima ondata;1;1;Bonus;Coins;melting_ice_cream.png;50;0;coin_bonus;1;5;0;1;0;;;;
-large_both;Coppa Duetto;Ripristina il 50% di moralità e fedeltà del tuo partner;0.5;2;Target;Both;restore_cup.png;0;0;restore;0;5;0;0;5;reward;;;
+large_both;Coppa Duetto;Ripristina il 50% di moralità e fedeltà;0.5;2;Target;Both;restore_cup.png;0;0;restore;0;5;0;0;5;reward;;;
 ball_damage;Sacchetto Umido;Aumenta del 20% il danno della sabbia;0.2;1;Player;Throw;wet_sand_bag.png;120;5;ball_damage;0;4;0;0;0;;;;
 continuous_fire;Secchiello Senza Fondo;Consente di usare il braccio destro per lanciare sabbia a ripetizione;1;2;Player;Throw;bottomless_bucket.png;250;1;continuous_fire;0;6;0;0;0;;;;
 melee_unlock;Racchettone;Consente di usare il braccio sinistro per colpire le nemiche vicine;1;0;Player;Melee;beach_paddle.png;450;1;melee_unlock;0;10;0;0;0;;;;
@@ -23,6 +23,6 @@ whistle;Fischietto da Bagnino;;0;2;Player;Active;lifeguard_whistle.png;250;3;abi
 shells;Borsa di Conchiglie;;0;3;Player;Active;shell_bag.png;250;3;ability;0;10;0;0;0;;;;
 fatigue_max;Circuito da Spiaggia;Aumenta del 25% la Fatica massima di base;0.25;0;Player;Fatigue;energy_bar.png;200;4;fatigue_max;0;10;0;0;0;;;;towel|sand_burst|whistle|shells
 fatigue_recovery;Lezioni di Respirazione;Aumenta del 50% la velocità base di recupero della Fatica;0.5;1;Player;Fatigue;smash_course.png;200;3;fatigue_recovery;0;10;0;0;0;;;;towel|sand_burst|whistle|shells
-coin_reward;Mancia dei Bagnanti;Aumenta del 5% le monete guadagnate, per sempre;0.05;4;Bonus;Coins;tip_jar.png;0;0;coin_bonus;0;5;0;0;5;reward;;;
+coin_reward;Mancia dei Bagnanti;Aumenta del 5% le monete guadagnate;0.05;4;Bonus;Coins;tip_jar.png;0;0;coin_bonus;0;5;0;0;5;reward;;;
 continuous_melee;Polsino Instancabile;Tieni premuto il pulsante per colpire di continuo con il Racchettone;1;3;Player;Melee;tireless_wristband.png;250;1;continuous_melee;0;10;0;0;0;;;;melee_unlock
 ;;;;;;;;;;;;;;;;;;;

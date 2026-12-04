@@ -273,7 +273,7 @@ func test_weapon_items_in_the_catalog() -> void:
 	var expected := {
 		"continuous_fire": ["Throw", "continuous_fire", 6, 250, 1, ""],
 		"ball_damage": ["Throw", "ball_damage", 4, 120, 5, ""],
-		"throw_speed": ["Throw", "throw_speed", 2, 120, 2, ""],
+		"throw_speed": ["Throw", "throw_speed", 6, 120, 2, ""],
 		"melee_unlock": ["Melee", "melee_unlock", 10, 450, 1, ""],
 		"melee_damage": ["Melee", "melee_damage", 10, 120, 5, "melee_unlock"],
 		"melee_speed": ["Melee", "melee_speed", 10, 120, 2, "melee_unlock"],
@@ -346,13 +346,15 @@ func test_restore_rules() -> void:
 	assert_eq(Item.restore_block(1.0, "Shield", 100.0, 100.0, 100.0, 100.0), "La moralità è già al massimo")
 	assert_eq(Item.restore_block(1.0, "Health", 100.0, 100.0, 125.0, 120.0), "")
 	assert_eq(Item.restore_block(1.0, "Health", 100.0, 100.0, 125.0, 125.0), "La fedeltà è già al massimo")
-	# Entrambi: stessa regola dei singoli, basta che la rispetti una delle due barre
+	# Entrambi: sempre acquistabile, si blocca solo con le due barre piene (anche al 50%)
 	assert_eq(Item.restore_block(0.25, "Both", 100.0, 100.0, 100.0, 95.0), "")
 	assert_eq(Item.restore_block(0.25, "Both", 100.0, 100.0, 100.0, 100.0), "Moralità e fedeltà sono già al massimo")
 	assert_eq(Item.restore_block(0.5, "Both", 100.0, 40.0, 100.0, 100.0), "")
 	assert_eq(Item.restore_block(0.5, "Both", 100.0, 80.0, 100.0, 40.0), "")
-	assert_eq(Item.restore_block(0.5, "Both", 100.0, 80.0, 100.0, 70.0), "Ripristinerebbe più di quanto manca a entrambe le barre")
-	# il premio (Entrambi al 100%) si usa comunque, basta che una barra non sia piena
+	assert_eq(Item.restore_block(0.5, "Both", 100.0, 80.0, 100.0, 70.0), "")
+	assert_eq(Item.restore_block(0.5, "Both", 100.0, 99.0, 100.0, 100.0), "")
+	assert_eq(Item.restore_block(0.5, "Both", 100.0, 100.0, 100.0, 100.0), "Moralità e fedeltà sono già al massimo")
+	# anche Entrambi al 100% si usa comunque, basta che una barra non sia piena
 	assert_eq(Item.restore_block(1.0, "Both", 100.0, 100.0, 100.0, 25.0), "")
 	assert_eq(Item.restore_block(1.0, "Both", 100.0, 60.0, 100.0, 80.0), "")
 	assert_eq(Item.restore_block(1.0, "Both", 100.0, 100.0, 100.0, 99.0), "")

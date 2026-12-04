@@ -24,6 +24,31 @@
       "ref": "enemy_heavy_turnaround.png",
       "file": "enemy_heavy_flirt.png",
       "pose": "The heavy rival is composed, sensual and confident. She turns her shoulders into a relaxed three-quarter stance with her weight grounded on one leg, and advances the other foot a little. Her right hand settles lightly on the upper hip just above the cream sarong knot. Her left hand lifts a loose curl near her cheek in a simple readable gesture. A faint head tilt, steady half-lidded gaze straight at the viewer, and a calm asymmetric smile make the invitation deliberate. Keep her sturdy broad soft build, voluminous chestnut top bun, royal-blue one-piece and cream pareo with its knot on her anatomical right hip."
+    },
+    "surfer": {
+      "ref": "enemy_surfer_turnaround.png",
+      "file": "enemy_surfer_flirt.png",
+      "pose": "The surfer is playful and sensual. She plants her turquoise surfboard upright in the ground beside her and leans her hip against it in a relaxed three-quarter pose, her near arm resting over the top of the board, the far hand running through her wet slicked-back hair. Her back arches slightly, the hips angle away, the weight rests on one leg with the other knee softly bent. A teasing half-lidded gaze straight at the viewer and a knowing smile. Keep the black short-sleeved neoprene wetsuit with its teal stripes exactly as in the turnaround, and her long wet dark-brown hair."
+    },
+    "mature": {
+      "ref": "enemy_mature_turnaround.png",
+      "file": "enemy_mature_flirt.png",
+      "pose": "The mature woman is poised, seductive and in total control. She stands in an elegant three-quarter contrapposto, one hip pushed out, the weight on one leg with the other foot crossed lightly in front. She sends the viewer an unhurried kiss with both hands: both arms lifted and extended toward the viewer, palms open, as if she were blowing a kiss to him with both arms, her lips pursed. Half-lidded smoldering eye contact and the faint smile of someone who always gets what she wants. Keep the copper-auburn volume bob, wine-red lipstick, pearls and the retro high-cut wine-red bikini exactly as in the turnaround."
+    },
+    "lifeguard": {
+      "ref": "enemy_lifeguard_turnaround.png",
+      "file": "enemy_lifeguard_flirt.png",
+      "pose": "The lifeguard is commanding, confident and teasing. She stands tall in a three-quarter pose with her weight on one leg, one hand on her hip, the other lifting the silver whistle between two fingers just below her lips, as if about to blow it at the viewer, with a bright wink-like half-lidded look and a playful smile. Her shoulders are squared with a slight forward lean toward the observer. Keep the red one-piece, the low side braid, the buoy on her hip and the whistle exactly as in the turnaround."
+    },
+    "lifeguard_close": {
+      "ref": "enemy_lifeguard_turnaround.png",
+      "file": "enemy_lifeguard_flirt_close.png",
+      "pose": "THE CARESS (the lifeguard's close-range seduction). She stands in a confident three-quarter pose with only a slight lean toward the viewer, the spine gently arched, the shoulders rolled back and the chest forward, her weight on one leg and the other knee softly bent. Both hands are on her own bust over the red swimsuit, in the middle of a slow caress: the palms glide along the swell of her bust and the fingertips press softly into the stretched fabric, the hands caught mid-way in an up-and-down stroke, elbows out to the sides. Keep both hands anatomically clear with five fingers each, and keep the forearms angled so that the plunging V neckline, the cleavage and the silver whistle on its cord stay visible. The whistle sways on its cord and the small red-and-white buoy hangs at her left hip, exactly as in the turnaround. Her head is tilted slightly, the half-lidded brown eyes look straight at the viewer, with a confident, inviting smile and slightly parted lips. The swimsuit stays fully in place and opaque, exactly as in the turnaround; this is a playful, teasing pin-up caress, not nudity."
+    },
+    "lifeguard_kiss": {
+      "ref": "enemy_lifeguard_turnaround.png",
+      "file": "enemy_lifeguard_flirt_kiss.png",
+      "pose": "THE LIFEGUARD'S KISS (the long-range seduction: two kisses in a row, one with each arm). She stands in a lively three-quarter pose on her front leg with the other knee softly bent and the back heel slightly lifted, her torso twisted a little toward the viewer, shoulders squared. Her right arm is extended toward the viewer with the hand open, palm up, just in front of her pursed lips, sending a long lingering kiss straight at the viewer, the fingers trailing off the palm; her left arm is bent and held back at her side, the hand open and ready to send the next kiss, so the pose reads as a kiss with one arm while the other is about to follow. The forearms must not cover her bust, the plunging V neckline, the silver whistle on its cord or the red-and-white buoy at her left hip. Both hands are anatomically clear with five fingers each. Her head is tilted slightly, with a half-lidded brown eye and a confident, teasing look straight at the viewer. No graphic symbols for the kiss (no hearts or lips icons): express it only through the hand and the face. The red swimsuit stays fully in place and opaque, exactly as in the turnaround."
     }
   }
 }

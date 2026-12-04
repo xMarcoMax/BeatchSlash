@@ -74,11 +74,13 @@ def main(root):
     text = f"""[gd_scene format=4]
 
 [ext_resource type="TileSet" path="res://Assets/Tiles/terrain/terrain_tileset.tres" id="1_tileset"]
+[ext_resource type="Material" path="res://Assets/Shaders/water_shimmer.tres" id="2_water"]
 
 [node name="TutorialMap" type="Node2D"]
 
 [node name="Ground" type="TileMapLayer" parent="."]
 texture_filter = 1
+material = ExtResource("2_water")
 tile_map_data = PackedByteArray("{encode(ground)}")
 tile_set = ExtResource("1_tileset")
 

@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Props/props_atlas.png" id="1_atlas"]
 [ext_resource type="Material" path="res://Assets/Shaders/ground_body.tres" id="2_body"]
 [ext_resource type="Material" path="res://Assets/Shaders/ground_shadow.tres" id="3_shadow"]
+[ext_resource type="Script" path="res://Scripts/prop_sway.gd" id="4_sway"]
 
 [node name="bush_small_b" type="StaticBody2D" groups=["solid_prop"]]
 collision_layer = 1
@@ -32,6 +33,10 @@ offset = Vector2(-8, -13)
 texture = ExtResource("1_atlas")
 region_enabled = true
 region_rect = Rect2(28, 248, 22, 19)
+script = ExtResource("4_sway")
+amplitude = 0.8
+speed = 1.1
+crown_from = 0.4
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
 position = Vector2(0, 52)

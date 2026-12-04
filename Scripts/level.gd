@@ -18,13 +18,13 @@ const base_enemy_points = 10
 const COUNTDOWN_TICKS = 5
 # Un'ondata con più nemiche di così le fa nascere una alla volta, a un intervallo che scende con le ondate (Formulas.spawn_interval); fino a SPAWN_STAGGER_ABOVE nascono tutte insieme
 const SPAWN_STAGGER_ABOVE = 4
-# A boss is born as the second enemy of every BOSS_EVERY-th wave (counted in the wave's enemies); when she falls the boyfriend's bars
+# A boss is born as the second enemy of every EnemyClasses.BOSS_EVERY-th wave (two bosses, the second and third enemies, from EnemyClasses.DOUBLE_BOSS_FROM; counted in the wave's enemies); when she falls the boyfriend's bars
 # and the player's Fatigue are refilled by this share
-const BOSS_EVERY = 5
 const BOSS_RESTORE = 0.25
 
 var enemy = preload("res://Characters/enemy.tscn")
 var bonus_popup = preload("res://Objects/wave_bonus_popup.tscn").instantiate()
+var boss_banner := BossBanner.new()
 var pathfinder := Pathfinder.new()
 var total_enemies = base_enemy_number
 var wave = 1
@@ -41,6 +41,7 @@ var _last_countdown_second := 0   # ultimo numero mostrato dal conto alla rovesc
 var wave_currency = 0       # monete accreditate dalle nemiche nell'ondata in corso (gli acquisti non contano)
 var wave_start_hp = 0.0     # fedeltà e moralità del ragazzo all'inizio dell'ondata: se a fine ondata sono uguali, non è mai stato colpito
 var wave_start_shield = 0.0
+var wave_boss_defeated = false   # la boss dell'ondata è caduta: con moralità a zero a fine ondata dà comunque un bonus
 # Telo dell'ombrellone del Player: punto di partenza della partita e meta nella scenetta di game over
 var player_home: Vector2
 
@@ -50,6 +51,7 @@ func _ready():
 	player_home = player.global_position
 	player.play_area = _play_area()
 	hud.add_child(bonus_popup)
+	hud.add_child(boss_banner)
 	hud.set_values(target.hp, target.shield)
 	hud.set_wave(wave)
 	player.abilities.definitions = $UI/UpgradesPurchase.ability_definitions
@@ -119,7 +121,8 @@ func _remember_wave_start():
 func _award_wave_bonus():
 	var rate = wave_bonus_rate()
 	var clean_rate = wave_clean_bonus_rate()
-	var bonus = roundi(wave_currency * (rate + clean_rate))
+	var boss_rate = WaveBonus.BOSS if rate == 0.0 and wave_boss_defeated else 0.0
+	var bonus = roundi(wave_currency * (rate + boss_rate + clean_rate))
 	if bonus <= 0:
 		return
 	Global.currency += bonus
@@ -127,6 +130,8 @@ func _award_wave_bonus():
 	var lines = []
 	if rate > 0.0:
 		lines.append("Bonus ondata +%d%%" % roundi(rate * 100))
+	if boss_rate > 0.0:
+		lines.append("Bonus regina sconfitta +%d%%" % roundi(boss_rate * 100))
 	if clean_rate > 0.0:
 		lines.append("Bonus mai colpito +%d%%" % roundi(clean_rate * 100))
 	bonus_popup.play(lines[0], "+%d monete" % bonus, lines[1] if lines.size() > 1 else "")
@@ -140,11 +145,11 @@ func update_timer_text():
 	next_wave.text = "[center]Prossima ondata tra: [color=#ffcc47]%d[/color][/center]" % seconds
 
 func spawn_enemy():
-	if spawn_number > 0 and spawn_wait <= 0.0:
+	if spawn_number > 0 and spawn_wait <= 0.0 and _alive_count() < Formulas.max_alive(wave):
 		#The first enemy of every wave is a base enemy with the colours of the concept (purple hair, green bikini)
 		var first_of_wave = spawn_number == total_enemies
 		var enemy_class = EnemyClasses.pick(wave, _alive_by_class(), first_of_wave, spawn_number)
-		if wave % BOSS_EVERY == 0 and spawn_number == total_enemies - 1:
+		if spawn_number >= total_enemies - EnemyClasses.boss_count(wave) and spawn_number < total_enemies:
 			enemy_class = EnemyClasses.pick_boss(wave)
 		#A class with min_group > 1 (the fast one) is born all together, never alone
 		for i in enemy_class.min_group:
@@ -167,6 +172,13 @@ func _spawn_one(enemy_class: Dictionary, first_of_wave: bool):
 	)
 	spawn_number -= 1
 
+#Living enemies in the field, for the on-screen limit (Formulas.max_alive): a pair of fast ones may exceed it by one
+func _alive_count() -> int:
+	var total = 0
+	for count in _alive_by_class().values():
+		total += count
+	return total
+
 #Living enemies per class id (EnemyClasses), for the max_alive limit
 func _alive_by_class() -> Dictionary:
 	var counts = {}
@@ -185,13 +197,19 @@ func _on_defeated(defeated_enemy):
 	Global.currency += earned
 	wave_currency += earned
 	if defeated_enemy.enemy_class.boss > 0:
+		wave_boss_defeated = true
 		target.restore_bars(BOSS_RESTORE)
 		player.abilities.restore_fatigue(BOSS_RESTORE)
 	hud.set_defeated(defeated_total)
 	hud.set_remain(remain)
 
 func _on_next_wave_timer_timeout():
-	Sfx.play(Sfx.WAVE_START)
+	# Con una boss in arrivo il jingle di inizio ondata è la sua versione cupa e compare l'avviso
+	if EnemyClasses.boss_count(wave + 1) > 0:
+		Sfx.play(Sfx.WAVE_START_BOSS)
+		boss_banner.play()
+	else:
+		Sfx.play(Sfx.WAVE_START)
 	next_wave.visible = false
 	set_next_wave()
 
@@ -221,6 +239,7 @@ func set_next_wave():
 	spawn_number = total_enemies
 	defeated_level = 0
 	wave_currency = 0
+	wave_boss_defeated = false
 	_remember_wave_start()
 	if Global.is_in_purchase:
 		Global.is_in_purchase = false

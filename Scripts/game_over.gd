@@ -5,6 +5,11 @@ extends CanvasLayer
 func set_points(value: int) -> void:
 	points_label.text = "Punteggio %d" % value
 
+#Victory (placeholder): same panel, victory title
+func set_victory(value: int) -> void:
+	$GameOver.text = "Hai vinto!"
+	set_points(value)
+
 func _on_restart_pressed():
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://Scenes/level.tscn")

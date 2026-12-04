@@ -21,6 +21,8 @@ const SPAWN_STAGGER_ABOVE = 4
 # A boss is born as the second enemy of every EnemyClasses.BOSS_EVERY-th wave (two bosses, the second and third enemies, from EnemyClasses.DOUBLE_BOSS_FROM; counted in the wave's enemies); when she falls the boyfriend's bars
 # and the player's Fatigue are refilled by this share
 const BOSS_RESTORE = 0.25
+# Seconds between the last fallen enemy of the final wave and the victory panel (the time of the bonus popup)
+const VICTORY_DELAY = 3.4
 
 var enemy = preload("res://Characters/enemy.tscn")
 var bonus_popup = preload("res://Objects/wave_bonus_popup.tscn").instantiate()
@@ -99,6 +101,9 @@ func check_all_eliminated():
 	if(total_enemies == defeated_level and next_wave_timer.is_stopped()):
 		Sfx.play(Sfx.WAVE_COMPLETE)
 		_award_wave_bonus()
+		if wave >= Formulas.FINAL_WAVE:
+			_win()
+			return
 		next_wave.visible = true
 		next_wave_timer.start()
 		SignalManager.wave_purchase_item.emit(wave)
@@ -136,6 +141,16 @@ func _award_wave_bonus():
 		lines.append("Bonus mai colpito +%d%%" % roundi(clean_rate * 100))
 	bonus_popup.play(lines[0], "+%d monete" % bonus, lines[1] if lines.size() > 1 else "")
 
+#Last wave won: the bonus popup plays, then the victory panel (placeholder: the game over panel with a victory title)
+func _win():
+	Global.game_over_sequence = true   # stops spawns, end-of-wave checks and the pause menu, as in the game over
+	SignalManager.wave_purchase_item.emit(wave)   # for the PlaytestLog WAVE_END line
+	SignalManager.victory.emit()
+	await get_tree().create_timer(VICTORY_DELAY).timeout
+	game_over.set_victory(points)
+	game_over.visible = true
+	get_tree().paused = true
+
 func update_timer_text():
 	var seconds := ceili(next_wave_timer.time_left)
 	# Un tic a ogni secondo del conto alla rovescia finale (5, 4, 3, 2, 1); poi il fischio all'inizio dell'ondata
@@ -161,7 +176,7 @@ func _spawn_one(enemy_class: Dictionary, first_of_wave: bool):
 	var spawn_point = spawn_area.calculate_spawn_point()
 	var spawn = enemy.instantiate()
 	spawn.position = to_local(spawn_point)
-	if first_of_wave:
+	if first_of_wave and wave != Formulas.FINAL_WAVE:
 		spawn.look = EnemyPalette.original()
 	add_child(spawn)
 	spawn.pathfinder = pathfinder

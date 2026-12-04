@@ -1,0 +1,86 @@
+{
+  "tool": "image_gen.imagegen (built-in)",
+  "reference_directory": "Assets/ConceptArt/Enemies",
+  "output_directory": "Characters/Enemy/ReactionPoses",
+  "transparent_background": true,
+  "how_to_compose": "prompt = common + blush_mood (or sad_mood) + characters[<id>][blush|sad].pose; attach characters[<id>].flirt_pose from flirt_pose_directory (style and proportions authority) and characters[<id>].ref from reference_directory (identity only); save as characters[<id>][blush|sad].file in output_directory",
+  "common": "Use case: stylized-concept. A reusable full-body character cutout from the cartoon beach comedy Beatch Slash! Create one vertical PNG with a genuinely transparent alpha background, containing exactly one drawing of a clearly adult woman about 25-35 years old. Two images are attached. The FLIRT POSE image is the ONLY reference for illustration style, rendering, line weight, shading, face drawing, body proportions and scale: draw her exactly as she is drawn there, with the same style and the same proportions. The TURNAROUND image only tells you WHO she is (which character, hair color and style, costume and signature accessories): take NOTHING from it about style, proportions, face rendering, line work or pose, and wherever the two images disagree the flirt pose wins. Keep her recognizable face, eyes, hair, tan skin, exact opaque swimwear, colors and signature accessories. Use the same warm-brown contour, simple graphic cel shading and clean edges as the flirt pose. The drawing is a pose reference for a 3D animator: the pose, the position of every limb, the hands (five clear fingers each), the tilt of the head and the weight on the legs must be readable at a glance, shown in a natural three-quarter view that keeps the face visible. Frame the entire figure including hair, hands and bare feet, with a comfortable transparent margin all around. The swimwear stays fully in place and opaque. Grounded pose, no added character, scenery, typography, sticker border, floating hearts, tears, sweat drops, motion lines, floor or cast shadow.",
+  "blush_mood": "MOOD: a BLUSH reaction. She has just been chosen by the boyfriend and reacts in the way that is typical of her character. A soft pink blush on the cheeks under the eyes (a flat pink tone, no gradient mesh) and a shy, delighted expression. Playful and endearing, never vulgar.",
+  "sad_mood": "MOOD: a SAD reaction. She has been rejected by the boyfriend and reacts in the way that is typical of her character. Disappointed and sulky rather than tragic: lowered eyelids, a small downturned mouth, an eyebrow tilt. Comic and endearing, never melodramatic; express the sadness only through the posture and the face (no tears, no symbols).",
+  "characters": {
+    "heavy": {
+      "ref": "enemy_heavy_turnaround.png",
+      "blush": {
+        "file": "enemy_heavy_blush.png",
+        "pose": "THE HEAVY RIVAL, 'ME? YOU REALLY CHOSE ME?'. She stands in a soft three-quarter pose with her weight on one leg, the other foot resting a little forward, as if swaying gently from one foot to the other. Her right hand is pressed flat on the center of her own chest, fingers spread, in the classic gesture of 'who, me?'. Her left hand holds the knot of the cream pareo on her hip. Shoulders slightly raised, head tilted down and to one side, wide disbelieving brown eyes looking up at the viewer and a shy, incredulous smile. Keep her sturdy broad soft build, voluminous chestnut top bun, royal-blue one-piece and cream pareo with its knot on her anatomical right hip."
+      },
+      "sad": {
+        "file": "enemy_heavy_sad.png",
+        "pose": "THE HEAVY RIVAL, SAD AND SEATED. She sits on the ground, knees drawn up against her chest and both arms wrapped around her shins, her chin resting on her knees, shoulders rounded, the cream pareo spread on the ground around her. Her head is turned slightly toward the viewer with a sulky, wounded look, eyes lowered and half closed. Keep her sturdy broad soft build, voluminous chestnut top bun, royal-blue one-piece and cream pareo."
+      },
+      "flirt_pose": "enemy_heavy_flirt.png"
+    },
+    "fast": {
+      "ref": "enemy_fast_turnaround.png",
+      "blush": {
+        "file": "enemy_fast_blush.png",
+        "pose": "THE FAST RUNNER, EXCITED LITTLE HOP. She is caught at the top of a small hop on the spot, both feet clearly off the ground with the toes pointed, knees slightly bent, both hands closed in little fists held together under her chin, elbows pressed in, shoulders up, a huge flustered smile, cheeks pink. Make the high golden ponytail fly up with the hop. Use the exact red sports top and athletic fitted red bottoms with white stripes and the little red anklet. Her build is slender and lightly toned, matching the flirt pose."
+      },
+      "sad": {
+        "file": "enemy_fast_sad.png",
+        "pose": "THE FAST RUNNER, SAD AND STANDING STILL. She stands with her head bowed, looking down at her own feet, her hands clasped behind her back, shoulders slumped. Her right foot is drawing a small circle in the sand with the tip of the toes, the left leg bears the weight. The high golden ponytail hangs limp over her shoulder. A small sulky pout. Use the exact red sports top and athletic fitted red bottoms with white stripes and the little red anklet, slender lightly toned build."
+      },
+      "flirt_pose": "enemy_fast_flirt.png"
+    },
+    "influencer": {
+      "ref": "enemy_influencer_turnaround.png",
+      "blush": {
+        "file": "enemy_influencer_blush.png",
+        "pose": "THE INFLUENCER, HIDING BEHIND HER PHONE. She stands in a coy three-quarter pose, hips slightly angled, weight on one leg. Her right hand raises the hot-pink smartphone in front of the lower half of her face, from the nose down, so that only her eyes peek over the top; her left hand is pressed against her own cheek. Shoulders in, head tilted, the eyes bright and shy. The oversized sunglasses stay pushed up on top of her head. Keep her low-waist honey-blonde waves, white bikini with gold trim and hip rings, gold hoops, necklace and bracelets."
+      },
+      "sad": {
+        "file": "enemy_influencer_sad.png",
+        "pose": "THE INFLUENCER, SADLY SCROLLING. She stands slouched, head bowed, looking down at the hot-pink smartphone held in both hands at chest height, her right thumb on the screen mid-scroll, the shoulders rounded and the weight on one leg. The mouth is a small sulky pout, the eyes are lowered and half closed. The oversized sunglasses stay pushed up on top of her head. Keep her low-waist honey-blonde waves, white bikini with gold trim and hip rings, gold hoops, necklace and bracelets."
+      },
+      "flirt_pose": "enemy_influencer_flirt.png"
+    },
+    "surfer": {
+      "ref": "enemy_surfer_turnaround.png",
+      "blush": {
+        "file": "enemy_surfer_blush.png",
+        "pose": "THE SURFER, SHY BEHIND HER BOARD. Her turquoise surfboard is planted upright in the ground right in front of her left side, held by her far hand, so that it partly shields her body like a screen. With her near hand she is tucking a wet lock of her long dark-brown hair behind her ear. She stands in a soft three-quarter pose with the weight on one leg and her glance turned shyly to the side, away from the viewer, with a small embarrassed smile. Shoulders slightly shrugged. Keep the black short-sleeved neoprene wetsuit with its teal stripes exactly as in the flirt pose."
+      },
+      "sad": {
+        "file": "enemy_surfer_sad.png",
+        "pose": "THE SURFER, SAD AGAINST HER BOARD. Her turquoise surfboard is planted upright in the ground beside her, and she leans her forehead against it, one arm wrapped around the board as if hugging it, the other arm hanging down. Her head is bowed and her eyes are lowered, always looking down; the long wet dark-brown hair hangs forward. The weight is on one leg, the back slightly rounded. Keep the black short-sleeved neoprene wetsuit with its teal stripes exactly as in the flirt pose."
+      },
+      "flirt_pose": "enemy_surfer_flirt.png"
+    },
+    "milf": {
+      "ref": "enemy_milf_turnaround.png",
+      "blush": {
+        "file": "enemy_milf_blush.png",
+        "pose": "THE MATURE WOMAN, FANNING HER FLUSHED FACE. She stands in an elegant three-quarter contrapposto with one hip pushed out, the weight on one leg and the other foot crossed lightly in front. Her right hand is held open near her face, fanning it with quick small waves, while her left hand tucks a copper curl behind her ear. Her chin is lowered, the eyes are lifted toward the viewer, with a coy, flattered smile and a flustered pink blush: she is composed but caught off guard. Keep the copper-auburn volume bob, wine-red lipstick, pearls and the retro high-cut wine-red bikini exactly as in the flirt pose."
+      },
+      "sad": {
+        "file": "enemy_milf_sad.png",
+        "pose": "THE MATURE WOMAN, THE TRAGIC DIVA ('ah, poor me!'). She stands in the classic theatrical swoon: the back of her right hand rests against her forehead, her head and upper back are tilted backward in an arch, the eyes are closed and the lips slightly parted in a dramatic sigh; her left hand rests on her own hip. The weight is on one leg, the other foot crossed lightly in front. Elegant and comic at the same time. Keep the copper-auburn volume bob, wine-red lipstick, pearls and the retro high-cut wine-red bikini exactly as in the flirt pose."
+      },
+      "flirt_pose": "enemy_milf_flirt.png"
+    },
+    "lifeguard": {
+      "ref": "enemy_lifeguard_turnaround.png",
+      "blush": {
+        "file": "enemy_lifeguard_blush.png",
+        "pose": "THE LIFEGUARD, MOSTLY SHY WITH A HINT OF PRIDE. Embarrassed to be chosen, but not hiding it completely: she stands in a relaxed three-quarter pose with her knees close together and her weight on one leg, only a very slight curve of the hip, shoulders a little raised and drawn in. Both hands hold the end of her long braid in front of her chest and twist it, elbows close to the body, no hand on the hip. Her head is tilted down and to the side, the chin is NOT raised, and the brown eyes glance up and sideways at him from under the lashes. She has a small shy closed-mouth smile with one corner slightly higher, and a strong pink blush colors her cheeks and nose. She is not covering her face. Keep the red one-piece with the deep V, the low side braid, the silver whistle on its cord and the red-and-white buoy on her left hip exactly as in the flirt pose."
+      },
+      "sad": {
+        "file": "enemy_lifeguard_sad.png",
+        "pose": "THE LIFEGUARD, SAD AND SEATED WITH HER BUOY. She sits on the ground with her knees bent to one side, hugging the small red-and-white rescue buoy in her lap with both arms and resting her chin on it, her head bowed and her eyes lowered with a sulky look. The long braid falls over her shoulder and the silver whistle hangs on its cord. Keep the red one-piece with the deep V, the low side braid and the black strap exactly as in the flirt pose."
+      },
+      "flirt_pose": "enemy_lifeguard_flirt.png"
+    }
+  },
+  "flirt_pose_directory": "Characters/Enemy/FlirtPoses",
+  "reference_directory_role": "identity only (who the character is); never a source of style or proportions"
+}

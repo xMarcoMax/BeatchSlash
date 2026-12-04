@@ -14,7 +14,7 @@ extends RefCounted
 #hair_variants and costume_variants (EnemyPalette names a class with its own sprites can take besides its own colours, comma-separated),
 #puff_scale (size of the dust puff over the fallen body; empty = 1), min_group (how many enemies of the class are born together:
 #a class with 2 never appears alone, see `pick`), boss (1 = a boss: never drawn by `pick`, see `pick_boss`; she is the Caposquadra),
-#attack_anim (animation group of the attack; empty = "flirt") and attack_frames (frames of that group where one heart flies, comma-separated;
+#attack_intro_anim (group played once when she starts attacking, before the attack loop; empty = none), attack_anim (animation group of the attack; empty = "flirt") and attack_frames (frames of that group where one heart flies, comma-separated;
 #empty = no burst), dead_kiss_frame (frame of `dead_<dir>` where her last, harmless kiss flies at the target; empty or -1 = none),
 #dead_kiss_from (8 "x:y" offsets like kiss_from: her hand in that frame) and dead_linger (seconds she lies on the sand before the puff;
 #empty or 0 = the default of enemy.gd), lose_anim (animation group of the game-over scene when she is not the one who kisses the boyfriend; empty = "sad") and
@@ -70,23 +70,32 @@ static func special_chance(wave: int) -> float:
 
 #Class of the next enemy: `alive_counts` maps a class id to its living enemies. The first enemy of a wave is always the base;
 #otherwise, with special_chance(wave), a special class already unlocked, under its max_alive and whose min_group fits in the
-#`slots_left` enemies still to be born in the wave, drawn by weight
+#`slots_left` enemies still to be born in the wave, drawn by weight.
+#The final wave (Formulas.FINAL_WAVE) never gives the base (not even first): special chance 1, the lifeguard weighs triple
 static func pick(wave: int, alive_counts: Dictionary, first_of_wave: bool, slots_left := 999) -> Dictionary:
-	if first_of_wave or randf() >= special_chance(wave):
+	var final_wave: bool = wave == Formulas.FINAL_WAVE
+	if not final_wave and (first_of_wave or randf() >= special_chance(wave)):
 		return base()
-	var choices = all().filter(func(entry): return entry.id != BASE_ID and entry.weight > 0.0 and entry.min_wave <= wave \
+	var choices = all().filter(func(entry): return entry.id != BASE_ID and entry.boss == 0 and entry.weight > 0.0 and entry.min_wave <= wave \
 		and entry.min_group <= slots_left and (entry.max_alive == 0 or alive_counts.get(entry.id, 0) < entry.max_alive))
 	if choices.is_empty():
 		return base()
 	var total = 0.0
 	for entry in choices:
-		total += entry.weight
+		total += _weight(entry, final_wave)
 	var roll = randf() * total
 	for entry in choices:
-		roll -= entry.weight
+		roll -= _weight(entry, final_wave)
 		if roll < 0.0:
 			return entry
 	return choices.back()
+
+#Draw weight; in the final wave the lifeguard rows (ids starting with LIFEGUARD_ID, if the catalog has them) weigh triple
+const LIFEGUARD_ID = "lifeguard"
+const LIFEGUARD_WEIGHT_MULT = 3.0
+
+static func _weight(entry: Dictionary, final_wave: bool) -> float:
+	return entry.weight * (LIFEGUARD_WEIGHT_MULT if final_wave and entry.id.begins_with(LIFEGUARD_ID) else 1.0)
 
 #A boss every BOSS_EVERY waves from the first one; from DOUBLE_BOSS_FROM on the wave has two, each of a random type (two of the same or one each)
 const BOSS_EVERY = 5
@@ -146,3 +155,4 @@ static func _load() -> Array:
 				row[key] = value
 		rows.append(row)
 	return rows
+

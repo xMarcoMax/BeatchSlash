@@ -13,46 +13,34 @@ exec(open(os.path.join(BLEND_DIR, 'chioma_ciocche.py'), encoding='utf-8').read()
 
 BASE_HAIR_HEM = 0.80     # orlo della chioma dietro (fianchi, come la chioma precedente della base)
 BASE_CHIN_Z = 1.31       # quota del mento della nemica base (pesi: sopra segue la testa, sotto l'osso dei capelli)
+BASE_CHIN_ROW, BASE_EYE_ROW, BASE_HEAD_SX = 398, 325, 0.0039   # righe del turnaround (fronte) e unita' del rig per px
+BASE_TONES = ['#2a1240', '#4b2a78', '#7043a1', '#a97fd9']       # toni dell'atlante (i tre piu' chiari) per le ciocche alternate
+_SPEC = {}
+if 'hairline_hair_spec' not in globals():
+    exec(open(os.path.join(BLEND_DIR, 'chioma_attaccatura.py'), encoding='utf-8').read())
 
 
 def base_hair_spec(c, h, z_chin):
-    sc = 1.04; paths = []
-    def scalp(ang, el):
-        return Vector((h.x*sc*math.sin(el)*math.sin(ang), c.y + h.y*sc*math.sin(el)*math.cos(ang), c.z + h.z*sc*math.cos(el)))
-    def y_back(z):
-        k = min(1.0, max(0.0, (c.z - 0.35 - z)/(c.z - 0.35 - BASE_HAIR_HEM)))
-        return 0.13 + 0.22*k*k*(3 - 2*k)
-    def radii(n, r0, taper_from=0.7):
-        return [r0*(1.0 if i/(n - 1) < taper_from else max(0.35, 1 - (i/(n - 1) - taper_from)/(1 - taper_from)*0.65)) for i in range(n)]
-    N = 15
-    for layer in (0, 1):
-        for i in range(N):
-            u = i/(N - 1)*2 - 1 + (0.5/(N - 1)*2 if layer else 0)
-            u = max(-1.0, min(1.0, u)); ang = u*math.radians(100); el0 = math.radians(16 + 40*abs(u))
-            pts = [tuple(scalp(ang, el0 + (math.radians(100) - el0)*k/9)) for k in range(10)]
-            ps = Vector(pts[-1]); z_end = BASE_HAIR_HEM - 0.03*(1 - abs(u)) + 0.015*math.sin(i*2.3 + layer) - 0.01
-            for k in range(1, 28):
-                t = k/27; z = ps.z + (z_end - ps.z)*t
-                x = ps.x*(1 + 0.05*t) + 0.004*math.sin(2*math.pi*t*1.2 + i)           # liscia: quasi nessuna onda
-                y = ps.y + (y_back(z) - ps.y)*min(1.0, t*2.2) + layer*0.035
-                pts.append((x, y, z))
-            paths.append({'pts': pts, 'r': radii(len(pts), 0.047 - 0.005*layer)})
-    # dalla riga in mezzo: due ciocche per lato coprono i bordi della fronte e scendono dritte ai lati del viso e lungo le spalle
-    for s in (-1, 1):
-        for j in range(3):
-            pts = [tuple(scalp(math.pi + s*(0.25 + 1.3*k/10 + 0.08*j), math.radians(24 + 64*(k/10)**2.5 + 2*j))) for k in range(11)]   # sopra le tempie, mai sugli occhi
-            ps = Vector(pts[-1]); z_end = 0.86 - 0.03*j; x_end = s*(0.345 + 0.01*j)
-            for k in range(1, 30):
-                t = k/29; z = ps.z + (z_end - ps.z)*t
-                x = ps.x + (x_end - ps.x)*t + s*0.004*math.sin(2*math.pi*t*1.1 + j)
-                y = ps.y + (0.05 - ps.y)*min(1.0, t*1.6)
-                pts.append((x, y, z))
-            paths.append({'pts': pts, 'r': radii(len(pts), 0.042 - 0.003*j, 0.75)})
-    return {'cap': {'scale': 1.03, 'front': 0.24, 'back': -0.62}, 'paths': paths, 'sides': 6}
+    """chioma della base dal turnaround: riga in mezzo, attaccatura letta dal concept, ciocche lisce e dritte che partono da li' e vanno
+    all'indietro (stessa tecnica delle nuove classi: niente calotta ne' toppa dipinta, quindi niente «cuffia»)"""
+    if 'Concept' not in globals(): exec(open(os.path.join(BLEND_DIR, 'nemica_modello.py'), encoding='utf-8-sig').read(), globals())
+    cc = Concept(GIRL_CONCEPT, GIRL_H, girl_classify, 'enemy', axis_mask=girl_body_mask)
+    hairline = hairline_from_concept(cc, face_row=BASE_EYE_ROW, rows=(165, 340), half=90, step=9)
+    return hairline_hair_spec(c, h, z_chin, hairline, chin_row=BASE_CHIN_ROW, eye_row=BASE_EYE_ROW, sx=BASE_HEAD_SX, step=9, hem=BASE_HAIR_HEM,
+                              hem_var=0.03, side_hem=0.86, fan=0.10, out_k=1.04, flare=0.05, side_flare=0.0, r0=0.047, side_r0=0.044, side_count=3,
+                              wave=0.004, cap={'scale': 1.03, 'front': 0.78, 'back': -0.62}, store=_SPEC)
 
 
 def rebuild_base_hair():
+    if 'Concept' not in globals(): exec(open(os.path.join(BLEND_DIR, 'nemica_modello.py'), encoding='utf-8-sig').read(), globals())
     rig, head = bpy.data.objects['Rig'], bpy.data.objects['Head']
     for n in ('HairStrandsMap',):
         if n in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
-    return build_hair_locks(rig, head, base_hair_spec, BASE_CHIN_Z)
+    ramps = strand_ramps(BASE_TONES)
+    for name in ('HairHi', 'HairDark'):
+        if name not in bpy.data.materials: toon_mat(name, ramps[name])
+        set_ramp(next(n for n in bpy.data.materials[name].node_tree.nodes if n.type == 'VALTORGB'), ramps[name])
+    info = build_hair_locks(rig, head, base_hair_spec, BASE_CHIN_Z)
+    info['post'] = alternate_strand_materials(bpy.data.objects['Hair'], _SPEC['paths'], pattern=(0, 0, 1, 0, 0, 2))
+    for f in head.data.polygons: f.material_index = 0           # testa tutta pelle: l'attaccatura la fanno le ciocche
+    return info

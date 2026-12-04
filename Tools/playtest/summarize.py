@@ -145,11 +145,11 @@ def main():
     if args.events:
         print("\n== Eventi")
         for time, event, data, rest in events:
-            if event in ("BUY", "ABILITY", "GAME_OVER", "RUN_PURCHASES", "RUN_ABILITY_USES", "RUN_LEFT"):
+            if event in ("BUY", "ABILITY", "GAME_OVER", "VICTORY", "RUN_PURCHASES", "RUN_ABILITY_USES", "RUN_LEFT"):
                 print("t=%7.1f %s %s" % (time, event, rest))
 
     for time, event, data, rest in events:
-        if event in ("GAME_OVER", "RUN_LEFT"):
+        if event in ("GAME_OVER", "VICTORY", "RUN_LEFT"):
             print("\n%s a t=%.0f: %s" % (event, time, rest))
 
 

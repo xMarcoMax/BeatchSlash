@@ -16,8 +16,12 @@ func test_catalog_has_the_decided_values() -> void:
 		"heavy": [60.0, 2.5, 2.5, 2.8, 36, 5],
 		"fast": [210.0, 0.55, 0.5, 0.7, 13, 5],
 		"influencer": [120.0, 0.6, 0.8, 2.0, 24, 7],
+		"surfer": [190.0, 1.4, 2.6, 3.6, 34, 15],
+		"milf": [110.0, 0.9, 1.4, 2.4, 34, 20],
+		"lifeguard_melee": [205.0, 1.6, 1.3, 2.0, 40, 25],
+		"lifeguard_ranged": [205.0, 1.6, 0.9, 2.5, 40, 25],
 	}
-	assert_eq(EnemyClasses.all().size(), expected.size() + 2, "Numero di classi (quattro piu' le due della boss)")
+	assert_eq(EnemyClasses.all().size(), expected.size() + 2, "Numero di classi (otto righe piu' le due della boss)")
 	for id in expected:
 		var entry = EnemyClasses.by_id(id)
 		var values = expected[id]
@@ -28,7 +32,10 @@ func test_catalog_has_the_decided_values() -> void:
 		assert_eq(entry.coins, values[4], id + " coins")
 		assert_eq(entry.min_wave, values[5], id + " min_wave")
 	assert_eq(EnemyClasses.base().placeholder_scale, 0.0, "La base usa gli sprite veri")
-	assert_eq(EnemyClasses.by_id("heavy").knockback_mult, 0.4, "Spinta della Pesante")
+	for id in ["heavy", "surfer", "boss_melee", "boss_ranged"]:
+		assert_eq(EnemyClasses.by_id(id).knockback_mult, 0.0, id + ": nessun rinculo")
+	for id in ["lifeguard_melee", "lifeguard_ranged"]:
+		assert_eq(EnemyClasses.by_id(id).knockback_mult, 0.25, id + ": rinculo ridotto")
 	assert_eq(EnemyClasses.by_id("heavy").max_alive, 2, "Pesanti vive al massimo")
 	assert_true(EnemyClasses.by_id("fast").weight > EnemyClasses.by_id("heavy").weight, "Piu' Veloci che Pesanti")
 	assert_eq(EnemyClasses.by_id("influencer").attack, "kiss", "Attacco dell'Influencer")
@@ -341,3 +348,27 @@ func test_dead_kiss_defaults() -> void:
 	enemy.animations.frame = 5
 	assert_eq(_hearts(enemy), 0, "Senza dead_kiss_frame nessun bacio")
 	enemy.get_parent().queue_free()
+
+func test_final_wave_never_gives_the_base() -> void:
+	for i in 100:
+		assert_true(EnemyClasses.pick(Formulas.FINAL_WAVE, {}, true).id != "base", "Ondata finale, anche la prima")
+
+
+func test_new_classes_unlock_at_15_20_25() -> void:
+	assert_false(_drawn(14, {}, false).has("surfer"), "Surfista prima della 15")
+	assert_true(_drawn(15, {}, false).has("surfer"), "Surfista dalla 15")
+	assert_false(_drawn(19, {}, false).has("milf"), "MILF prima della 20")
+	assert_false(_drawn(24, {}, false).any(func(id): return id.begins_with("lifeguard")), "Bagnina prima della 25")
+	assert_true(_drawn(25, {}, false).any(func(id): return id.begins_with("lifeguard")), "Bagnina dalla 25")
+
+
+func test_lifeguard_is_a_small_boss_close_or_far() -> void:
+	var melee = EnemyClasses.by_id("lifeguard_melee")
+	var ranged = EnemyClasses.by_id("lifeguard_ranged")
+	assert_eq(melee.attack, "melee", "Una Bagnina attacca solo da vicino")
+	assert_eq(ranged.attack, "kiss", "L'altra solo da lontano")
+	assert_eq(ranged.attack_frames, [5, 14], "Due baci per raffica")
+	assert_eq(ranged.ring_radius, 450.0, "Anello largo")
+	assert_eq(melee.boss, 0, "Non e' una boss")
+	assert_true(melee.health_mult < EnemyClasses.by_id("boss_melee").health_mult, "Meno resistente della boss")
+	assert_eq(EnemyClasses.by_id("surfer").attack_intro_anim, "plant", "La Surfista pianta la tavola")

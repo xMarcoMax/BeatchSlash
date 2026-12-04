@@ -29,4 +29,5 @@ signal wave_purchase_item(wave)
 
 #Fedeltà a zero: `last_attacker` è la nemica che ha dato l'ultimo colpo (emesso una sola volta)
 signal game_over(last_attacker)
+signal victory   # last wave cleared
 signal game_started

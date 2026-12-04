@@ -1,0 +1,40 @@
+{
+  "tool": "image_gen.imagegen (built-in)",
+  "reference_directory": "Assets/ConceptArt/Enemies",
+  "output_directory": "Characters/Enemy/ReactionPoses",
+  "transparent_background": true,
+  "how_to_compose": "prompt = common + <blush_mood|sad_mood|react_mood|rage_mood> + characters[<id>][<key>].pose; attach characters[<id>].flirt_pose from flirt_pose_directory (style and proportions authority) and characters[<id>].ref from reference_directory (identity only); save as characters[<id>][<key>].file in output_directory. Keys: base = blush, sad; boss = react (her 'blush' equivalent), rage (her 'sad' equivalent).",
+  "common": "Use case: stylized-concept. A reusable full-body character cutout from the cartoon beach comedy Beatch Slash! Create one vertical PNG with a genuinely transparent alpha background, containing exactly one drawing of a clearly adult woman about 25-35 years old. Two images are attached. The FLIRT POSE image is the ONLY reference for illustration style, rendering, line weight, shading, face drawing, body proportions and scale: draw her exactly as she is drawn there, with the same style and the same proportions. The TURNAROUND image only tells you WHO she is (which character, hair color and style, costume and signature accessories): take NOTHING from it about style, proportions, face rendering, line work or pose, and wherever the two images disagree the flirt pose wins. Keep her recognizable face, eyes, hair, tan skin, exact opaque swimwear, colors and signature accessories. Use the same warm-brown contour, simple graphic cel shading and clean edges as the flirt pose. The drawing is a pose reference for a 3D animator: the pose, the position of every limb, the hands (five clear fingers each), the tilt of the head and the weight on the legs must be readable at a glance, shown in a natural three-quarter view that keeps the face visible. Frame the entire figure including hair, hands and bare feet, with a comfortable transparent margin all around. The swimwear stays fully in place and opaque. Grounded pose, no added character, scenery, typography, sticker border, floating hearts, tears, sweat drops, motion lines, floor or cast shadow. The background must be fully transparent alpha: no black or dark backdrop, no glow, halo, vignette, gradient or colored aura around the figure.",
+  "blush_mood": "MOOD: a BLUSH reaction. She has just been chosen by the boyfriend and reacts in the way that is typical of her character. A soft pink blush on the cheeks under the eyes (a flat pink tone, no gradient mesh) and a shy, delighted expression. Playful and endearing, never vulgar.",
+  "sad_mood": "MOOD: a SAD reaction. She has been rejected by the boyfriend and reacts in the way that is typical of her character. Disappointed and sulky rather than tragic: lowered eyelids, a small downturned mouth, an eyebrow tilt. Comic and endearing, never melodramatic; express the sadness only through the posture and the face (no tears, no symbols).",
+  "react_mood": "MOOD: a SMUG DIVA REACTION. She is the beauty queen and she has just been blown a kiss by the boyfriend: she is NOT shy and NEVER blushes. Slow, aware and satisfied, like a diva who knows she has already won him. No pink blush on the cheeks. Elegant and playful, never vulgar.",
+  "rage_mood": "MOOD: a WOUNDED, HUMILIATED QUEEN'S FURY. She has lost the boyfriend and the contest: she is furious, not sad. No tears, no pout, no watery eyes. THE FACE IS THE HEART OF THIS IMAGE and must be drawn with care: both eyes are fully open and clearly visible, with the usual brown irises, white of the eye and thick upper lash line, fixed on the viewer in a piercing, burning glare that seems to shoot daggers; the heavy brows pulled sharply down and inward toward the nose, the lower eyelids slightly raised and tense, a proud, offended, humiliated look that says 'how dare you'. Nostrils slightly flared, lips pressed tight. The anger reads only through the eyes, brows, mouth and posture (no symbols, no steam, no motion lines). Never draw the eyes as black blobs, solid black bars, slits, hatching or scribbled dark lines: the eyes must look like her normal eyes from the reference, just narrowed and glaring.",
+  "characters": {
+    "base": {
+      "ref": "enemy_turnaround.png",
+      "blush": {
+        "file": "enemy_base_blush.png",
+        "pose": "THE BASE RIVAL, BLUSHING. She stands in a three-quarter view with both hands pressed to her own cheeks, elbows in front of her chest, fingers lightly spread. One knee is bent inward toward the other leg, the weight on the straight leg, and her head tilts a little to one side as if swaying. Her eyes look up toward the viewer with a flustered, delighted smile and a clear pink blush on the cheeks under the eyes (the hands touch the sides of the face but do not hide the eyes or the smile). Keep her very long, straight, smooth purple hair falling over her shoulders, the emerald-green string bikini with side bows, tan skin and the compact proportions of the flirt pose."
+      },
+      "sad": {
+        "file": "enemy_base_sad.png",
+        "pose": "THE BASE RIVAL, SAD AND DEFLATED. She stands bent forward at the waist, her back rounded and her shoulders dropped, both arms hanging limp in front of her body with the hands loose, the knees slightly soft and the feet together on the ground. Her head hangs low and a little to one side so that the long straight purple hair falls forward past her face, which stays visible in three-quarter view with lowered eyelids, a small downturned mouth and tilted eyebrows. Keep the emerald-green string bikini with side bows, tan skin and the compact proportions of the flirt pose."
+      },
+      "flirt_pose": "enemy_base_flirt.png"
+    },
+    "boss": {
+      "ref": "enemy_boss_turnaround.png",
+      "react": {
+        "file": "enemy_boss_react.png",
+        "pose": "THE BEAUTY QUEEN, SMUG AND UNBOTHERED. She stands tall in a slow three-quarter pose, hips softly swayed, weight on one leg. Her RIGHT hand is raised and the BACK of the hand lifts a long wave of her black-blue hair away from her neck and shoulder, elbow high; her left hand rests relaxed on her hip. Her head turns toward her LEFT, the side opposite the raised arm, so that her face stays visible in three-quarter view, eyes closed in a satisfied smile, chin slightly raised, like a diva who knows she has won. Keep the gold shell tiara with three pink gems, gold hoop earrings, gold bracelets and anklets, the violet ring bikini, the beauty mark under the eye, glossy magenta lips, red nail polish and the long black-blue hair of the flirt pose."
+      },
+      "rage": {
+        "file": "enemy_boss_rage.png",
+        "pose": "THE BEAUTY QUEEN, ANGRY, HUMILIATED AND DEFIANT. She stands with both feet flat on the ground, a little apart, her torso leaning slightly forward and her shoulders tense, chin held high with wounded pride. Both arms are stretched stiffly downward along her body, slightly away from the hips, the hands half-closed into tight fists. Her head is turned straight toward the viewer, a little lowered so that she glares up from under her frowning brows; the face is large, fully visible and not hidden by hair (the black-blue hair falls forward over the shoulders only, leaving the whole face clear). No foot tapping and no raised limbs. Keep the gold shell tiara with three pink gems, gold hoop earrings, gold bracelets and anklets, the violet ring bikini, the beauty mark under the eye, glossy magenta lips, red nail polish and the long black-blue hair of the flirt pose."
+      },
+      "flirt_pose": "enemy_boss_flirt_queen.png"
+    }
+  },
+  "flirt_pose_directory": "Characters/Enemy/FlirtPoses",
+  "reference_directory_role": "identity only (who the character is); never a source of style or proportions"
+}

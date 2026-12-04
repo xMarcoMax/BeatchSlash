@@ -91,6 +91,10 @@ var aura_on := false
 var burst_pending: Array = []
 #Her fall still has to throw the last kiss (EnemyClasses dead_kiss_frame)
 var dead_kiss_pending := false
+#Intro of her attack (EnemyClasses attack_intro_anim, played once when she starts attacking, e.g. the surfer planting her board):
+#seconds left, -1 = not started, and whether it is over (the attacks wait for it)
+var intro_left := -1.0
+var intro_done := false
 
 #Set target and initial hp bar value
 func _ready():
@@ -122,7 +126,7 @@ func _process(delta):
 		shield_bar.value = shield
 		shield_bar.visible = shield > 0 and hp > 0 and progress_bar.visible
 	set_healthbar_color()
-	if is_attacking and attack_cooldown.is_stopped():
+	if is_attacking and attack_cooldown.is_stopped() and not _in_intro():
 		attack()
 
 func get_max_health() -> float:
@@ -164,6 +168,28 @@ func _attack_damage() -> int:
 
 func is_burst() -> bool:
 	return not enemy_class.attack_frames.is_empty()
+
+func _in_intro() -> bool:
+	return enemy_class.attack_intro_anim != "" and not intro_done
+
+#Plays the attack intro once (turning with her direction); true while it lasts
+func _play_attack_intro(delta) -> bool:
+	if not _in_intro():
+		return false
+	var direction = Formulas.direction_name(target.position - position)
+	var frames = animations.sprite_frames
+	var group: String = enemy_class.attack_intro_anim
+	if not frames.has_animation(group + "_" + direction):
+		intro_done = true
+		return false
+	if intro_left < 0.0:
+		intro_left = frames.get_frame_count(group + "_" + direction) / frames.get_animation_speed(group + "_" + direction)
+	intro_left -= delta
+	if intro_left <= 0.0:
+		intro_done = true
+		return false
+	Formulas.play_turning(animations, group, direction)
+	return true
 
 #Attack animation of this direction: the class group, or "flirt" when its sprites do not have that group
 func _attack_anim_name() -> String:
@@ -426,6 +452,9 @@ func update_animation(delta):
 		# The boyfriend walks away, so her direction changes: turning must not restart the one-shot losing animation
 		Formulas.play_turning(animations, pose, direction)
 		return
+	if not is_attacking:
+		intro_left = -1.0
+		intro_done = false
 	var moved = get_real_velocity() - knockback
 	var walking_speed = _walk_speed()
 	# Smoothed so sliding jitter does not flip walk/idle or the facing direction every frame
@@ -434,6 +463,8 @@ func update_animation(delta):
 		facing = moved.normalized() if facing == Vector2.ZERO else facing.lerp(moved.normalized(), 1.0 - exp(-MOTION_SMOOTHING * delta))
 	if is_attacking:
 		animations.speed_scale = 1.0
+		if _play_attack_intro(delta):
+			return
 		var attack_anim = _attack_anim_name()
 		if is_burst() and animations.animation != attack_anim and _in_attack_anim():
 			# Direction changed mid-burst: the new animation goes on from the same frame and progress

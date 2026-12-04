@@ -274,6 +274,12 @@ def zone_weights(cc, body, codes, r=SUIT_WINDOW, passes=SUIT_SMOOTH, shrink=SUIT
     return out
 
 
+def scale_bands(bands, xs):
+    """SUIT_BANDS con le misure orizzontali moltiplicate per `xs`: il corpo chibi della base e' piu' largo del corpo del turnaround
+    (px del concept per unita' del rig dall'altezza), quindi le fasce lette dal concept vanno allargate per coprire lo stesso tratto di corpo"""
+    return [(z, v, r0, r1, x0*xs, sl*xs, half*xs, *[g*xs for g in grow]) for z, v, r0, r1, x0, sl, half, *grow in bands]
+
+
 def apply_class_suit(cc, body):
     """costume dalle zone del concept: attributi per vertice suit_w (zona 3) e suit_w2 (zona 4) sul corpo a riposo;
     il materiale continuo BodyMat mescola le rampe toon di Skin, Suit e Suit2 oltre SUIT_THRESHOLD. Braccia escluse."""
@@ -427,6 +433,8 @@ def add_hair_chain(rig, hair, count, tip=None, bone='hair'):
 
 exec(open(os.path.join(BLEND_DIR, 'chioma_ciocche.py'), encoding='utf-8').read())
 HAIR_LOCKS = None       # funzione della ricetta (c, h, z_chin) -> {'cap', 'paths'}: chioma a ciocche (chioma_ciocche.py) al posto del visual hull
+HEAD_SCALP_PAINT = True  # False: la testa resta tutta pelle sotto la chioma a ciocche (niente toppa di capelli dipinta con bordo a scalini: l'attaccatura la fanno le ciocche)
+HAIR_POST = None        # funzione della ricetta (hair_obj) chiamata dopo build_hair_locks: es. materiali alternati per far leggere le ciocche
 HAIR_PARTS = None       # chioma costruita a parti (calotta, chignon, riccioli) invece del visual hull: vedi build_hair_parts
 
 
@@ -565,6 +573,9 @@ def make_class(stage='all'):
     if stage == 'hair' and HAIR_LOCKS:
         cc = class_concept(); hairline, chin = girl_face_rows(cc)
         info = build_hair_locks(rig, head, HAIR_LOCKS, (cc.foot - chin)/cc.K)
+        if HAIR_POST: info['post'] = HAIR_POST(bpy.data.objects['Hair'])
+        if not HEAD_SCALP_PAINT:
+            for f in head.data.polygons: f.material_index = 0
         if HAIR_CHAIN > 1: info['chain'] = add_hair_chain(rig, bpy.data.objects['Hair'], HAIR_CHAIN, HAIR_TIP)
         bpy.data.objects['SandBall'].hide_render = True
         info['K'] = CONCEPT_K

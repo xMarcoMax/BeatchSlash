@@ -5,7 +5,7 @@ extends Node
 # Si adatta a ogni test: aggiungere o togliere eventi qui (un handler per segnale, tutto con _log()). Se per un test serve strumentare
 # il codice di gioco (un segnale nuovo, una chiamata a PlaytestLog), l'istanza nel codice di gioco si toglie a test finito; questo file resta.
 # Eventi: RUN_START, WAVE_START, HIT (con sorgente), KILL, ATTACK, HEALTH, BUY, ABILITY, EXPIRED, WAVE_END + WAVE_SRC, WAVE_ABILITY e
-# WAVE_ENEMIES (righe di dettaglio della stessa ondata), GAME_OVER, RUN_PURCHASES, RUN_LEFT. I lanci non hanno una riga: sono contati.
+# WAVE_ENEMIES (righe di dettaglio della stessa ondata), GAME_OVER, VICTORY, RUN_PURCHASES, RUN_LEFT. I lanci non hanno una riga: sono contati.
 
 const LOG_PATH := "user://playtest_log.txt"
 
@@ -53,6 +53,7 @@ func _ready() -> void:
 	SignalManager.item_expired.connect(_on_expired)
 	SignalManager.wave_purchase_item.connect(_on_wave_end)
 	SignalManager.game_over.connect(_on_game_over)
+	SignalManager.victory.connect(_on_victory)
 
 
 func _process(delta: float) -> void:
@@ -353,6 +354,16 @@ func _on_wave_end(wave: int) -> void:
 		wave, _kv(_w["uses"]), _w["whistle_s"], _w["shells_s"], _w["full_s"], _kv(ready_s, "%.1f"), fatigue_now])
 	_log("WAVE_ENEMIES wave=%d hp_total=%d alive_peak=%d attackers_peak=%d kills_by_class=%s kills_by_src=%s attacks_by_class=%s raw_by_class=%s" % [
 		wave, int(_w["hp_total"]), _w["alive_peak"], _w["attackers_peak"], _kv(_w["kill_cls"]), _kv(_w["kill_src"]), _kv(_w["att_cls"]), _kv(_w["att_raw"])])
+
+
+func _on_victory() -> void:
+	if _level == null or _ended:
+		return
+	_log("VICTORY wave=%d defeated_total=%d points=%d coins=%d %s" % [_wave, _level.defeated_total, _level.points, Global.currency, _state()])
+	_log("RUN_PURCHASES %s" % str(_bought))
+	_log("RUN_ABILITY_USES %s" % _kv(_uses))
+	_in_wave = false
+	_ended = true
 
 
 func _on_game_over(_last_attacker) -> void:

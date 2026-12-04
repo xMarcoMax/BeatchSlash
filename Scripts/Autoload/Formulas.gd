@@ -1,6 +1,8 @@
 extends Node
 
 # Crescita per ondata, con n = ondata - 1 (l'ondata 1 vale esattamente la base). Valori da ritoccare dopo le prove.
+# Ultima ondata: finita questa, la partita si vince
+const FINAL_WAVE = 30
 const ENEMIES_PER_WAVE = 0.8    # nemiche in più a ogni ondata (lineare, senza tetto)
 const HEALTH_LINEAR = 0.06      # salute: crescita lineare
 const HEALTH_QUADRATIC = 0.003  # salute: termine che accelera la crescita nelle ondate avanzate

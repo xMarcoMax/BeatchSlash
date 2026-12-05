@@ -16,7 +16,7 @@
       },
       "sad": {
         "file": "enemy_heavy_sad.png",
-        "pose": "THE HEAVY RIVAL, SAD AND SEATED. She sits on the ground, knees drawn up against her chest and both arms wrapped around her shins, her chin resting on her knees, shoulders rounded, the cream pareo spread on the ground around her. Her head is turned slightly toward the viewer with a sulky, wounded look, eyes lowered and half closed. Keep her sturdy broad soft build, voluminous chestnut top bun, royal-blue one-piece and cream pareo."
+        "pose": "THE HEAVY RIVAL, SAD AND SNIFFLING, STANDING. She stands slightly hunched with her weight on one leg and the other foot resting a little forward, shoulders slumped. The BACK of her right hand is pressed against her right eye, wiping it, as if drying a tear (no actual tears drawn), the elbow in front of her chest. Her left hand grips the knot of the cream pareo on her hip. Her head is lowered and tilted to one side toward the viewer, the visible eye half closed, the mouth small and downturned in a wounded, sulky look. Keep her sturdy broad soft build, voluminous chestnut top bun, royal-blue one-piece and cream pareo with its knot on her anatomical right hip."
       },
       "flirt_pose": "enemy_heavy_flirt.png"
     },
@@ -76,7 +76,7 @@
       },
       "sad": {
         "file": "enemy_lifeguard_sad.png",
-        "pose": "THE LIFEGUARD, SAD AND SEATED WITH HER BUOY. She sits on the ground with her knees bent to one side, hugging the small red-and-white rescue buoy in her lap with both arms and resting her chin on it, her head bowed and her eyes lowered with a sulky look. The long braid falls over her shoulder and the silver whistle hangs on its cord. Keep the red one-piece with the deep V, the low side braid and the black strap exactly as in the flirt pose."
+        "pose": "THE LIFEGUARD, SAD AND STANDING, LOOKING AT HER WHISTLE. She stands in a relaxed three-quarter pose, shoulders slightly slumped, weight on one leg. One hand lifts the silver whistle on its cord up to chest height, and she looks down at it with a dejected, sulky expression, her thumb resting on it as if stroking it. The other arm hangs loosely at her side. Her head is bowed and tilted a little, eyes lowered, brows tilted up in the middle, lips pressed into a small pout. The long braid falls over her shoulder and the red-and-white buoy hangs from its strap at her hip. Keep the red one-piece with the deep V, the low side braid and the black strap exactly as in the flirt pose."
       },
       "flirt_pose": "enemy_lifeguard_flirt.png"
     }

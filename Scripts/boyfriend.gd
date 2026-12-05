@@ -114,7 +114,7 @@ func _rest(delta):
 func _watched():
 	if is_instance_valid(engaged_boss) and engaged_boss.hp > 0:
 		return engaged_boss
-	return last_attacker if attackers.has(last_attacker) else _nearest_attacker()
+	return last_attacker if is_instance_valid(last_attacker) and attackers.has(last_attacker) else _nearest_attacker()
 
 func _nearest_attacker():
 	var nearest = attackers[0]

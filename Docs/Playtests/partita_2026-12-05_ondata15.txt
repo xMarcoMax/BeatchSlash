@@ -1,0 +1,1277 @@
+t=00000.0 RUN_START date=2026-12-05T19:25:36 file=C:/Users/stefa/AppData/Roaming/Godot/app_userdata/Beatch Slash!/playtest_log.txt final_wave=30 data=classes:187497,items:384141,abilities:36d190,levels:4d5e73,formulas:fbeba7
+t=00000.0 WAVE_START wave=1 enemies=3 coins=0 pause_spent=0 pause_s=0.0 shop_s=0.0 coin_mult=1.00 per_kill=18 morale=100/100 loyalty=100/100 guard_morale=0.0 guard_loyalty=0.0 ball_dmg=10 melee_dmg=20 throw_lvl=0 melee_lvl=0 bucket=0 racket=0 fatigue=100/100 recovery=3.0 skills=-
+t=00005.4 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=40
+t=00006.3 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=30
+t=00007.3 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=20
+t=00008.1 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=40
+t=00008.3 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=10
+t=00008.8 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=30
+t=00009.5 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=20
+t=00010.2 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=10
+t=00011.0 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=0
+t=00011.0 KILL wave=1 n=1/3 class=base src=ball coins=18 wave_earned=18
+t=00012.7 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=0
+t=00012.7 KILL wave=1 n=2/3 class=base src=ball coins=36 wave_earned=36
+t=00012.9 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=40
+t=00013.7 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=30
+t=00014.4 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=20
+t=00015.3 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=10
+t=00016.1 HIT wave=1 src=ball dmg=10 over=0 enemy_hp=0
+t=00016.1 KILL wave=1 n=3/3 class=base src=ball coins=54 wave_earned=54
+t=00016.1 WAVE_END wave=1 enemies=3 kills=3 duration=16.1 active=16.1 paused=0.0 first_kill=11.0 last_kill=16.1 earned_kills=54 bonus_rate=0.50 clean_rate=0.00 bonus=27 income=81 coins_start=0 coins_now=81 coin_mult=1.00 attacks=0 raw_damage=0 morale_lost=0 loyalty_lost=0 throws=16 ball_hits=15 accuracy=94% hits=15 damage_dealt=150 morale=100/100 loyalty=100/100
+t=00016.1 WAVE_SRC wave=1 burst_balls=0 swings=0 raw_dealt=150 overkill=0 by_src(hits/dmg/over)=ball:15/150/0
+t=00016.1 WAVE_ABILITY wave=1 uses=- whistle_s=0.0 whistle_enemy_s=0.0 whistle_dmg=0 shells_s=0.0 full_s=16.2 ready_s=- fatigue=100/100
+t=00016.1 WAVE_ENEMIES wave=1 hp_total=150 alive_peak=3 attackers_peak=0 kills_by_class=base:3 kills_by_src=ball:3 attacks_by_class=- raw_by_class=- spawned_by_class=base:3 alive_end=- life_by_class=base:13.3/16.1 morale_by_class=- loyalty_by_class=-
+t=00016.1 WAVE_PERF wave=1 frames=3866 avg_ms=4.2 max_ms=134.6 max_alive=0 slow=1 very_slow=1 draws_max=80 nodes_max=620
+t=00036.1 WAVE_START wave=2 enemies=3 coins=81 pause_spent=0 pause_s=20.0 shop_s=1.4 coin_mult=1.00 per_kill=18 morale=100/100 loyalty=100/100 guard_morale=0.0 guard_loyalty=0.0 ball_dmg=10 melee_dmg=20 throw_lvl=0 melee_lvl=0 bucket=0 racket=0 fatigue=100/100 recovery=3.0 skills=-
+t=00039.4 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=44
+t=00039.8 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=34
+t=00040.7 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=24
+t=00041.6 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=14
+t=00042.4 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=4
+t=00043.1 HIT wave=2 src=ball dmg=4 over=6 enemy_hp=0
+t=00043.1 KILL wave=2 n=1/3 class=base src=ball coins=99 wave_earned=18
+t=00043.7 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=44
+t=00044.5 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=34
+t=00045.3 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=24
+t=00046.1 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=14
+t=00046.5 ATTACK wave=2 class=base raw=6 morale=100/100 loyalty=100/100
+t=00046.5 HEALTH wave=2 d_morale=-6 d_loyalty=0 now morale=94/100 loyalty=100/100
+t=00046.7 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=44
+t=00046.8 ATTACK wave=2 class=base raw=6 morale=94/100 loyalty=100/100
+t=00046.8 HEALTH wave=2 d_morale=-6 d_loyalty=0 now morale=88/100 loyalty=100/100
+t=00047.6 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=4
+t=00047.9 ATTACK wave=2 class=base raw=6 morale=88/100 loyalty=100/100
+t=00047.9 HEALTH wave=2 d_morale=-6 d_loyalty=0 now morale=82/100 loyalty=100/100
+t=00048.2 ATTACK wave=2 class=base raw=6 morale=82/100 loyalty=100/100
+t=00048.2 HEALTH wave=2 d_morale=-6 d_loyalty=0 now morale=76/100 loyalty=100/100
+t=00048.3 HIT wave=2 src=ball dmg=4 over=6 enemy_hp=0
+t=00048.3 KILL wave=2 n=2/3 class=base src=ball coins=117 wave_earned=36
+t=00049.0 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=34
+t=00049.3 ATTACK wave=2 class=base raw=6 morale=76/100 loyalty=100/100
+t=00049.3 HEALTH wave=2 d_morale=-6 d_loyalty=0 now morale=70/100 loyalty=100/100
+t=00049.7 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=24
+t=00050.7 ATTACK wave=2 class=base raw=6 morale=70/100 loyalty=100/100
+t=00050.7 HEALTH wave=2 d_morale=-6 d_loyalty=0 now morale=64/100 loyalty=100/100
+t=00050.7 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=14
+t=00051.4 HIT wave=2 src=ball dmg=10 over=0 enemy_hp=4
+t=00052.1 ATTACK wave=2 class=base raw=6 morale=64/100 loyalty=100/100
+t=00052.1 HEALTH wave=2 d_morale=-6 d_loyalty=0 now morale=58/100 loyalty=100/100
+t=00052.2 HIT wave=2 src=ball dmg=4 over=6 enemy_hp=0
+t=00052.2 KILL wave=2 n=3/3 class=base src=ball coins=135 wave_earned=54
+t=00052.2 WAVE_END wave=2 enemies=3 kills=3 duration=16.1 active=16.1 paused=0.0 first_kill=7.0 last_kill=16.1 earned_kills=54 bonus_rate=0.25 clean_rate=0.00 bonus=14 income=68 coins_start=81 coins_now=149 coin_mult=1.00 attacks=7 raw_damage=42 morale_lost=42 loyalty_lost=0 throws=18 ball_hits=18 accuracy=100% hits=18 damage_dealt=162 morale=58/100 loyalty=100/100
+t=00052.2 WAVE_SRC wave=2 burst_balls=0 swings=0 raw_dealt=180 overkill=18 by_src(hits/dmg/over)=ball:18/162/18
+t=00052.2 WAVE_ABILITY wave=2 uses=- whistle_s=0.0 whistle_enemy_s=0.0 whistle_dmg=0 shells_s=0.0 full_s=16.1 ready_s=- fatigue=100/100
+t=00052.2 WAVE_ENEMIES wave=2 hp_total=162 alive_peak=3 attackers_peak=2 kills_by_class=base:3 kills_by_src=ball:3 attacks_by_class=base:7 raw_by_class=base:42 spawned_by_class=base:3 alive_end=- life_by_class=base:11.8/16.1 morale_by_class=base:42 loyalty_by_class=-
+t=00052.2 WAVE_PERF wave=2 frames=3859 avg_ms=4.2 max_ms=4.2 max_alive=0 slow=0 very_slow=0 draws_max=76 nodes_max=613
+t=00055.8 BUY wave=2 item=throw_speed n=1 cost=120 base_price=120 coins_after=29 morale=58/100 loyalty=100/100
+t=00072.2 WAVE_START wave=3 enemies=4 coins=29 pause_spent=120 pause_s=20.0 shop_s=3.0 coin_mult=1.00 per_kill=18 morale=58/100 loyalty=100/100 guard_morale=0.0 guard_loyalty=0.0 ball_dmg=10 melee_dmg=20 throw_lvl=1 melee_lvl=0 bucket=0 racket=0 fatigue=100/100 recovery=3.0 skills=-
+t=00077.3 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=47
+t=00077.6 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=37
+t=00078.1 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=27
+t=00078.5 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=17
+t=00078.8 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=7
+t=00079.3 HIT wave=3 src=ball dmg=7 over=3 enemy_hp=0
+t=00079.3 KILL wave=3 n=1/4 class=base src=ball coins=47 wave_earned=18
+t=00079.8 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=47
+t=00080.2 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=47
+t=00080.7 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=37
+t=00081.3 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=27
+t=00081.7 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=47
+t=00081.8 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=17
+t=00082.1 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=37
+t=00082.1 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=37
+t=00082.4 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=27
+t=00082.9 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=17
+t=00083.3 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=7
+t=00083.7 HIT wave=3 src=ball dmg=7 over=3 enemy_hp=0
+t=00083.7 KILL wave=3 n=2/4 class=base src=ball coins=65 wave_earned=36
+t=00084.6 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=7
+t=00084.8 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=27
+t=00085.2 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=17
+t=00085.5 HIT wave=3 src=ball dmg=10 over=0 enemy_hp=7
+t=00085.8 HIT wave=3 src=ball dmg=7 over=3 enemy_hp=0
+t=00085.8 KILL wave=3 n=3/4 class=base src=ball coins=83 wave_earned=54
+t=00086.5 HIT wave=3 src=ball dmg=7 over=3 enemy_hp=0
+t=00086.5 KILL wave=3 n=4/4 class=base src=ball coins=101 wave_earned=72
+t=00086.5 WAVE_END wave=3 enemies=4 kills=4 duration=14.3 active=14.3 paused=0.0 first_kill=7.1 last_kill=14.3 earned_kills=72 bonus_rate=0.25 clean_rate=0.30 bonus=40 income=112 coins_start=29 coins_now=141 coin_mult=1.00 attacks=0 raw_damage=0 morale_lost=0 loyalty_lost=0 throws=26 ball_hits=24 accuracy=92% hits=24 damage_dealt=228 morale=58/100 loyalty=100/100
+t=00086.5 WAVE_SRC wave=3 burst_balls=0 swings=0 raw_dealt=240 overkill=12 by_src(hits/dmg/over)=ball:24/228/12
+t=00086.5 WAVE_ABILITY wave=3 uses=- whistle_s=0.0 whistle_enemy_s=0.0 whistle_dmg=0 shells_s=0.0 full_s=14.3 ready_s=- fatigue=100/100
+t=00086.5 WAVE_ENEMIES wave=3 hp_total=228 alive_peak=4 attackers_peak=0 kills_by_class=base:4 kills_by_src=ball:4 attacks_by_class=- raw_by_class=- spawned_by_class=base:4 alive_end=- life_by_class=base:11.6/14.3 morale_by_class=- loyalty_by_class=-
+t=00086.5 WAVE_PERF wave=3 frames=3427 avg_ms=4.2 max_ms=4.2 max_alive=0 slow=0 very_slow=0 draws_max=84 nodes_max=636
+t=00090.8 BUY wave=3 item=throw_speed n=2 cost=140 base_price=120 coins_after=1 morale=58/100 loyalty=100/100
+t=00155.4 WAVE_START wave=4 enemies=5 coins=1 pause_spent=140 pause_s=68.9 shop_s=4.0 coin_mult=1.00 per_kill=18 morale=58/100 loyalty=100/100 guard_morale=0.0 guard_loyalty=0.0 ball_dmg=10 melee_dmg=20 throw_lvl=2 melee_lvl=0 bucket=0 racket=0 fatigue=100/100 recovery=3.0 skills=-
+t=00159.0 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=51
+t=00159.2 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=41
+t=00159.5 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=31
+t=00159.8 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=21
+t=00159.9 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=11
+t=00160.2 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=1
+t=00160.4 HIT wave=4 src=ball dmg=1 over=9 enemy_hp=0
+t=00160.4 KILL wave=4 n=1/5 class=base src=ball coins=19 wave_earned=18
+t=00162.1 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=51
+t=00162.3 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=41
+t=00162.6 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=31
+t=00162.9 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=21
+t=00163.1 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=11
+t=00163.3 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=1
+t=00163.5 HIT wave=4 src=ball dmg=1 over=9 enemy_hp=0
+t=00163.5 KILL wave=4 n=2/5 class=base src=ball coins=37 wave_earned=36
+t=00163.7 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=51
+t=00163.9 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=41
+t=00164.2 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=31
+t=00164.4 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=21
+t=00164.7 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=11
+t=00165.0 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=1
+t=00166.9 HIT wave=4 src=ball dmg=1 over=9 enemy_hp=0
+t=00166.9 KILL wave=4 n=3/5 class=base src=ball coins=55 wave_earned=54
+t=00167.9 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=51
+t=00168.2 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=41
+t=00168.5 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=31
+t=00168.7 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=21
+t=00169.1 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=11
+t=00169.3 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=1
+t=00169.6 HIT wave=4 src=ball dmg=1 over=9 enemy_hp=0
+t=00169.6 KILL wave=4 n=4/5 class=base src=ball coins=73 wave_earned=72
+t=00170.9 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=51
+t=00171.1 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=41
+t=00171.3 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=31
+t=00171.6 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=21
+t=00172.0 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=11
+t=00172.3 HIT wave=4 src=ball dmg=10 over=0 enemy_hp=1
+t=00172.6 HIT wave=4 src=ball dmg=1 over=9 enemy_hp=0
+t=00172.6 KILL wave=4 n=5/5 class=base src=ball coins=91 wave_earned=90
+t=00172.6 WAVE_END wave=4 enemies=5 kills=5 duration=17.2 active=17.2 paused=0.0 first_kill=5.0 last_kill=17.2 earned_kills=90 bonus_rate=0.25 clean_rate=0.30 bonus=50 income=140 coins_start=1 coins_now=141 coin_mult=1.00 attacks=0 raw_damage=0 morale_lost=0 loyalty_lost=0 throws=45 ball_hits=35 accuracy=78% hits=35 damage_dealt=305 morale=58/100 loyalty=100/100
+t=00172.6 WAVE_SRC wave=4 burst_balls=0 swings=0 raw_dealt=350 overkill=45 by_src(hits/dmg/over)=ball:35/305/45
+t=00172.6 WAVE_ABILITY wave=4 uses=- whistle_s=0.0 whistle_enemy_s=0.0 whistle_dmg=0 shells_s=0.0 full_s=17.2 ready_s=- fatigue=100/100
+t=00172.6 WAVE_ENEMIES wave=4 hp_total=305 alive_peak=4 attackers_peak=0 kills_by_class=base:5 kills_by_src=ball:5 attacks_by_class=- raw_by_class=- spawned_by_class=base:5 alive_end=- life_by_class=base:8.2/11.2 morale_by_class=- loyalty_by_class=-
+t=00172.6 WAVE_PERF wave=4 frames=4140 avg_ms=4.2 max_ms=4.2 max_alive=2 slow=0 very_slow=0 draws_max=85 nodes_max=654
+t=00175.7 BUY wave=4 item=ball_damage n=1 cost=120 base_price=120 coins_after=21 morale=58/100 loyalty=100/100
+t=00192.7 WAVE_START wave=5 enemies=6 coins=21 pause_spent=120 pause_s=20.0 shop_s=3.4 coin_mult=1.00 per_kill=18 morale=58/100 loyalty=100/100 guard_morale=0.0 guard_loyalty=0.0 ball_dmg=12 melee_dmg=20 throw_lvl=2 melee_lvl=0 bucket=0 racket=0 fatigue=100/100 recovery=3.0 skills=-
+t=00200.2 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00200.4 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00200.6 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00200.9 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00201.1 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00201.4 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00201.7 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00202.0 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00202.3 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00202.5 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00202.8 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00203.1 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00203.4 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00203.7 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00204.0 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00204.3 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=195
+t=00204.6 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=186
+t=00204.9 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=174
+t=00205.2 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=162
+t=00205.5 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=150
+t=00205.8 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=138
+t=00206.1 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=126
+t=00206.3 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=114
+t=00206.6 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=102
+t=00207.0 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=90
+t=00207.2 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=78
+t=00207.6 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=66
+t=00207.6 ATTACK wave=5 class=base raw=7 morale=58/100 loyalty=100/100
+t=00207.6 HEALTH wave=5 d_morale=-7 d_loyalty=0 now morale=51/100 loyalty=100/100
+t=00207.9 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=54
+t=00208.2 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=42
+t=00208.4 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=30
+t=00208.6 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=18
+t=00208.9 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=6
+t=00209.0 ATTACK wave=5 class=base raw=7 morale=51/100 loyalty=100/100
+t=00209.0 HEALTH wave=5 d_morale=-7 d_loyalty=0 now morale=44/100 loyalty=100/100
+t=00209.2 HIT wave=5 src=ball dmg=6 over=6 enemy_hp=0
+t=00209.2 HEALTH wave=5 d_morale=25 d_loyalty=0 now morale=69/100 loyalty=100/100
+t=00209.2 KILL wave=5 n=1/6 class=boss_melee src=ball coins=221 wave_earned=200
+t=00209.4 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=53
+t=00209.5 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=41
+t=00209.6 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=29
+t=00209.9 ATTACK wave=5 class=base raw=6 morale=69/100 loyalty=100/100
+t=00209.9 HEALTH wave=5 d_morale=-6 d_loyalty=0 now morale=63/100 loyalty=100/100
+t=00210.0 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=17
+t=00210.3 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=5
+t=00210.4 ATTACK wave=5 class=base raw=6 morale=63/100 loyalty=100/100
+t=00210.4 HEALTH wave=5 d_morale=-6 d_loyalty=0 now morale=57/100 loyalty=100/100
+t=00210.6 HIT wave=5 src=ball dmg=5 over=7 enemy_hp=0
+t=00210.6 KILL wave=5 n=2/6 class=base src=ball coins=239 wave_earned=218
+t=00211.3 ATTACK wave=5 class=base raw=6 morale=57/100 loyalty=100/100
+t=00211.3 HEALTH wave=5 d_morale=-6 d_loyalty=0 now morale=51/100 loyalty=100/100
+t=00211.4 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=53
+t=00211.7 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=41
+t=00211.9 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=29
+t=00212.2 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=53
+t=00212.5 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=41
+t=00212.7 ATTACK wave=5 class=base raw=6 morale=51/100 loyalty=100/100
+t=00212.7 HEALTH wave=5 d_morale=-6 d_loyalty=0 now morale=45/100 loyalty=100/100
+t=00212.8 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=29
+t=00212.8 ATTACK wave=5 class=base raw=6 morale=45/100 loyalty=100/100
+t=00212.8 HEALTH wave=5 d_morale=-6 d_loyalty=0 now morale=39/100 loyalty=100/100
+t=00213.2 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=17
+t=00213.3 ATTACK wave=5 class=base raw=6 morale=39/100 loyalty=100/100
+t=00213.3 HEALTH wave=5 d_morale=-6 d_loyalty=0 now morale=33/100 loyalty=100/100
+t=00213.6 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=5
+t=00213.9 HIT wave=5 src=ball dmg=5 over=7 enemy_hp=0
+t=00213.9 KILL wave=5 n=3/6 class=base src=ball coins=257 wave_earned=236
+t=00214.1 ATTACK wave=5 class=base raw=6 morale=33/100 loyalty=100/100
+t=00214.1 HEALTH wave=5 d_morale=-6 d_loyalty=0 now morale=27/100 loyalty=100/100
+t=00214.2 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=17
+t=00214.2 ATTACK wave=5 class=base raw=6 morale=27/100 loyalty=100/100
+t=00214.2 HEALTH wave=5 d_morale=-6 d_loyalty=0 now morale=21/100 loyalty=100/100
+t=00214.5 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=5
+t=00214.6 HIT wave=5 src=ball dmg=5 over=7 enemy_hp=0
+t=00214.6 KILL wave=5 n=4/6 class=base src=ball coins=275 wave_earned=254
+t=00214.7 ATTACK wave=5 class=base raw=6 morale=21/100 loyalty=100/100
+t=00214.7 HEALTH wave=5 d_morale=-6 d_loyalty=0 now morale=15/100 loyalty=100/100
+t=00215.0 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=53
+t=00215.4 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=41
+t=00215.5 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=29
+t=00215.7 ATTACK wave=5 class=base raw=6 morale=15/100 loyalty=100/100
+t=00215.7 HEALTH wave=5 d_morale=-6 d_loyalty=0 now morale=9/100 loyalty=100/100
+t=00215.8 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=17
+t=00216.0 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=5
+t=00216.1 ATTACK wave=5 class=base raw=6 morale=9/100 loyalty=100/100
+t=00216.1 HEALTH wave=5 d_morale=-6 d_loyalty=0 now morale=3/100 loyalty=100/100
+t=00216.4 HIT wave=5 src=ball dmg=5 over=7 enemy_hp=0
+t=00216.4 KILL wave=5 n=5/6 class=base src=ball coins=293 wave_earned=272
+t=00217.1 ATTACK wave=5 class=base raw=6 morale=3/100 loyalty=100/100
+t=00217.1 HEALTH wave=5 d_morale=-3 d_loyalty=0 now morale=0/100 loyalty=100/100
+t=00217.2 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=53
+t=00217.4 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=41
+t=00217.5 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=29
+t=00217.7 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=17
+t=00218.0 HIT wave=5 src=ball dmg=12 over=0 enemy_hp=5
+t=00218.3 HIT wave=5 src=ball dmg=5 over=7 enemy_hp=0
+t=00218.3 KILL wave=5 n=6/6 class=base src=ball coins=311 wave_earned=290
+t=00218.3 WAVE_END wave=5 enemies=6 kills=6 duration=25.6 active=25.6 paused=0.0 first_kill=16.5 last_kill=25.6 earned_kills=290 bonus_rate=0.00 clean_rate=0.00 bonus=58 income=348 coins_start=21 coins_now=369 coin_mult=1.00 attacks=14 raw_damage=86 morale_lost=83 loyalty_lost=0 throws=75 ball_hits=63 accuracy=84% hits=63 damage_dealt=715 morale=0/100 loyalty=100/100
+t=00218.3 WAVE_SRC wave=5 burst_balls=0 swings=0 raw_dealt=756 overkill=41 by_src(hits/dmg/over)=ball:63/715/41
+t=00218.3 WAVE_ABILITY wave=5 uses=- whistle_s=0.0 whistle_enemy_s=0.0 whistle_dmg=0 shells_s=0.0 full_s=25.6 ready_s=- fatigue=100/100
+t=00218.3 WAVE_ENEMIES wave=5 hp_total=520 alive_peak=6 attackers_peak=3 kills_by_class=boss_melee:1,base:5 kills_by_src=ball:6 attacks_by_class=base:14 raw_by_class=base:86 spawned_by_class=base:5,boss_melee:1 alive_end=- life_by_class=boss_melee:15.1/15.1,base:18.2/19.2 morale_by_class=base:83 loyalty_by_class=-
+t=00218.3 WAVE_PERF wave=5 frames=6131 avg_ms=4.2 max_ms=82.9 max_alive=2 slow=1 very_slow=1 draws_max=112 nodes_max=682
+t=00225.1 BUY wave=5 item=medium_shield n=1 cost=90 base_price=75 coins_after=279 morale=0/100 loyalty=100/100
+t=00225.1 HEALTH wave=5 d_morale=50 d_loyalty=0 now morale=50/100 loyalty=100/100
+t=00230.9 BUY wave=5 item=coin_reward n=1 cost=0 base_price=0 coins_after=279 morale=50/100 loyalty=100/100
+t=00236.0 BUY wave=5 item=little_shield n=1 cost=55 base_price=45 coins_after=224 morale=50/100 loyalty=100/100
+t=00236.0 HEALTH wave=5 d_morale=25 d_loyalty=0 now morale=75/100 loyalty=100/100
+t=00238.3 WAVE_START wave=6 enemies=7 coins=224 pause_spent=145 pause_s=20.0 shop_s=16.7 coin_mult=1.05 per_kill=19 morale=75/100 loyalty=100/100 guard_morale=0.0 guard_loyalty=0.0 ball_dmg=12 melee_dmg=20 throw_lvl=2 melee_lvl=0 bucket=0 racket=0 fatigue=100/100 recovery=3.0 skills=-
+t=00242.9 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=57
+t=00243.2 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=45
+t=00243.5 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=33
+t=00243.7 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=21
+t=00244.0 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=9
+t=00244.3 HIT wave=6 src=ball dmg=9 over=3 enemy_hp=0
+t=00244.3 KILL wave=6 n=1/7 class=base src=ball coins=243 wave_earned=19
+t=00245.2 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=26
+t=00245.4 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=14
+t=00245.6 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=2
+t=00245.9 HIT wave=6 src=ball dmg=2 over=10 enemy_hp=0
+t=00245.9 KILL wave=6 n=2/7 class=fast src=ball coins=257 wave_earned=33
+t=00246.3 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=26
+t=00246.5 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=14
+t=00246.8 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=2
+t=00247.0 HIT wave=6 src=ball dmg=2 over=10 enemy_hp=0
+t=00247.0 KILL wave=6 n=3/7 class=fast src=ball coins=271 wave_earned=47
+t=00248.2 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=57
+t=00248.3 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=45
+t=00248.5 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=33
+t=00248.8 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=21
+t=00249.1 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=9
+t=00249.5 HIT wave=6 src=ball dmg=9 over=3 enemy_hp=0
+t=00249.5 KILL wave=6 n=4/7 class=base src=ball coins=290 wave_earned=66
+t=00250.4 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=57
+t=00250.5 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=45
+t=00250.7 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=33
+t=00250.9 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=21
+t=00251.1 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=9
+t=00251.5 HIT wave=6 src=ball dmg=9 over=3 enemy_hp=0
+t=00251.5 KILL wave=6 n=5/7 class=base src=ball coins=309 wave_earned=85
+t=00252.0 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=57
+t=00252.3 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=45
+t=00252.6 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=33
+t=00252.9 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=21
+t=00253.3 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=9
+t=00253.5 HIT wave=6 src=ball dmg=9 over=3 enemy_hp=0
+t=00253.5 KILL wave=6 n=6/7 class=base src=ball coins=328 wave_earned=104
+t=00254.3 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=57
+t=00254.6 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=45
+t=00254.9 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=33
+t=00255.2 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=21
+t=00255.6 HIT wave=6 src=ball dmg=12 over=0 enemy_hp=9
+t=00255.9 HIT wave=6 src=ball dmg=9 over=3 enemy_hp=0
+t=00255.9 KILL wave=6 n=7/7 class=base src=ball coins=347 wave_earned=123
+t=00255.9 WAVE_END wave=6 enemies=7 kills=7 duration=17.7 active=17.7 paused=0.0 first_kill=6.1 last_kill=17.7 earned_kills=123 bonus_rate=0.25 clean_rate=0.30 bonus=68 income=191 coins_start=224 coins_now=415 coin_mult=1.05 attacks=0 raw_damage=0 morale_lost=0 loyalty_lost=0 throws=46 ball_hits=38 accuracy=83% hits=38 damage_dealt=421 morale=75/100 loyalty=100/100
+t=00255.9 WAVE_SRC wave=6 burst_balls=0 swings=0 raw_dealt=456 overkill=35 by_src(hits/dmg/over)=ball:38/421/35
+t=00255.9 WAVE_ABILITY wave=6 uses=- whistle_s=0.0 whistle_enemy_s=0.0 whistle_dmg=0 shells_s=0.0 full_s=17.6 ready_s=- fatigue=100/100
+t=00255.9 WAVE_ENEMIES wave=6 hp_total=421 alive_peak=6 attackers_peak=0 kills_by_class=base:5,fast:2 kills_by_src=ball:7 attacks_by_class=- raw_by_class=- spawned_by_class=base:5,fast:2 alive_end=- life_by_class=base:9.2/12.6,fast:6.9/7.4 morale_by_class=- loyalty_by_class=-
+t=00255.9 WAVE_PERF wave=6 frames=4234 avg_ms=4.2 max_ms=16.6 max_alive=3 slow=0 very_slow=0 draws_max=90 nodes_max=680
+t=00258.7 BUY wave=6 item=melting_ice_cream n=1 cost=60 base_price=50 coins_after=355 morale=75/100 loyalty=100/100
+t=00258.9 BUY wave=6 item=coin_bonus n=1 cost=150 base_price=150 coins_after=205 morale=75/100 loyalty=100/100
+t=00264.9 BUY wave=6 item=ombrellone n=1 cost=145 base_price=120 coins_after=60 morale=75/100 loyalty=100/100
+t=00264.9 HEALTH wave=6 d_morale=0 d_loyalty=0 now morale=75/100 loyalty=100/100
+t=00275.9 WAVE_START wave=7 enemies=7 coins=60 pause_spent=355 pause_s=20.0 shop_s=7.8 coin_mult=2.15 per_kill=39 morale=75/100 loyalty=100/100 guard_morale=0.5 guard_loyalty=0.0 ball_dmg=12 melee_dmg=20 throw_lvl=2 melee_lvl=0 bucket=0 racket=0 fatigue=100/100 recovery=3.0 skills=-
+t=00280.4 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=62
+t=00280.5 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=50
+t=00280.8 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=38
+t=00281.0 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=26
+t=00281.2 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=14
+t=00281.4 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=2
+t=00281.6 HIT wave=7 src=ball dmg=2 over=10 enemy_hp=0
+t=00281.6 KILL wave=7 n=1/7 class=base src=ball coins=99 wave_earned=39
+t=00283.9 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=62
+t=00284.0 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=50
+t=00284.2 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=38
+t=00284.4 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=26
+t=00284.6 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=14
+t=00284.9 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=2
+t=00285.2 HIT wave=7 src=ball dmg=2 over=10 enemy_hp=0
+t=00285.2 KILL wave=7 n=2/7 class=base src=ball coins=138 wave_earned=78
+t=00285.7 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=62
+t=00285.9 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=50
+t=00286.1 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=38
+t=00286.3 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=26
+t=00286.5 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=14
+t=00286.8 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=2
+t=00287.2 HIT wave=7 src=ball dmg=2 over=10 enemy_hp=0
+t=00287.2 KILL wave=7 n=3/7 class=base src=ball coins=177 wave_earned=117
+t=00288.1 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=62
+t=00288.3 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=50
+t=00288.4 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=38
+t=00288.7 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=26
+t=00288.9 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=14
+t=00289.0 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=2
+t=00289.4 HIT wave=7 src=ball dmg=2 over=10 enemy_hp=0
+t=00289.4 KILL wave=7 n=4/7 class=base src=ball coins=216 wave_earned=156
+t=00290.0 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=62
+t=00290.4 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=50
+t=00290.8 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=38
+t=00291.3 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=26
+t=00291.5 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=14
+t=00291.8 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=2
+t=00292.1 HIT wave=7 src=ball dmg=2 over=10 enemy_hp=0
+t=00292.1 KILL wave=7 n=5/7 class=base src=ball coins=255 wave_earned=195
+t=00292.6 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=62
+t=00292.9 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=50
+t=00293.3 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=38
+t=00293.5 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=26
+t=00293.7 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=14
+t=00293.9 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=2
+t=00294.0 HIT wave=7 src=ball dmg=2 over=10 enemy_hp=0
+t=00294.0 KILL wave=7 n=6/7 class=base src=ball coins=294 wave_earned=234
+t=00294.4 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=62
+t=00294.6 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=50
+t=00294.9 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=38
+t=00295.2 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=26
+t=00295.5 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=14
+t=00295.8 HIT wave=7 src=ball dmg=12 over=0 enemy_hp=2
+t=00296.1 HIT wave=7 src=ball dmg=2 over=10 enemy_hp=0
+t=00296.1 KILL wave=7 n=7/7 class=base src=ball coins=333 wave_earned=273
+t=00296.1 WAVE_END wave=7 enemies=7 kills=7 duration=20.2 active=20.2 paused=0.0 first_kill=5.7 last_kill=20.2 earned_kills=273 bonus_rate=0.25 clean_rate=0.30 bonus=150 income=423 coins_start=60 coins_now=483 coin_mult=2.15 attacks=0 raw_damage=0 morale_lost=0 loyalty_lost=0 throws=55 ball_hits=49 accuracy=89% hits=49 damage_dealt=518 morale=75/100 loyalty=100/100
+t=00296.1 WAVE_SRC wave=7 burst_balls=0 swings=0 raw_dealt=588 overkill=70 by_src(hits/dmg/over)=ball:49/518/70
+t=00296.1 WAVE_ABILITY wave=7 uses=- whistle_s=0.0 whistle_enemy_s=0.0 whistle_dmg=0 shells_s=0.0 full_s=20.2 ready_s=- fatigue=100/100
+t=00296.1 WAVE_ENEMIES wave=7 hp_total=518 alive_peak=6 attackers_peak=0 kills_by_class=base:7 kills_by_src=ball:7 attacks_by_class=- raw_by_class=- spawned_by_class=base:7 alive_end=- life_by_class=base:10.1/16.8 morale_by_class=- loyalty_by_class=-
+t=00296.1 WAVE_PERF wave=7 frames=4857 avg_ms=4.2 max_ms=4.2 max_alive=0 slow=0 very_slow=0 draws_max=91 nodes_max=675
+t=00296.1 EXPIRED wave=7 item=melting_ice_cream
+t=00300.2 BUY wave=7 item=continuous_fire n=1 cost=250 base_price=250 coins_after=233 morale=75/100 loyalty=100/100
+t=00302.6 BUY wave=7 item=coin_bonus n=2 cost=175 base_price=150 coins_after=58 morale=75/100 loyalty=100/100
+t=00304.2 BUY wave=7 item=little_shield n=2 cost=55 base_price=45 coins_after=3 morale=75/100 loyalty=100/100
+t=00304.2 HEALTH wave=7 d_morale=25 d_loyalty=0 now morale=100/100 loyalty=100/100
+t=00316.1 WAVE_START wave=8 enemies=8 coins=3 pause_spent=480 pause_s=20.0 shop_s=8.1 coin_mult=1.25 per_kill=23 morale=100/100 loyalty=100/100 guard_morale=0.5 guard_loyalty=0.0 ball_dmg=12 melee_dmg=20 throw_lvl=2 melee_lvl=0 bucket=1 racket=0 fatigue=100/100 recovery=3.0 skills=-
+t=00319.8 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=67
+t=00319.9 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=55
+t=00320.1 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=43
+t=00320.3 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=31
+t=00320.5 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=19
+t=00320.7 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=7
+t=00320.9 HIT wave=8 src=ball dmg=7 over=5 enemy_hp=0
+t=00320.9 KILL wave=8 n=1/8 class=base src=ball coins=26 wave_earned=23
+t=00322.6 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=67
+t=00322.7 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=55
+t=00322.8 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=43
+t=00322.9 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=31
+t=00323.0 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=19
+t=00323.1 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=7
+t=00323.3 HIT wave=8 src=ball dmg=7 over=5 enemy_hp=0
+t=00323.3 KILL wave=8 n=2/8 class=base src=ball coins=49 wave_earned=46
+t=00324.3 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=67
+t=00324.5 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=55
+t=00324.7 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=43
+t=00324.8 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=31
+t=00324.9 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=19
+t=00325.1 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=7
+t=00325.3 HIT wave=8 src=ball dmg=7 over=5 enemy_hp=0
+t=00325.3 KILL wave=8 n=3/8 class=base src=ball coins=72 wave_earned=69
+t=00326.1 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=67
+t=00326.3 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=55
+t=00326.4 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=43
+t=00326.6 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=31
+t=00326.8 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=19
+t=00327.0 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=7
+t=00327.2 HIT wave=8 src=ball dmg=7 over=5 enemy_hp=0
+t=00327.2 KILL wave=8 n=4/8 class=base src=ball coins=95 wave_earned=92
+t=00328.2 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=35
+t=00328.4 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=23
+t=00328.6 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=11
+t=00328.7 HIT wave=8 src=ball dmg=11 over=1 enemy_hp=0
+t=00328.7 KILL wave=8 n=5/8 class=influencer src=ball coins=125 wave_earned=122
+t=00330.4 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=67
+t=00330.6 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=55
+t=00330.8 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=43
+t=00331.1 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=31
+t=00331.3 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=19
+t=00331.5 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=7
+t=00331.7 HIT wave=8 src=ball dmg=7 over=5 enemy_hp=0
+t=00331.7 KILL wave=8 n=6/8 class=base src=ball coins=148 wave_earned=145
+t=00332.7 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=186
+t=00332.8 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=174
+t=00333.0 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=162
+t=00333.2 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=150
+t=00333.3 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=138
+t=00333.5 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=126
+t=00333.6 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=114
+t=00333.8 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=102
+t=00334.0 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=90
+t=00334.2 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=78
+t=00334.4 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=66
+t=00334.6 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=54
+t=00334.7 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=42
+t=00334.9 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=30
+t=00335.1 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=18
+t=00335.3 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=6
+t=00335.5 HIT wave=8 src=ball dmg=6 over=6 enemy_hp=0
+t=00335.5 KILL wave=8 n=7/8 class=heavy src=ball coins=193 wave_earned=190
+t=00336.6 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=186
+t=00336.8 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=174
+t=00336.9 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=162
+t=00337.1 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=150
+t=00337.2 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=138
+t=00337.3 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=126
+t=00337.4 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=114
+t=00337.6 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=102
+t=00337.7 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=90
+t=00337.8 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=78
+t=00337.9 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=66
+t=00338.1 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=54
+t=00338.3 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=42
+t=00338.5 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=30
+t=00338.7 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=18
+t=00338.9 HIT wave=8 src=ball dmg=12 over=0 enemy_hp=6
+t=00339.1 HIT wave=8 src=ball dmg=6 over=6 enemy_hp=0
+t=00339.1 KILL wave=8 n=8/8 class=heavy src=ball coins=238 wave_earned=235
+t=00339.1 WAVE_END wave=8 enemies=8 kills=8 duration=23.0 active=23.0 paused=0.0 first_kill=4.7 last_kill=23.0 earned_kills=235 bonus_rate=0.50 clean_rate=0.00 bonus=118 income=353 coins_start=3 coins_now=356 coin_mult=1.25 attacks=0 raw_damage=0 morale_lost=0 loyalty_lost=0 throws=104 ball_hits=73 accuracy=70% hits=73 damage_dealt=838 morale=100/100 loyalty=100/100
+t=00339.1 WAVE_SRC wave=8 burst_balls=0 swings=0 raw_dealt=876 overkill=38 by_src(hits/dmg/over)=ball:73/838/38
+t=00339.1 WAVE_ABILITY wave=8 uses=- whistle_s=0.0 whistle_enemy_s=0.0 whistle_dmg=0 shells_s=0.0 full_s=23.0 ready_s=- fatigue=100/100
+t=00339.1 WAVE_ENEMIES wave=8 hp_total=838 alive_peak=7 attackers_peak=0 kills_by_class=base:5,influencer:1,heavy:2 kills_by_src=ball:8 attacks_by_class=- raw_by_class=- spawned_by_class=base:5,influencer:1,heavy:2 alive_end=- life_by_class=base:7.1/9.5,influencer:8.5/8.5,heavy:15.1/16.0 morale_by_class=- loyalty_by_class=-
+t=00339.1 WAVE_PERF wave=8 frames=5509 avg_ms=4.2 max_ms=16.7 max_alive=5 slow=0 very_slow=0 draws_max=96 nodes_max=711
+t=00346.1 BUY wave=8 item=melting_ice_cream n=2 cost=60 base_price=50 coins_after=296 morale=100/100 loyalty=100/100
+t=00348.4 BUY wave=8 item=ball_damage n=2 cost=140 base_price=120 coins_after=156 morale=100/100 loyalty=100/100
+t=00359.1 WAVE_START wave=9 enemies=9 coins=156 pause_spent=200 pause_s=20.0 shop_s=15.8 coin_mult=2.25 per_kill=41 morale=100/100 loyalty=100/100 guard_morale=0.5 guard_loyalty=0.0 ball_dmg=14 melee_dmg=20 throw_lvl=2 melee_lvl=0 bucket=1 racket=0 fatigue=100/100 recovery=3.0 skills=-
+t=00363.7 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=36
+t=00363.9 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=22
+t=00364.1 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=8
+t=00364.3 HIT wave=9 src=ball dmg=8 over=6 enemy_hp=0
+t=00364.3 KILL wave=9 n=1/9 class=influencer src=ball coins=210 wave_earned=54
+t=00365.3 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=32
+t=00365.5 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=18
+t=00365.7 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=4
+t=00365.9 HIT wave=9 src=ball dmg=4 over=10 enemy_hp=0
+t=00365.9 KILL wave=9 n=2/9 class=fast src=ball coins=239 wave_earned=83
+t=00366.7 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=32
+t=00366.8 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=18
+t=00366.9 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=4
+t=00367.1 HIT wave=9 src=ball dmg=4 over=10 enemy_hp=0
+t=00367.1 KILL wave=9 n=3/9 class=fast src=ball coins=268 wave_earned=112
+t=00367.7 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=70
+t=00367.9 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=56
+t=00368.0 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=42
+t=00368.2 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=28
+t=00368.5 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=70
+t=00368.7 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=56
+t=00368.9 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=42
+t=00369.1 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=28
+t=00369.3 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=14
+t=00369.5 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=0
+t=00369.5 KILL wave=9 n=4/9 class=base src=ball coins=309 wave_earned=153
+t=00370.5 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=70
+t=00370.7 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=56
+t=00370.8 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=14
+t=00371.0 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=0
+t=00371.0 KILL wave=9 n=5/9 class=base src=ball coins=350 wave_earned=194
+t=00371.0 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=42
+t=00371.6 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=28
+t=00371.8 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=14
+t=00372.4 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=70
+t=00372.6 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=56
+t=00372.7 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=42
+t=00372.9 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=28
+t=00373.1 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=14
+t=00373.3 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=0
+t=00373.3 KILL wave=9 n=6/9 class=base src=ball coins=391 wave_earned=235
+t=00374.2 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=36
+t=00374.4 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=22
+t=00374.5 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=8
+t=00374.7 HIT wave=9 src=ball dmg=8 over=6 enemy_hp=0
+t=00374.7 KILL wave=9 n=7/9 class=influencer src=ball coins=445 wave_earned=289
+t=00375.7 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=70
+t=00375.9 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=56
+t=00376.0 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=42
+t=00376.2 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=28
+t=00376.4 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=14
+t=00376.6 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=0
+t=00376.6 KILL wave=9 n=8/9 class=base src=ball coins=486 wave_earned=330
+t=00378.3 HIT wave=9 src=ball dmg=14 over=0 enemy_hp=0
+t=00378.3 KILL wave=9 n=9/9 class=base src=ball coins=527 wave_earned=371
+t=00378.3 WAVE_END wave=9 enemies=9 kills=9 duration=19.2 active=19.2 paused=0.0 first_kill=5.2 last_kill=19.2 earned_kills=371 bonus_rate=0.50 clean_rate=0.00 bonus=186 income=557 coins_start=156 coins_now=713 coin_mult=2.25 attacks=0 raw_damage=0 morale_lost=0 loyalty_lost=0 throws=80 ball_hits=46 accuracy=58% hits=46 damage_dealt=612 morale=100/100 loyalty=100/100
+t=00378.3 WAVE_SRC wave=9 burst_balls=0 swings=0 raw_dealt=644 overkill=32 by_src(hits/dmg/over)=ball:46/612/32
+t=00378.3 WAVE_ABILITY wave=9 uses=- whistle_s=0.0 whistle_enemy_s=0.0 whistle_dmg=0 shells_s=0.0 full_s=19.2 ready_s=- fatigue=100/100
+t=00378.3 WAVE_ENEMIES wave=9 hp_total=612 alive_peak=7 attackers_peak=0 kills_by_class=influencer:2,fast:2,base:5 kills_by_src=ball:9 attacks_by_class=- raw_by_class=- spawned_by_class=base:5,influencer:2,fast:2 alive_end=- life_by_class=influencer:7.9/11.6,fast:5.3/5.9,base:10.4/12.2 morale_by_class=- loyalty_by_class=-
+t=00378.3 WAVE_PERF wave=9 frames=4597 avg_ms=4.2 max_ms=10.0 max_alive=4 slow=0 very_slow=0 draws_max=97 nodes_max=726
+t=00378.3 EXPIRED wave=9 item=ombrellone
+t=00378.3 EXPIRED wave=9 item=melting_ice_cream
+t=00387.8 BUY wave=9 item=max_shield n=1 cost=300 base_price=300 coins_after=413 morale=100/100 loyalty=100/100
+t=00387.8 HEALTH wave=9 d_morale=25 d_loyalty=0 now morale=125/125 loyalty=100/100
+t=00388.8 BUY wave=9 item=max_health n=1 cost=300 base_price=300 coins_after=113 morale=125/125 loyalty=100/100
+t=00388.8 HEALTH wave=9 d_morale=0 d_loyalty=25 now morale=125/125 loyalty=125/125
+t=00404.5 WAVE_START wave=10 enemies=10 coins=113 pause_spent=600 pause_s=26.2 shop_s=8.7 coin_mult=1.25 per_kill=23 morale=125/125 loyalty=125/125 guard_morale=0.0 guard_loyalty=0.0 ball_dmg=14 melee_dmg=20 throw_lvl=2 melee_lvl=0 bucket=1 racket=0 fatigue=100/100 recovery=3.0 skills=-
+t=00409.7 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00409.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00410.1 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00410.3 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00410.4 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00410.6 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00410.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00411.0 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00411.1 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00411.3 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00411.3 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=76
+t=00411.5 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00411.5 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=62
+t=00411.7 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00411.7 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=48
+t=00411.7 ATTACK wave=10 class=influencer raw=7 morale=125/125 loyalty=125/125
+t=00411.7 HEALTH wave=10 d_morale=-7 d_loyalty=0 now morale=118/125 loyalty=125/125
+t=00411.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00411.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=34
+t=00412.0 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00412.0 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=20
+t=00412.2 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00412.2 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=6
+t=00412.3 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00412.4 HIT wave=10 src=ball dmg=6 over=8 enemy_hp=0
+t=00412.4 KILL wave=10 n=1/10 class=base src=ball coins=136 wave_earned=23
+t=00412.7 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=40
+t=00412.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=26
+t=00413.0 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=12
+t=00413.2 HIT wave=10 src=ball dmg=12 over=2 enemy_hp=0
+t=00413.2 KILL wave=10 n=2/10 class=influencer src=ball coins=166 wave_earned=53
+t=00413.3 ATTACK wave=10 class=influencer raw=7 morale=118/125 loyalty=125/125
+t=00413.3 HEALTH wave=10 d_morale=-7 d_loyalty=0 now morale=111/125 loyalty=125/125
+t=00413.5 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=76
+t=00413.6 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=62
+t=00413.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=48
+t=00413.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=34
+t=00414.1 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=20
+t=00414.3 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=6
+t=00414.5 HIT wave=10 src=ball dmg=6 over=8 enemy_hp=0
+t=00414.5 KILL wave=10 n=3/10 class=base src=ball coins=189 wave_earned=76
+t=00415.7 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=76
+t=00415.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=62
+t=00415.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=48
+t=00416.1 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=34
+t=00416.2 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=20
+t=00416.4 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=6
+t=00416.6 HIT wave=10 src=ball dmg=6 over=8 enemy_hp=0
+t=00416.6 KILL wave=10 n=4/10 class=base src=ball coins=212 wave_earned=99
+t=00417.4 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00417.6 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00417.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=270
+t=00418.0 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=260
+t=00418.2 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=246
+t=00418.4 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=232
+t=00418.5 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=218
+t=00418.7 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=204
+t=00418.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=190
+t=00419.1 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=176
+t=00419.2 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=162
+t=00419.4 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=148
+t=00419.6 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=134
+t=00419.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=120
+t=00420.0 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=106
+t=00420.1 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=92
+t=00420.3 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=78
+t=00420.5 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=64
+t=00420.7 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=50
+t=00420.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=36
+t=00421.0 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=22
+t=00421.2 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=8
+t=00421.4 HIT wave=10 src=ball dmg=8 over=6 enemy_hp=0
+t=00421.4 HEALTH wave=10 d_morale=14 d_loyalty=0 now morale=125/125 loyalty=125/125
+t=00421.4 KILL wave=10 n=5/10 class=boss_melee src=ball coins=462 wave_earned=349
+t=00421.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=76
+t=00422.1 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=62
+t=00422.3 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=48
+t=00422.5 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=34
+t=00422.6 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=20
+t=00422.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=6
+t=00423.0 HIT wave=10 src=ball dmg=6 over=8 enemy_hp=0
+t=00423.0 KILL wave=10 n=6/10 class=base src=ball coins=485 wave_earned=372
+t=00484.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=211
+t=00485.0 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=197
+t=00485.2 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=183
+t=00485.4 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=169
+t=00485.6 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=155
+t=00485.7 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=40
+t=00485.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=141
+t=00485.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=26
+t=00486.0 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=12
+t=00486.1 HIT wave=10 src=ball dmg=12 over=2 enemy_hp=0
+t=00486.1 KILL wave=10 n=7/10 class=influencer src=ball coins=515 wave_earned=402
+t=00486.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=211
+t=00487.1 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=197
+t=00487.3 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=183
+t=00487.4 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=169
+t=00487.6 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=155
+t=00487.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=141
+t=00488.0 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=127
+t=00488.2 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=76
+t=00488.4 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=62
+t=00488.6 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=48
+t=00488.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=34
+t=00489.0 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=20
+t=00489.1 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=6
+t=00489.3 HIT wave=10 src=ball dmg=6 over=8 enemy_hp=0
+t=00489.3 KILL wave=10 n=8/10 class=base src=ball coins=538 wave_earned=425
+t=00489.6 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=113
+t=00489.7 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=99
+t=00489.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=85
+t=00490.2 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=71
+t=00490.4 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=57
+t=00490.6 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=43
+t=00490.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=29
+t=00491.3 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=15
+t=00491.5 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=1
+t=00491.7 HIT wave=10 src=ball dmg=1 over=13 enemy_hp=0
+t=00491.7 KILL wave=10 n=9/10 class=heavy src=ball coins=583 wave_earned=470
+t=00492.6 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=127
+t=00492.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=113
+t=00492.9 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=99
+t=00493.1 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=85
+t=00493.2 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=71
+t=00493.3 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=57
+t=00493.4 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=43
+t=00493.5 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=29
+t=00493.8 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=15
+t=00494.0 HIT wave=10 src=ball dmg=14 over=0 enemy_hp=1
+t=00494.3 HIT wave=10 src=ball dmg=1 over=13 enemy_hp=0
+t=00494.3 KILL wave=10 n=10/10 class=heavy src=ball coins=628 wave_earned=515
+t=00494.3 WAVE_END wave=10 enemies=10 kills=10 duration=89.8 active=28.7 paused=61.0 first_kill=7.9 last_kill=89.8 earned_kills=515 bonus_rate=0.50 clean_rate=0.00 bonus=258 income=773 coins_start=113 coins_now=886 coin_mult=1.25 attacks=2 raw_damage=14 morale_lost=14 loyalty_lost=0 throws=131 ball_hits=116 accuracy=89% hits=116 damage_dealt=1548 morale=125/125 loyalty=125/125
+t=00494.3 WAVE_SRC wave=10 burst_balls=0 swings=0 raw_dealt=1624 overkill=76 by_src(hits/dmg/over)=ball:116/1548/76
+t=00494.3 WAVE_ABILITY wave=10 uses=- whistle_s=0.0 whistle_enemy_s=0.0 whistle_dmg=0 shells_s=0.0 full_s=28.7 ready_s=- fatigue=100/100
+t=00494.3 WAVE_ENEMIES wave=10 hp_total=1278 alive_peak=8 attackers_peak=1 kills_by_class=base:5,influencer:2,boss_melee:1,heavy:2 kills_by_src=ball:10 attacks_by_class=influencer:2 raw_by_class=influencer:14 spawned_by_class=base:5,boss_melee:1,influencer:2,heavy:2 alive_end=- life_by_class=base:22.2/76.9,influencer:39.7/72.8,boss_melee:15.8/15.8,heavy:83.6/84.2 morale_by_class=influencer:14 loyalty_by_class=-
+t=00494.3 WAVE_PERF wave=10 frames=6874 avg_ms=4.2 max_ms=69.8 max_alive=2 slow=1 very_slow=1 draws_max=128 nodes_max=716
+t=00500.4 BUY wave=10 item=ombrellone n=2 cost=175 base_price=120 coins_after=711 morale=125/125 loyalty=125/125
+t=00500.4 HEALTH wave=10 d_morale=0 d_loyalty=0 now morale=125/125 loyalty=125/125
+t=00501.4 BUY wave=10 item=max_shield n=2 cost=345 base_price=300 coins_after=366 morale=125/125 loyalty=125/125
+t=00501.4 HEALTH wave=10 d_morale=25 d_loyalty=0 now morale=150/150 loyalty=125/125
+t=00503.4 BUY wave=10 item=max_health n=2 cost=345 base_price=300 coins_after=21 morale=150/150 loyalty=125/125
+t=00503.4 HEALTH wave=10 d_morale=0 d_loyalty=25 now morale=150/150 loyalty=150/150
+t=00505.9 BUY wave=10 item=coin_reward n=2 cost=0 base_price=0 coins_after=21 morale=150/150 loyalty=150/150
+t=00514.3 WAVE_START wave=11 enemies=11 coins=21 pause_spent=865 pause_s=20.0 shop_s=9.8 coin_mult=1.30 per_kill=23 morale=150/150 loyalty=150/150 guard_morale=0.5 guard_loyalty=0.0 ball_dmg=14 melee_dmg=20 throw_lvl=2 melee_lvl=0 bucket=1 racket=0 fatigue=100/100 recovery=3.0 skills=-
+t=00517.9 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=81
+t=00518.0 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=67
+t=00518.2 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=53
+t=00518.3 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=39
+t=00518.5 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=25
+t=00518.7 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=11
+t=00518.9 HIT wave=11 src=ball dmg=11 over=3 enemy_hp=0
+t=00518.9 KILL wave=11 n=1/11 class=base src=ball coins=44 wave_earned=23
+t=00524.4 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=38
+t=00524.5 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=24
+t=00524.7 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=10
+t=00524.9 HIT wave=11 src=ball dmg=10 over=4 enemy_hp=0
+t=00524.9 KILL wave=11 n=2/11 class=fast src=ball coins=61 wave_earned=40
+t=00526.1 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=81
+t=00526.2 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=67
+t=00526.3 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=53
+t=00526.4 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=39
+t=00526.6 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=25
+t=00526.8 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=11
+t=00527.1 HIT wave=11 src=ball dmg=11 over=3 enemy_hp=0
+t=00527.1 KILL wave=11 n=3/11 class=base src=ball coins=84 wave_earned=63
+t=00527.8 ATTACK wave=11 class=fast raw=4 morale=150/150 loyalty=150/150
+t=00527.8 HEALTH wave=11 d_morale=-2 d_loyalty=0 now morale=148/150 loyalty=150/150
+t=00527.9 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=38
+t=00528.1 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=24
+t=00528.2 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=10
+t=00528.3 HIT wave=11 src=ball dmg=10 over=4 enemy_hp=0
+t=00528.3 KILL wave=11 n=4/11 class=fast src=ball coins=101 wave_earned=80
+t=00528.6 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=38
+t=00528.8 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=24
+t=00529.0 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=10
+t=00529.2 HIT wave=11 src=ball dmg=10 over=4 enemy_hp=0
+t=00529.2 KILL wave=11 n=5/11 class=fast src=ball coins=118 wave_earned=97
+t=00529.6 ATTACK wave=11 class=fast raw=4 morale=148/150 loyalty=150/150
+t=00529.6 HEALTH wave=11 d_morale=-2 d_loyalty=0 now morale=146/150 loyalty=150/150
+t=00529.6 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=38
+t=00529.8 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=24
+t=00529.9 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=10
+t=00530.2 HIT wave=11 src=ball dmg=10 over=4 enemy_hp=0
+t=00530.2 KILL wave=11 n=6/11 class=fast src=ball coins=135 wave_earned=114
+t=00530.9 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=38
+t=00531.0 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=24
+t=00531.1 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=10
+t=00531.3 HIT wave=11 src=ball dmg=10 over=4 enemy_hp=0
+t=00531.3 KILL wave=11 n=7/11 class=fast src=ball coins=152 wave_earned=131
+t=00532.0 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=38
+t=00532.2 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=24
+t=00532.3 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=10
+t=00532.5 HIT wave=11 src=ball dmg=10 over=4 enemy_hp=0
+t=00532.5 KILL wave=11 n=8/11 class=fast src=ball coins=169 wave_earned=148
+t=00533.3 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=81
+t=00533.4 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=67
+t=00533.6 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=53
+t=00533.8 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=39
+t=00534.0 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=25
+t=00534.0 ATTACK wave=11 class=base raw=8 morale=146/150 loyalty=150/150
+t=00534.0 HEALTH wave=11 d_morale=-4 d_loyalty=0 now morale=142/150 loyalty=150/150
+t=00534.1 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=11
+t=00534.3 HIT wave=11 src=ball dmg=11 over=3 enemy_hp=0
+t=00534.3 KILL wave=11 n=9/11 class=base src=ball coins=192 wave_earned=171
+t=00535.2 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=81
+t=00535.3 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=67
+t=00535.4 ATTACK wave=11 class=base raw=8 morale=142/150 loyalty=150/150
+t=00535.4 HEALTH wave=11 d_morale=-4 d_loyalty=0 now morale=138/150 loyalty=150/150
+t=00535.4 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=53
+t=00535.6 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=39
+t=00535.8 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=25
+t=00536.0 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=11
+t=00536.2 HIT wave=11 src=ball dmg=11 over=3 enemy_hp=0
+t=00536.2 KILL wave=11 n=10/11 class=base src=ball coins=215 wave_earned=194
+t=00536.9 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=224
+t=00537.0 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=210
+t=00537.1 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=196
+t=00537.2 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=182
+t=00537.4 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=168
+t=00537.6 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=154
+t=00537.7 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=140
+t=00537.9 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=126
+t=00538.2 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=112
+t=00538.4 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=98
+t=00538.6 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=84
+t=00538.8 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=70
+t=00538.9 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=56
+t=00539.1 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=42
+t=00539.3 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=28
+t=00539.5 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=14
+t=00539.7 HIT wave=11 src=ball dmg=14 over=0 enemy_hp=0
+t=00539.7 KILL wave=11 n=11/11 class=heavy src=ball coins=262 wave_earned=241
+t=00539.7 WAVE_END wave=11 enemies=11 kills=11 duration=25.4 active=21.6 paused=3.8 first_kill=4.6 last_kill=25.4 earned_kills=241 bonus_rate=0.25 clean_rate=0.00 bonus=60 income=301 coins_start=21 coins_now=322 coin_mult=1.30 attacks=4 raw_damage=24 morale_lost=12 loyalty_lost=0 throws=99 ball_hits=69 accuracy=70% hits=69 damage_dealt=930 morale=138/150 loyalty=150/150
+t=00539.7 WAVE_SRC wave=11 burst_balls=0 swings=0 raw_dealt=966 overkill=36 by_src(hits/dmg/over)=ball:69/930/36
+t=00539.7 WAVE_ABILITY wave=11 uses=- whistle_s=0.0 whistle_enemy_s=0.0 whistle_dmg=0 shells_s=0.0 full_s=21.6 ready_s=- fatigue=100/100
+t=00539.7 WAVE_ENEMIES wave=11 hp_total=930 alive_peak=9 attackers_peak=1 kills_by_class=base:4,fast:6,heavy:1 kills_by_src=ball:11 attacks_by_class=fast:2,base:2 raw_by_class=fast:8,base:16 spawned_by_class=base:4,fast:6,heavy:1 alive_end=- life_by_class=base:12.7/19.0,fast:9.7/12.1,heavy:15.9/15.9 morale_by_class=fast:4,base:8 loyalty_by_class=-
+t=00539.7 WAVE_PERF wave=11 frames=5180 avg_ms=4.2 max_ms=11.7 max_alive=4 slow=0 very_slow=0 draws_max=108 nodes_max=738
+t=00550.7 BUY wave=11 item=whistle n=1 cost=250 base_price=250 coins_after=72 morale=138/150 loyalty=150/150
+t=00553.4 BUY wave=11 item=little_shield n=3 cost=65 base_price=45 coins_after=7 morale=138/150 loyalty=150/150
+t=00553.4 HEALTH wave=11 d_morale=12 d_loyalty=0 now morale=150/150 loyalty=150/150
+t=00559.7 WAVE_START wave=12 enemies=11 coins=7 pause_spent=315 pause_s=20.0 shop_s=13.2 coin_mult=1.30 per_kill=23 morale=150/150 loyalty=150/150 guard_morale=0.5 guard_loyalty=0.0 ball_dmg=14 melee_dmg=20 throw_lvl=2 melee_lvl=0 bucket=1 racket=0 fatigue=100/100 recovery=3.0 skills=whistle:1
+t=00564.0 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=88
+t=00564.1 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=74
+t=00564.3 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=60
+t=00564.4 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=46
+t=00564.5 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=32
+t=00564.6 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=18
+t=00564.8 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=4
+t=00564.9 HIT wave=12 src=ball dmg=4 over=10 enemy_hp=0
+t=00564.9 KILL wave=12 n=1/11 class=base src=ball coins=30 wave_earned=23
+t=00567.0 ABILITY wave=12 phase=wave id=whistle level=1 fatigue_left=70/100 alive=9 n=1
+t=00568.0 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=42
+t=00568.2 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=28
+t=00568.4 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=14
+t=00568.6 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=0
+t=00568.6 KILL wave=12 n=2/11 class=fast src=ball coins=47 wave_earned=40
+t=00568.9 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=42
+t=00569.0 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=28
+t=00569.2 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=14
+t=00569.4 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=0
+t=00569.4 KILL wave=12 n=3/11 class=fast src=ball coins=64 wave_earned=57
+t=00570.5 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=47
+t=00570.6 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=88
+t=00570.6 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=33
+t=00570.7 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=19
+t=00570.9 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=5
+t=00571.1 HIT wave=12 src=ball dmg=5 over=9 enemy_hp=0
+t=00571.1 KILL wave=12 n=4/11 class=influencer src=ball coins=95 wave_earned=88
+t=00571.3 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=74
+t=00571.5 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=60
+t=00571.7 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=46
+t=00571.9 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=32
+t=00572.1 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=18
+t=00572.2 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=4
+t=00572.4 HIT wave=12 src=ball dmg=4 over=10 enemy_hp=0
+t=00572.4 KILL wave=12 n=5/11 class=base src=ball coins=118 wave_earned=111
+t=00572.7 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=42
+t=00572.8 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=28
+t=00573.0 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=14
+t=00573.2 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=0
+t=00573.2 KILL wave=12 n=6/11 class=fast src=ball coins=135 wave_earned=128
+t=00574.1 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=241
+t=00574.8 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=47
+t=00574.8 ATTACK wave=12 class=influencer raw=7 morale=150/150 loyalty=150/150
+t=00574.8 HEALTH wave=12 d_morale=-4 d_loyalty=0 now morale=146/150 loyalty=150/150
+t=00574.9 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=33
+t=00575.0 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=19
+t=00575.1 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=5
+t=00575.2 HIT wave=12 src=ball dmg=5 over=9 enemy_hp=0
+t=00575.2 KILL wave=12 n=7/11 class=influencer src=ball coins=166 wave_earned=159
+t=00575.8 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=88
+t=00575.9 ATTACK wave=12 class=fast raw=4 morale=146/150 loyalty=150/150
+t=00575.9 HEALTH wave=12 d_morale=-2 d_loyalty=0 now morale=144/150 loyalty=150/150
+t=00576.0 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=74
+t=00576.2 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=60
+t=00576.5 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=46
+t=00576.6 ATTACK wave=12 class=fast raw=4 morale=144/150 loyalty=150/150
+t=00576.6 HEALTH wave=12 d_morale=-2 d_loyalty=0 now morale=142/150 loyalty=150/150
+t=00576.6 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=32
+t=00576.8 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=18
+t=00577.0 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=4
+t=00577.2 HIT wave=12 src=ball dmg=4 over=10 enemy_hp=0
+t=00577.2 KILL wave=12 n=8/11 class=base src=ball coins=189 wave_earned=182
+t=00577.3 ATTACK wave=12 class=fast raw=4 morale=142/150 loyalty=150/150
+t=00577.3 HEALTH wave=12 d_morale=-2 d_loyalty=0 now morale=140/150 loyalty=150/150
+t=00577.9 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=42
+t=00578.0 ATTACK wave=12 class=fast raw=4 morale=140/150 loyalty=150/150
+t=00578.0 HEALTH wave=12 d_morale=-2 d_loyalty=0 now morale=138/150 loyalty=150/150
+t=00578.0 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=28
+t=00578.2 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=14
+t=00578.3 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=0
+t=00578.3 KILL wave=12 n=9/11 class=fast src=ball coins=206 wave_earned=199
+t=00579.3 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=227
+t=00579.4 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=213
+t=00579.5 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=199
+t=00579.6 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=185
+t=00580.1 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=88
+t=00580.2 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=74
+t=00580.3 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=60
+t=00580.5 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=46
+t=00580.7 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=32
+t=00580.9 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=18
+t=00581.2 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=4
+t=00581.4 HIT wave=12 src=ball dmg=4 over=10 enemy_hp=0
+t=00581.4 KILL wave=12 n=10/11 class=base src=ball coins=229 wave_earned=222
+t=00582.0 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=171
+t=00582.1 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=157
+t=00582.3 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=143
+t=00582.5 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=129
+t=00582.7 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=115
+t=00582.8 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=101
+t=00583.0 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=87
+t=00583.2 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=73
+t=00583.4 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=59
+t=00583.6 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=45
+t=00583.7 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=31
+t=00583.9 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=17
+t=00584.1 HIT wave=12 src=ball dmg=14 over=0 enemy_hp=3
+t=00584.3 HIT wave=12 src=ball dmg=3 over=11 enemy_hp=0
+t=00584.3 KILL wave=12 n=11/11 class=heavy src=ball coins=276 wave_earned=269
+t=00584.3 WAVE_END wave=12 enemies=11 kills=11 duration=24.6 active=24.6 paused=0.0 first_kill=5.3 last_kill=24.6 earned_kills=269 bonus_rate=0.25 clean_rate=0.00 bonus=67 income=336 coins_start=7 coins_now=343 coin_mult=1.30 attacks=5 raw_damage=23 morale_lost=12 loyalty_lost=0 throws=103 ball_hits=77 accuracy=75% hits=77 damage_dealt=1009 morale=138/150 loyalty=150/150
+t=00584.3 WAVE_SRC wave=12 burst_balls=0 swings=0 raw_dealt=1078 overkill=69 by_src(hits/dmg/over)=ball:77/1009/69
+t=00584.3 WAVE_ABILITY wave=12 uses=whistle:1 whistle_s=3.0 whistle_enemy_s=26.5 whistle_dmg=112 shells_s=0.0 full_s=11.6 ready_s=whistle:7.1 fatigue=100/100
+t=00584.3 WAVE_ENEMIES wave=12 hp_total=1009 alive_peak=9 attackers_peak=1 kills_by_class=base:4,fast:4,influencer:2,heavy:1 kills_by_src=ball:11 attacks_by_class=influencer:1,fast:4 raw_by_class=influencer:7,fast:16 spawned_by_class=base:4,heavy:1,fast:4,influencer:2 alive_end=- life_by_class=base:10.3/16.1,fast:9.4/13.9,influencer:7.6/8.6,heavy:23.6/23.6 morale_by_class=influencer:4,fast:8 loyalty_by_class=-
+t=00584.3 WAVE_PERF wave=12 frames=5902 avg_ms=4.2 max_ms=17.0 max_alive=4 slow=0 very_slow=0 draws_max=110 nodes_max=723
+t=00588.7 BUY wave=12 item=melting_ice_cream n=3 cost=70 base_price=50 coins_after=273 morale=138/150 loyalty=150/150
+t=00598.1 BUY wave=12 item=ball_damage n=3 cost=160 base_price=120 coins_after=113 morale=138/150 loyalty=150/150
+t=00604.3 WAVE_START wave=13 enemies=12 coins=113 pause_spent=230 pause_s=20.0 shop_s=12.8 coin_mult=2.30 per_kill=41 morale=138/150 loyalty=150/150 guard_morale=0.5 guard_loyalty=0.0 ball_dmg=16 melee_dmg=20 throw_lvl=2 melee_lvl=0 bucket=1 racket=0 fatigue=100/100 recovery=3.0 skills=whistle:1
+t=00610.0 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=92
+t=00610.2 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=76
+t=00610.3 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=60
+t=00610.4 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=44
+t=00610.5 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=28
+t=00610.6 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=12
+t=00610.8 HIT wave=13 src=ball dmg=12 over=4 enemy_hp=0
+t=00610.8 KILL wave=13 n=1/12 class=base src=ball coins=154 wave_earned=41
+t=00611.8 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=43
+t=00611.8 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=27
+t=00612.0 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=11
+t=00612.2 HIT wave=13 src=ball dmg=11 over=5 enemy_hp=0
+t=00612.2 KILL wave=13 n=2/12 class=fast src=ball coins=184 wave_earned=71
+t=00612.9 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=43
+t=00613.1 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=27
+t=00613.3 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=11
+t=00613.5 HIT wave=13 src=ball dmg=11 over=5 enemy_hp=0
+t=00613.5 KILL wave=13 n=3/12 class=fast src=ball coins=214 wave_earned=101
+t=00614.4 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=92
+t=00615.0 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=92
+t=00615.1 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=76
+t=00615.2 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=60
+t=00615.3 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=44
+t=00615.4 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=28
+t=00615.5 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=12
+t=00615.7 HIT wave=13 src=ball dmg=12 over=4 enemy_hp=0
+t=00615.7 KILL wave=13 n=4/12 class=base src=ball coins=255 wave_earned=142
+t=00616.8 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=49
+t=00616.9 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=33
+t=00617.0 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=17
+t=00617.1 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=1
+t=00617.3 HIT wave=13 src=ball dmg=1 over=15 enemy_hp=0
+t=00617.3 KILL wave=13 n=5/12 class=influencer src=ball coins=310 wave_earned=197
+t=00618.1 ABILITY wave=13 phase=wave id=whistle level=1 fatigue_left=70/100 alive=7 n=2
+t=00619.4 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=76
+t=00619.6 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=60
+t=00619.7 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=44
+t=00619.8 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=28
+t=00620.0 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=12
+t=00620.2 HIT wave=13 src=ball dmg=12 over=4 enemy_hp=0
+t=00620.2 KILL wave=13 n=6/12 class=base src=ball coins=351 wave_earned=238
+t=00621.4 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=92
+t=00621.6 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=76
+t=00621.7 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=60
+t=00621.8 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=44
+t=00622.0 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=28
+t=00622.1 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=12
+t=00622.3 HIT wave=13 src=ball dmg=12 over=4 enemy_hp=0
+t=00622.3 KILL wave=13 n=7/12 class=base src=ball coins=392 wave_earned=279
+t=00622.8 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=92
+t=00623.0 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=76
+t=00623.2 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=60
+t=00623.4 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=44
+t=00623.6 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=28
+t=00623.8 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=12
+t=00624.0 HIT wave=13 src=ball dmg=12 over=4 enemy_hp=0
+t=00624.0 KILL wave=13 n=8/12 class=base src=ball coins=433 wave_earned=320
+t=00624.1 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=92
+t=00624.3 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=76
+t=00624.4 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=60
+t=00624.6 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=44
+t=00624.8 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=28
+t=00625.1 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=12
+t=00625.3 HIT wave=13 src=ball dmg=12 over=4 enemy_hp=0
+t=00625.3 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=92
+t=00625.3 KILL wave=13 n=9/12 class=base src=ball coins=474 wave_earned=361
+t=00625.3 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=76
+t=00625.4 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=60
+t=00625.6 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=44
+t=00625.8 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=28
+t=00626.0 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=12
+t=00626.1 HIT wave=13 src=ball dmg=12 over=4 enemy_hp=0
+t=00626.1 KILL wave=13 n=10/12 class=base src=ball coins=515 wave_earned=402
+t=00627.1 ATTACK wave=13 class=influencer raw=7 morale=138/150 loyalty=150/150
+t=00627.1 HEALTH wave=13 d_morale=-4 d_loyalty=0 now morale=134/150 loyalty=150/150
+t=00628.3 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=49
+t=00628.4 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=33
+t=00628.6 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=17
+t=00628.7 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=1
+t=00628.9 HIT wave=13 src=ball dmg=1 over=15 enemy_hp=0
+t=00628.9 KILL wave=13 n=11/12 class=influencer src=ball coins=570 wave_earned=457
+t=00629.1 ATTACK wave=13 class=influencer raw=7 morale=134/150 loyalty=150/150
+t=00629.1 HEALTH wave=13 d_morale=-4 d_loyalty=0 now morale=130/150 loyalty=150/150
+t=00630.7 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=254
+t=00630.8 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=238
+t=00630.9 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=222
+t=00631.0 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=206
+t=00631.2 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=190
+t=00631.3 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=174
+t=00631.5 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=158
+t=00631.7 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=142
+t=00631.9 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=126
+t=00632.2 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=110
+t=00632.4 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=94
+t=00632.6 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=78
+t=00632.8 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=62
+t=00633.0 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=46
+t=00633.2 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=30
+t=00633.3 HIT wave=13 src=ball dmg=16 over=0 enemy_hp=14
+t=00633.5 HIT wave=13 src=ball dmg=14 over=2 enemy_hp=0
+t=00633.5 KILL wave=13 n=12/12 class=heavy src=ball coins=653 wave_earned=540
+t=00633.5 WAVE_END wave=13 enemies=12 kills=12 duration=29.2 active=29.2 paused=0.0 first_kill=6.5 last_kill=29.2 earned_kills=540 bonus_rate=0.25 clean_rate=0.00 bonus=135 income=675 coins_start=113 coins_now=788 coin_mult=2.30 attacks=2 raw_damage=14 morale_lost=8 loyalty_lost=0 throws=125 ball_hits=84 accuracy=67% hits=84 damage_dealt=1274 morale=130/150 loyalty=150/150
+t=00633.5 WAVE_SRC wave=13 burst_balls=0 swings=0 raw_dealt=1344 overkill=70 by_src(hits/dmg/over)=ball:84/1274/70
+t=00633.5 WAVE_ABILITY wave=13 uses=whistle:1 whistle_s=3.0 whistle_enemy_s=20.2 whistle_dmg=92 shells_s=0.0 full_s=16.2 ready_s=whistle:13.6 fatigue=100/100
+t=00633.5 WAVE_ENEMIES wave=13 hp_total=1274 alive_peak=9 attackers_peak=1 kills_by_class=base:7,fast:2,influencer:2,heavy:1 kills_by_src=ball:12 attacks_by_class=influencer:2 raw_by_class=influencer:14 spawned_by_class=base:7,fast:2,heavy:1,influencer:2 alive_end=- life_by_class=base:11.9/14.5,fast:5.7/6.4,influencer:12.3/16.3,heavy:25.5/25.5 morale_by_class=influencer:8 loyalty_by_class=-
+t=00633.5 WAVE_PERF wave=13 frames=7005 avg_ms=4.2 max_ms=12.5 max_alive=5 slow=0 very_slow=0 draws_max=117 nodes_max=750
+t=00633.5 EXPIRED wave=13 item=ombrellone
+t=00633.5 EXPIRED wave=13 item=melting_ice_cream
+t=00638.4 BUY wave=13 item=melee_unlock n=1 cost=450 base_price=450 coins_after=338 morale=130/150 loyalty=150/150
+t=00641.4 BUY wave=13 item=melee_speed n=1 cost=120 base_price=120 coins_after=218 morale=130/150 loyalty=150/150
+t=00645.7 BUY wave=13 item=coin_bonus n=3 cost=200 base_price=150 coins_after=18 morale=130/150 loyalty=150/150
+t=00653.5 WAVE_START wave=14 enemies=13 coins=18 pause_spent=770 pause_s=20.0 shop_s=11.4 coin_mult=1.40 per_kill=25 morale=130/150 loyalty=150/150 guard_morale=0.0 guard_loyalty=0.0 ball_dmg=16 melee_dmg=20 throw_lvl=2 melee_lvl=1 bucket=1 racket=1 fatigue=100/100 recovery=3.0 skills=whistle:1
+t=00660.0 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=99
+t=00660.2 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=83
+t=00660.3 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=67
+t=00660.4 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=51
+t=00660.5 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=35
+t=00660.8 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=19
+t=00661.0 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=3
+t=00661.2 ABILITY wave=14 phase=wave id=whistle level=1 fatigue_left=70/100 alive=9 n=3
+t=00661.3 HIT wave=14 src=ball dmg=3 over=13 enemy_hp=0
+t=00661.3 KILL wave=14 n=1/13 class=base src=ball coins=43 wave_earned=25
+t=00662.3 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=99
+t=00662.4 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=83
+t=00662.6 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=67
+t=00662.7 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=51
+t=00662.8 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=35
+t=00662.9 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=19
+t=00663.1 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=3
+t=00663.3 HIT wave=14 src=ball dmg=3 over=13 enemy_hp=0
+t=00663.3 KILL wave=14 n=2/13 class=base src=ball coins=68 wave_earned=50
+t=00664.0 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=47
+t=00664.1 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=31
+t=00664.2 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=15
+t=00664.3 HIT wave=14 src=ball dmg=15 over=1 enemy_hp=0
+t=00664.3 KILL wave=14 n=3/13 class=fast src=ball coins=86 wave_earned=68
+t=00666.2 ATTACK wave=14 class=fast raw=5 morale=130/150 loyalty=150/150
+t=00666.2 HEALTH wave=14 d_morale=-5 d_loyalty=0 now morale=125/150 loyalty=150/150
+t=00666.3 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=47
+t=00666.4 ATTACK wave=14 class=fast raw=5 morale=125/150 loyalty=150/150
+t=00666.4 HEALTH wave=14 d_morale=-5 d_loyalty=0 now morale=120/150 loyalty=150/150
+t=00666.4 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=31
+t=00666.5 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=15
+t=00666.6 HIT wave=14 src=melee dmg=15 over=5 enemy_hp=0
+t=00666.6 KILL wave=14 n=4/13 class=fast src=melee coins=104 wave_earned=86
+t=00666.8 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=47
+t=00666.9 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=31
+t=00667.0 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=15
+t=00667.1 ATTACK wave=14 class=fast raw=5 morale=120/150 loyalty=150/150
+t=00667.1 HEALTH wave=14 d_morale=-5 d_loyalty=0 now morale=115/150 loyalty=150/150
+t=00667.2 HIT wave=14 src=ball dmg=15 over=1 enemy_hp=0
+t=00667.2 KILL wave=14 n=5/13 class=fast src=ball coins=122 wave_earned=104
+t=00667.4 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=47
+t=00667.5 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=31
+t=00667.6 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=15
+t=00667.8 HIT wave=14 src=ball dmg=15 over=1 enemy_hp=0
+t=00667.8 KILL wave=14 n=6/13 class=fast src=ball coins=140 wave_earned=122
+t=00668.2 HIT wave=14 src=melee dmg=20 over=0 enemy_hp=43
+t=00668.4 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=27
+t=00668.6 HIT wave=14 src=melee dmg=20 over=0 enemy_hp=7
+t=00668.7 ATTACK wave=14 class=fast raw=5 morale=115/150 loyalty=150/150
+t=00668.7 HEALTH wave=14 d_morale=-5 d_loyalty=0 now morale=110/150 loyalty=150/150
+t=00669.0 HIT wave=14 src=ball dmg=7 over=9 enemy_hp=0
+t=00669.0 KILL wave=14 n=7/13 class=fast src=ball coins=158 wave_earned=140
+t=00669.4 ATTACK wave=14 class=fast raw=5 morale=110/150 loyalty=150/150
+t=00669.4 HEALTH wave=14 d_morale=-5 d_loyalty=0 now morale=105/150 loyalty=150/150
+t=00669.9 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=47
+t=00670.1 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=31
+t=00670.2 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=15
+t=00670.2 ATTACK wave=14 class=fast raw=5 morale=105/150 loyalty=150/150
+t=00670.2 HEALTH wave=14 d_morale=-5 d_loyalty=0 now morale=100/150 loyalty=150/150
+t=00670.3 HIT wave=14 src=ball dmg=15 over=1 enemy_hp=0
+t=00670.3 KILL wave=14 n=8/13 class=fast src=ball coins=176 wave_earned=158
+t=00670.8 ATTACK wave=14 class=base raw=9 morale=100/150 loyalty=150/150
+t=00670.8 HEALTH wave=14 d_morale=-9 d_loyalty=0 now morale=91/150 loyalty=150/150
+t=00670.9 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=99
+t=00671.1 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=83
+t=00671.2 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=67
+t=00671.4 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=51
+t=00671.6 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=35
+t=00671.8 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=19
+t=00671.9 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=3
+t=00672.1 HIT wave=14 src=ball dmg=3 over=13 enemy_hp=0
+t=00672.1 KILL wave=14 n=9/13 class=base src=ball coins=201 wave_earned=183
+t=00672.7 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=99
+t=00672.9 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=83
+t=00673.0 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=67
+t=00673.1 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=51
+t=00673.3 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=35
+t=00673.5 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=19
+t=00673.7 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=3
+t=00673.9 HIT wave=14 src=ball dmg=3 over=13 enemy_hp=0
+t=00673.9 KILL wave=14 n=10/13 class=base src=ball coins=226 wave_earned=208
+t=00674.0 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=99
+t=00674.2 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=83
+t=00674.4 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=67
+t=00674.6 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=51
+t=00674.7 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=35
+t=00674.9 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=19
+t=00675.1 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=3
+t=00675.3 HIT wave=14 src=ball dmg=3 over=13 enemy_hp=0
+t=00675.3 KILL wave=14 n=11/13 class=base src=ball coins=251 wave_earned=233
+t=00676.1 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=99
+t=00676.2 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=83
+t=00676.3 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=67
+t=00676.4 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=51
+t=00676.5 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=35
+t=00676.7 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=19
+t=00676.8 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=3
+t=00677.0 HIT wave=14 src=ball dmg=3 over=13 enemy_hp=0
+t=00677.0 KILL wave=14 n=12/13 class=base src=ball coins=276 wave_earned=258
+t=00678.0 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=99
+t=00678.2 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=83
+t=00678.3 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=67
+t=00678.3 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=51
+t=00678.5 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=35
+t=00678.7 HIT wave=14 src=ball dmg=16 over=0 enemy_hp=19
+t=00678.7 HIT wave=14 src=melee dmg=19 over=1 enemy_hp=0
+t=00678.7 KILL wave=14 n=13/13 class=base src=melee coins=301 wave_earned=283
+t=00678.7 WAVE_END wave=14 enemies=13 kills=13 duration=25.1 active=25.1 paused=0.0 first_kill=7.8 last_kill=25.1 earned_kills=283 bonus_rate=0.25 clean_rate=0.00 bonus=71 income=354 coins_start=18 coins_now=372 coin_mult=1.40 attacks=7 raw_damage=39 morale_lost=39 loyalty_lost=0 throws=85 ball_hits=75 accuracy=88% hits=79 damage_dealt=1183 morale=91/150 loyalty=150/150
+t=00678.7 WAVE_SRC wave=14 burst_balls=0 swings=12 raw_dealt=1280 overkill=97 by_src(hits/dmg/over)=ball:75/1109/91,melee:4/74/6
+t=00678.7 WAVE_ABILITY wave=14 uses=whistle:1 whistle_s=3.0 whistle_enemy_s=29.2 whistle_dmg=150 shells_s=0.0 full_s=12.1 ready_s=whistle:7.4 fatigue=100/100
+t=00678.7 WAVE_ENEMIES wave=14 hp_total=1183 alive_peak=10 attackers_peak=2 kills_by_class=base:7,fast:6 kills_by_src=ball:11,melee:2 attacks_by_class=fast:6,base:1 raw_by_class=fast:30,base:9 spawned_by_class=base:7,fast:6 alive_end=- life_by_class=base:12.9/19.9,fast:9.3/12.4 morale_by_class=fast:30,base:9 loyalty_by_class=-
+t=00678.7 WAVE_PERF wave=14 frames=6033 avg_ms=4.2 max_ms=4.5 max_alive=4 slow=0 very_slow=0 draws_max=122 nodes_max=731
+t=00685.6 BUY wave=14 item=melting_ice_cream n=4 cost=70 base_price=50 coins_after=302 morale=91/150 loyalty=150/150
+t=00686.0 BUY wave=14 item=coin_bonus n=4 cost=230 base_price=150 coins_after=72 morale=91/150 loyalty=150/150
+t=00687.4 BUY wave=14 item=little_shield n=4 cost=65 base_price=45 coins_after=7 morale=91/150 loyalty=150/150
+t=00687.4 HEALTH wave=14 d_morale=37 d_loyalty=0 now morale=128/150 loyalty=150/150
+t=00698.7 WAVE_START wave=15 enemies=14 coins=7 pause_spent=365 pause_s=20.0 shop_s=8.8 coin_mult=2.50 per_kill=45 morale=128/150 loyalty=150/150 guard_morale=0.0 guard_loyalty=0.0 ball_dmg=16 melee_dmg=20 throw_lvl=2 melee_lvl=1 bucket=1 racket=1 fatigue=100/100 recovery=3.0 skills=whistle:1
+t=00703.5 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=155
+t=00703.6 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=139
+t=00703.7 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00703.8 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=123
+t=00703.8 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00703.9 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=107
+t=00704.0 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00704.0 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=91
+t=00704.1 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=75
+t=00704.3 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=59
+t=00704.5 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=43
+t=00705.0 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=106
+t=00705.1 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=90
+t=00705.2 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=74
+t=00705.4 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=58
+t=00705.5 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=42
+t=00705.7 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=26
+t=00706.6 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00706.7 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00706.8 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00706.9 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00707.0 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00707.1 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00707.3 ATTACK wave=15 class=surfer raw=24 morale=128/150 loyalty=150/150
+t=00707.3 HEALTH wave=15 d_morale=-24 d_loyalty=0 now morale=104/150 loyalty=150/150
+t=00707.3 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00707.6 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00707.8 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00708.0 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00708.3 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00708.5 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=27
+t=00708.5 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00708.7 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=11
+t=00708.7 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00708.9 HIT wave=15 src=ball dmg=11 over=5 enemy_hp=0
+t=00708.9 KILL wave=15 n=1/14 class=surfer src=ball coins=92 wave_earned=85
+t=00708.9 ATTACK wave=15 class=fast raw=5 morale=104/150 loyalty=150/150
+t=00708.9 HEALTH wave=15 d_morale=-5 d_loyalty=0 now morale=99/150 loyalty=150/150
+t=00709.3 ATTACK wave=15 class=fast raw=5 morale=99/150 loyalty=150/150
+t=00709.3 HEALTH wave=15 d_morale=-5 d_loyalty=0 now morale=94/150 loyalty=150/150
+t=00709.4 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=106
+t=00709.6 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=90
+t=00709.6 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=51
+t=00709.6 ATTACK wave=15 class=fast raw=5 morale=94/150 loyalty=150/150
+t=00709.6 HEALTH wave=15 d_morale=-5 d_loyalty=0 now morale=89/150 loyalty=150/150
+t=00709.8 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=35
+t=00710.0 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=19
+t=00710.0 ATTACK wave=15 class=fast raw=5 morale=89/150 loyalty=150/150
+t=00710.0 HEALTH wave=15 d_morale=-5 d_loyalty=0 now morale=84/150 loyalty=150/150
+t=00710.1 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=3
+t=00710.3 HIT wave=15 src=ball dmg=3 over=13 enemy_hp=0
+t=00710.3 KILL wave=15 n=2/14 class=fast src=ball coins=125 wave_earned=118
+t=00710.3 ATTACK wave=15 class=fast raw=5 morale=84/150 loyalty=150/150
+t=00710.3 HEALTH wave=15 d_morale=-5 d_loyalty=0 now morale=79/150 loyalty=150/150
+t=00710.4 ATTACK wave=15 class=boss_ranged raw=9 morale=79/150 loyalty=150/150
+t=00710.4 HEALTH wave=15 d_morale=-9 d_loyalty=0 now morale=70/150 loyalty=150/150
+t=00711.0 ATTACK wave=15 class=fast raw=5 morale=70/150 loyalty=150/150
+t=00711.0 HEALTH wave=15 d_morale=-5 d_loyalty=0 now morale=65/150 loyalty=150/150
+t=00711.1 ATTACK wave=15 class=boss_ranged raw=9 morale=65/150 loyalty=150/150
+t=00711.1 HEALTH wave=15 d_morale=-9 d_loyalty=0 now morale=56/150 loyalty=150/150
+t=00711.4 ATTACK wave=15 class=fast raw=5 morale=56/150 loyalty=150/150
+t=00711.4 HEALTH wave=15 d_morale=-5 d_loyalty=0 now morale=51/150 loyalty=150/150
+t=00711.6 ABILITY wave=15 phase=wave id=whistle level=1 fatigue_left=70/100 alive=9 n=4
+t=00711.8 ATTACK wave=15 class=boss_ranged raw=9 morale=51/150 loyalty=150/150
+t=00711.8 HEALTH wave=15 d_morale=-9 d_loyalty=0 now morale=42/150 loyalty=150/150
+t=00712.5 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=10
+t=00713.0 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00713.1 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00713.3 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00713.5 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00713.7 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00713.9 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=366
+t=00714.0 ATTACK wave=15 class=boss_ranged raw=9 morale=42/150 loyalty=150/150
+t=00714.0 HEALTH wave=15 d_morale=-9 d_loyalty=0 now morale=33/150 loyalty=150/150
+t=00714.1 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=364
+t=00714.3 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=348
+t=00714.4 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=332
+t=00714.5 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=316
+t=00714.7 ATTACK wave=15 class=base raw=11 morale=33/150 loyalty=150/150
+t=00714.7 HEALTH wave=15 d_morale=-11 d_loyalty=0 now morale=22/150 loyalty=150/150
+t=00714.7 ATTACK wave=15 class=boss_ranged raw=9 morale=22/150 loyalty=150/150
+t=00714.7 HEALTH wave=15 d_morale=-9 d_loyalty=0 now morale=13/150 loyalty=150/150
+t=00714.7 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=300
+t=00714.8 ATTACK wave=15 class=fast raw=5 morale=13/150 loyalty=150/150
+t=00714.8 HEALTH wave=15 d_morale=-5 d_loyalty=0 now morale=8/150 loyalty=150/150
+t=00714.9 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=284
+t=00715.1 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=268
+t=00715.1 ATTACK wave=15 class=fast raw=5 morale=8/150 loyalty=150/150
+t=00715.1 HEALTH wave=15 d_morale=-5 d_loyalty=0 now morale=3/150 loyalty=150/150
+t=00715.3 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=252
+t=00715.4 ATTACK wave=15 class=boss_ranged raw=9 morale=3/150 loyalty=150/150
+t=00715.4 HEALTH wave=15 d_morale=-3 d_loyalty=0 now morale=0/150 loyalty=150/150
+t=00715.5 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=236
+t=00715.5 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=150/150
+t=00715.5 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=145/150
+t=00715.5 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=145/150
+t=00715.5 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=140/150
+t=00715.6 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=220
+t=00715.8 HIT wave=15 src=ball dmg=10 over=6 enemy_hp=0
+t=00715.8 KILL wave=15 n=3/14 class=base src=ball coins=170 wave_earned=163
+t=00715.9 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=204
+t=00715.9 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=140/150
+t=00715.9 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=135/150
+t=00716.1 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=74
+t=00716.2 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=135/150
+t=00716.2 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=130/150
+t=00716.2 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=130/150
+t=00716.2 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=125/150
+t=00716.3 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=58
+t=00716.4 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=42
+t=00716.5 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=26
+t=00716.6 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=125/150
+t=00716.6 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=120/150
+t=00716.7 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=10
+t=00716.9 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=120/150
+t=00716.9 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=115/150
+t=00716.9 HIT wave=15 src=ball dmg=10 over=6 enemy_hp=0
+t=00716.9 KILL wave=15 n=4/14 class=base src=ball coins=215 wave_earned=208
+t=00716.9 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=115/150
+t=00716.9 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=110/150
+t=00717.3 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=155
+t=00717.3 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=110/150
+t=00717.3 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=105/150
+t=00717.4 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=139
+t=00717.6 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=123
+t=00717.6 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=105/150
+t=00717.6 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=100/150
+t=00717.6 ATTACK wave=15 class=boss_ranged raw=9 morale=0/150 loyalty=100/150
+t=00717.6 HEALTH wave=15 d_morale=0 d_loyalty=-9 now morale=0/150 loyalty=91/150
+t=00717.6 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=91/150
+t=00717.6 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=86/150
+t=00717.7 HIT wave=15 src=melee dmg=20 over=0 enemy_hp=103
+t=00718.0 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=86/150
+t=00718.0 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=81/150
+t=00718.3 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=87
+t=00718.3 HIT wave=15 src=melee dmg=20 over=0 enemy_hp=67
+t=00718.3 ATTACK wave=15 class=boss_ranged raw=9 morale=0/150 loyalty=81/150
+t=00718.3 HEALTH wave=15 d_morale=0 d_loyalty=-9 now morale=0/150 loyalty=72/150
+t=00718.3 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=72/150
+t=00718.3 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=67/150
+t=00718.3 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=67/150
+t=00718.3 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=62/150
+t=00718.7 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=62/150
+t=00718.7 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=57/150
+t=00718.9 ATTACK wave=15 class=surfer raw=24 morale=0/150 loyalty=57/150
+t=00718.9 HEALTH wave=15 d_morale=0 d_loyalty=-24 now morale=0/150 loyalty=33/150
+t=00718.9 HIT wave=15 src=ball dmg=16 over=0 enemy_hp=51
+t=00718.9 HIT wave=15 src=melee dmg=20 over=0 enemy_hp=31
+t=00719.0 ATTACK wave=15 class=boss_ranged raw=9 morale=0/150 loyalty=33/150
+t=00719.0 HEALTH wave=15 d_morale=0 d_loyalty=-9 now morale=0/150 loyalty=24/150
+t=00719.0 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=24/150
+t=00719.0 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=19/150
+t=00719.0 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=19/150
+t=00719.0 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=14/150
+t=00719.4 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=14/150
+t=00719.4 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=9/150
+t=00719.6 ATTACK wave=15 class=influencer raw=8 morale=0/150 loyalty=9/150
+t=00719.6 HEALTH wave=15 d_morale=0 d_loyalty=-8 now morale=0/150 loyalty=1/150
+t=00719.7 ATTACK wave=15 class=fast raw=5 morale=0/150 loyalty=1/150
+t=00719.7 HEALTH wave=15 d_morale=0 d_loyalty=-5 now morale=0/150 loyalty=-4/150
+t=00719.7 GAME_OVER wave=15 kills_wave=4/14 defeated_total=113 points=1130 coins=215 last_attacker=fast alive=boss_ranged:1,heavy:1,fast:3,influencer:2,surfer:2 morale=0/150 loyalty=-4/150
+t=00719.7 RUN_PURCHASES { "throw_speed": 2, "ball_damage": 3, "medium_shield": 1, "coin_reward": 2, "little_shield": 4, "melting_ice_cream": 4, "coin_bonus": 4, "ombrellone": 2, "continuous_fire": 1, "max_shield": 2, "max_health": 2, "whistle": 1, "melee_unlock": 1, "melee_speed": 1 }
+t=00719.7 RUN_ABILITY_USES whistle:4

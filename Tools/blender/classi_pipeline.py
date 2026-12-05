@@ -104,15 +104,20 @@ def _with_reset(fn):
     return posed
 
 
-# La ricetta puo' sostituire camminata e idle (class_walk, class_walk_frames/fps, class_idle, class_idle_frames/fps) e
+# La ricetta puo' sostituire camminata, idle, rossore e tristezza (class_walk, class_idle, class_blush, class_sad, ognuna
+# con <nome>_frames e <nome>_fps; predefiniti: le pose della base) e
 # aggiungere gruppi in coda (CLASS_EXTRA_GROUPS = [(nome, posa, fotogrammi, FPS, loop)], es. un secondo attacco)
 _FALL_N = len(globals()['class_fall_frames']()) if globals().get('class_fall_frames') else FALL_FRAMES   # fotogrammi della morte: quelli della ricetta
 GROUPS = [('walk', _with_reset(globals().get('class_walk', walk_e)), globals().get('class_walk_frames', 8), globals().get('class_walk_fps', 8), True),
           ('flirt', class_flirt, CLASS_FLIRT_FRAMES, round(CLASS_FLIRT_FRAMES/ATTACK_TIME, 3), True),
           ('idle', _with_reset(globals().get('class_idle', idle)), globals().get('class_idle_frames', 6), globals().get('class_idle_fps', 5), True),
-          ('dead', _with_reset(lambda t: class_fall(round(t/(2*math.pi)*_FALL_N) % _FALL_N)), _FALL_N, globals().get('class_dead_fps', 12), False), ('blush', _with_reset(blush), 8, 8, True), ('sad', _with_reset(sad), 6, 4, True)]
+          ('dead', _with_reset(lambda t: class_fall(round(t/(2*math.pi)*_FALL_N) % _FALL_N)), _FALL_N, globals().get('class_dead_fps', 12), False),
+          ('blush', _with_reset(globals().get('class_blush', blush)), globals().get('class_blush_frames', 8), globals().get('class_blush_fps', 8), True),
+          ('sad', _with_reset(globals().get('class_sad', sad)), globals().get('class_sad_frames', 6), globals().get('class_sad_fps', 4), True)]
 GROUPS += [(n, _with_reset(fn), frames, fps, loop) for n, fn, frames, fps, loop in globals().get('CLASS_EXTRA_GROUPS', [])]
-CLASS_CONTOUR_GROUPS = ('flirt',) + tuple(g[0] for g in globals().get('CLASS_EXTRA_GROUPS', []))   # gruppi con il contorno delle braccia del flirt
+# gruppi con il contorno delle braccia del flirt (la ricetta puo' sceglierli: due gruppi in sequenza, es. sad_in e sad,
+# devono averlo uguale o al passaggio il contorno compare o sparisce di colpo)
+CLASS_CONTOUR_GROUPS = globals().get('CLASS_CONTOUR_GROUPS', ('flirt',) + tuple(g[0] for g in globals().get('CLASS_EXTRA_GROUPS', [])))
 
 # Viste con il contorno delle braccia nel flirt (ricetta, default come le altre animazioni): un braccio piegato davanti
 # al busto nelle viste frontali senza contorno si fonde con il petto

@@ -56,7 +56,7 @@ def build_waves(events):
     waves = defaultdict(lambda: {"buys": [], "abilities": []})
     for time, event, data, rest in events:
         wave = int(num(data.get("wave", 0)))
-        if event in ("WAVE_START", "WAVE_END", "WAVE_SRC", "WAVE_ABILITY", "WAVE_ENEMIES"):
+        if event in ("WAVE_START", "WAVE_END", "WAVE_SRC", "WAVE_ABILITY", "WAVE_ENEMIES", "WAVE_PERF"):
             waves[wave][event] = data
         elif event == "BUY":
             waves[wave]["buys"].append("%s#%s@%s" % (data["item"], data["n"], data["cost"]))
@@ -89,6 +89,8 @@ def main():
         return
     events = runs[(args.run - 1) if args.run else -1]
     waves = build_waves(events)
+    start = next((d for _, e, d, _ in events if e == "RUN_START"), {})
+    print("== Partita: ondata finale %s, dati %s (due partite sono confrontabili solo con gli stessi dati)\n" % (start.get("final_wave", "?"), start.get("data", "?")))
 
     print("== Ondate (durata attiva = senza pausa; danno = sul totale effettivo; sorgenti = colpi/danno/eccesso)")
     header = ["w", "en", "act_s", "kill/s", "hp_tot", "dealt", "over%", "alive", "att", "raw", "morale-", "loy-", "income", "coins_end",
@@ -115,24 +117,39 @@ def main():
     table(header, rows)
 
     print("\n== Abilita' per ondata (usi, secondi attivi di Fischietto e Conchiglie, secondi pronte e inutilizzate, Fatica a fine ondata)")
-    header = ["w", "uses", "whistle_s", "shells_s", "full_s", "ready_s", "fatigue", "skills@start"]
+    header = ["w", "uses", "whistle_s", "whis_en_s", "whis_dmg", "shells_s", "full_s", "ready_s", "fatigue", "skills@start"]
     rows = []
     for wave in sorted(waves):
         ability = waves[wave].get("WAVE_ABILITY")
         if not ability:
             continue
-        rows.append([wave, ability.get("uses", "-"), ability.get("whistle_s"), ability.get("shells_s"), ability.get("full_s"),
+        rows.append([wave, ability.get("uses", "-"), ability.get("whistle_s"), ability.get("whistle_enemy_s", ""), ability.get("whistle_dmg", ""), ability.get("shells_s"), ability.get("full_s"),
                      ability.get("ready_s", "-"), ability.get("fatigue", ""), waves[wave].get("WAVE_START", {}).get("skills", "")])
     if rows:
         table(header, rows)
     else:
         print("(log senza dati sulle abilita')")
 
-    print("\n== Nemiche per classe (uccise / attacchi / danno grezzo)")
+    print("\n== Nemiche per classe (nate / uccise / vive a fine ondata / vita media-massima in s / attacchi / danno grezzo / moralita' e fedelta' tolte)")
     for wave in sorted(waves):
         enemies = waves[wave].get("WAVE_ENEMIES")
         if enemies:
-            print("w%-2d kills=%s attacks=%s raw=%s" % (wave, enemies.get("kills_by_class"), enemies.get("attacks_by_class"), enemies.get("raw_by_class")))
+            print("w%-2d spawned=%s kills=%s alive_end=%s life=%s attacks=%s raw=%s morale-=%s loyalty-=%s" % (
+                wave, enemies.get("spawned_by_class", "?"), enemies.get("kills_by_class"), enemies.get("alive_end", "?"),
+                enemies.get("life_by_class", "?"), enemies.get("attacks_by_class"), enemies.get("raw_by_class"),
+                enemies.get("morale_by_class", "?"), enemies.get("loyalty_by_class", "?")))
+
+    print("\n== Prestazioni per ondata (tempo di frame: nell'editor pesa di piu'; slow > 20 ms, very_slow > 34 ms; max_alive = nemiche vive nel frame peggiore)")
+    header = ["w", "frames", "avg_ms", "max_ms", "max_alive", "slow", "very_slow", "draws_max", "nodes_max"]
+    rows = []
+    for wave in sorted(waves):
+        perf = waves[wave].get("WAVE_PERF")
+        if perf:
+            rows.append([wave] + [perf.get(k, "") for k in header[1:]])
+    if rows:
+        table(header, rows)
+    else:
+        print("(log senza dati sulle prestazioni)")
 
     print("\n== Pausa dopo ogni ondata: secondi di pausa e di negozio aperto, monete spese e acquisti")
     for wave in sorted(w for w in waves if waves[w].get("WAVE_END")):

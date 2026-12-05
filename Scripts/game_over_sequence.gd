@@ -15,8 +15,8 @@ const STAGE_OFFSET = Vector2(0, 300)
 const STAGE_HALF_GAP = 90.0
 ## La sosta resta a questa distanza dai bordi dell'inquadratura
 const STAGE_MARGIN = Vector2(200, 120)
-## Passo della coppia rispetto alla `speed` della nemica (la sua camminata accelera in proporzione;
-## quella del ragazzo è disegnata per questo passo)
+## Passo della coppia rispetto alla `speed` della nemica base, uguale per ogni vincitrice (la sua camminata
+## accelera o rallenta in proporzione; quella del ragazzo è disegnata per questo passo)
 const COUPLE_PACE = 1.6
 ## Uscita in diagonale verso il basso a destra, più svelta del passo della coppia
 const EXIT_DIRECTION = Vector2(1, 1)
@@ -80,7 +80,7 @@ var _pathfinder: Pathfinder
 func play(player_body, boy_body, last_attacker, home: Vector2, view: Rect2, pathfinder: Pathfinder) -> void:
 	player = player_body
 	boy = boy_body
-	girl = last_attacker if is_instance_valid(last_attacker) and last_attacker.hp > 0 else _any_living_enemy()
+	girl = _pick_winner(last_attacker)
 	_pathfinder = pathfinder
 	player.stop_acting()
 	boy.scripted = true
@@ -96,7 +96,7 @@ func play(player_body, boy_body, last_attacker, home: Vector2, view: Rect2, path
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		if enemy != girl and enemy.hp > 0:
 			enemy.game_over_pose = enemy.enemy_class.lose_wait_anim
-	_couple_speed = girl.speed * COUPLE_PACE
+	_couple_speed = EnemyClasses.base().speed * COUPLE_PACE
 	_player_watches_boy = true
 	# Down to the stage, at once while the player walks to her beach umbrella; the kiss waits for all three
 	var stage := _stage_point(view)
@@ -316,6 +316,17 @@ func _effect_sprite(texture: Texture2D, at: Vector2) -> Sprite2D:
 	boy.get_parent().add_child(sprite)
 	sprite.global_position = at
 	return sprite
+
+## Chi ha fatto l'ultimo colpo, o una nemica viva se è già caduta. Se ci sono boss vive e l'ultima non è una boss, il ragazzo sceglie
+## a sorte (50 e 50) tra lei e una boss viva a caso
+func _pick_winner(last_attacker):
+	var attacker = last_attacker if is_instance_valid(last_attacker) and last_attacker.hp > 0 else _any_living_enemy()
+	if attacker == null or attacker.is_boss():
+		return attacker
+	var bosses = get_tree().get_nodes_in_group("enemy").filter(func(enemy): return enemy.hp > 0 and enemy.is_boss())
+	if bosses.is_empty() or randf() < 0.5:
+		return attacker
+	return bosses.pick_random()
 
 func _any_living_enemy():
 	for enemy in get_tree().get_nodes_in_group("enemy"):

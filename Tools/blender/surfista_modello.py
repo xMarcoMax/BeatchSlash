@@ -113,7 +113,8 @@ HAIR_LOCKS = surfer_hair_spec
 
 
 # ---------- tavola da surf e cavigliera ----------
-BOARD_LENGTH, BOARD_WIDTH, BOARD_THICK = 0.98, 0.27, 0.05   # unita' del rig (la tavola del concept e' circa mezza altezza del corpo)
+BOARD_LENGTH, BOARD_WIDTH, BOARD_THICK = 1.45, 0.30, 0.05   # unita' del rig: piantata arriva alla bocca, come nelle pose di reazione
+# (lunga 0,98 arrivava alla vita: non poteva farle da schermo ne' reggerle la fronte; scelta dell'utente)
 BOARD_STRIPE = 0.16                                          # mezza larghezza della striscia crema (frazione della mezza larghezza della tavola)
 BOARD_GRID = (22, 6)
 

@@ -46,6 +46,20 @@ func test_limited_price_rises_15_percent_per_level_not_per_wave() -> void:
 	item.free()
 
 
+func test_bought_item_waits_for_its_advanced_version() -> void:
+	if _in_editor():
+		return
+	var item := _item(100, 1)
+	item.successor_wave = 4
+	item.purchases = 1
+	item.wave = 3
+	assert_false(item.can_buy(1000000), "Già comprata")
+	assert_eq(item.block_text(1000000), "Versione avanzata disponibile dopo l'ondata 4")
+	item.wave = 4
+	assert_eq(item.block_text(1000000), "Hai raggiunto il livello massimo", "Dall'ondata 4 la scheda è già stata sostituita")
+	item.free()
+
+
 func test_min_wave_locks_until_the_pause_after_that_wave() -> void:
 	if _in_editor():
 		return
@@ -101,8 +115,8 @@ func test_catalog_loads_with_the_new_columns() -> void:
 	var file := FileAccess.open("res://Files/item_list.csv", FileAccess.READ)
 	assert_true(file != null, "Il catalogo deve esistere")
 	var header := file.get_csv_line(";")
-	assert_eq(header.size(), 20, "Il catalogo ha 20 colonne")
-	assert_eq(header.slice(12), PackedStringArray(["min_wave", "every", "cooldown", "per_waves", "group", "early_bonus", "full_from_wave", "requires"]))
+	assert_eq(header.size(), 21, "Il catalogo ha 21 colonne")
+	assert_eq(header.slice(12), PackedStringArray(["min_wave", "every", "cooldown", "per_waves", "group", "early_bonus", "full_from_wave", "requires", "replaces"]))
 
 
 # Righe del catalogo per id: colonne id, price (8 prima del cambio di colonna: indici letti dall'intestazione)
@@ -273,10 +287,12 @@ func test_weapon_items_in_the_catalog() -> void:
 	var expected := {
 		"continuous_fire": ["Throw", "continuous_fire", 6, 250, 1, ""],
 		"ball_damage": ["Throw", "ball_damage", 4, 120, 5, ""],
-		"throw_speed": ["Throw", "throw_speed", 6, 120, 2, ""],
-		"melee_unlock": ["Melee", "melee_unlock", 10, 450, 1, ""],
+		"throw_speed": ["Throw", "throw_speed", 2, 120, 1, ""],
+		"throw_speed_2": ["Throw", "throw_speed", 4, 140, 1, "throw_speed"],
+		"melee_unlock": ["Melee", "melee_unlock", 10, 350, 1, ""],
 		"melee_damage": ["Melee", "melee_damage", 10, 120, 5, "melee_unlock"],
-		"melee_speed": ["Melee", "melee_speed", 10, 120, 2, "melee_unlock"],
+		"melee_speed": ["Melee", "melee_speed", 10, 120, 1, "melee_unlock"],
+		"melee_speed_2": ["Melee", "melee_speed", 15, 140, 1, "melee_speed"],
 		"continuous_melee": ["Melee", "continuous_melee", 10, 250, 1, "melee_unlock"],
 	}
 	for id: String in expected:
@@ -289,6 +305,7 @@ func test_weapon_items_in_the_catalog() -> void:
 		assert_eq(int(row["price"]), want[3], "Prezzo di " + id)
 		assert_eq(int(row["max_purchases"]), want[4], "Acquisti massimi di " + id)
 		assert_eq(row["requires"], want[5], "Oggetto richiesto da " + id)
+		assert_eq(row["replaces"], want[5] if id.ends_with("_2") else "", "Scheda sostituita da " + id)
 	assert_eq(rows["ball_damage"]["name"], "Sacchetto Umido")
 	assert_eq(rows["melee_damage"]["name"], "Racchettone in Carbonio")
 	assert_eq(rows["melee_speed"]["name"], "Lezioni di Rovescio")

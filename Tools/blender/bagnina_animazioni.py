@@ -277,3 +277,75 @@ def class_fall_extra(i):
         (u, h, _), rot = fall_keys(g['keys'], i)
         lx, ly = g['land']
         place(names, start, root, c0, (u*(lx - c0.x), u*(ly - c0.y), 0.0), rot, min_z=SAND_Z + h*(low0 - SAND_Z))
+
+
+# ---------- pose di reazione: rossore (blush) e tristezza (sad) ----------
+# Angoli (upper_arm X, Z; forearm X, Z) cercati con arm_search.py:search_pose sulla posa del corpo (errore 0,2-1 cm);
+# interpolazioni fra pose del braccio sul percorso di rotazione piu' breve (quaternioni, pose_keys.slerp_euler).
+exec(open(os.path.join(os.path.expanduser('~'), '.agent-knowledge', 'game-tools', 'scripts', 'blender', 'pose_keys.py'),
+          encoding='utf-8').read().split("if __name__")[0])
+
+
+def _arm4(P, side, a, b=None, u=0.0):
+    b = b or a
+    for bone, ea, eb in (('upper_arm.', (a[0], 0, a[1]), (b[0], 0, b[1])), ('forearm.', (a[2], 0, a[3]), (b[2], 0, b[3]))):
+        P[bone + side].rotation_euler = tuple(R(v) for v in slerp_euler(ea, eb, u))
+
+
+# blush: imbarazzo con un velo d'orgoglio; le due mani torcono la punta della treccia davanti al petto (lato destro),
+# gomiti al corpo, testa inclinata in basso, ogni tanto uno sguardo altrove
+class_blush_frames, class_blush_fps = 16, 8
+BRAID_R = (-30, -70, -110, -40)       # mano destra sulla treccia (1 cm)
+BRAID_L = (-100, -90, -40, 20)        # mano sinistra sulla treccia, poco piu' in basso (0,7 cm)
+
+
+def class_blush(t):
+    P = pb(); p = (t/(2*math.pi)) % 1.0; s = math.sin(2*math.pi*p); feet = _feet()
+    twist = math.sin(2*math.pi*2*p)                                   # due torsioni della treccia per ciclo
+    away = math.sin(math.pi*_smooth(min(1.0, max(0.0, (p - 0.55)/0.3))))   # uno sguardo altrove nella seconda meta'
+    P['hips'].location = (0.02 + 0.006*s, -0.015, 0)
+    P['hips'].rotation_euler = (R(2), 0, R(-5 + s))
+    P['spine'].rotation_euler = (R(4), 0, 0); P['chest'].rotation_euler = (R(3), 0, 0)             # spalle raccolte
+    P['head'].rotation_euler = (R(6 - 2*away), 0, R(-8 + 9*away))
+    P['thigh.L'].rotation_euler = (R(-4), 0, R(-2)); P['thigh.R'].rotation_euler = (R(-6), 0, R(3))   # ginocchia vicine
+    P['shin.L'].rotation_euler = (R(12), 0, 0); P['shin.R'].rotation_euler = (R(16), 0, 0)
+    pin_feet(feet)
+    _arm4(P, 'R', (BRAID_R[0], BRAID_R[1], BRAID_R[2], BRAID_R[3] + 12*twist))
+    _arm4(P, 'L', (BRAID_L[0], BRAID_L[1], BRAID_L[2], BRAID_L[3] - 12*twist))
+    P['hair'].rotation_euler = (R(3), R(2*s), 0)
+
+
+# sad: in piedi, spalle cadenti, guarda il fischietto e ci gioca con entrambe le mani come girandosi i pollici
+# (indicazione dell'utente): le mani salgono e scendono in controfase attorno al fischietto, che tenuto fra le mani si
+# solleva e si porta avanti (blocco rigido, la catenina resta al collo) e si inclina appena; un sospiro per ciclo
+class_sad_frames, class_sad_fps = 16, 8
+FIDDLE_R = ((-60, 70, -105, 50), (-63, 65, -125, 80))      # mano destra su e giu' (0,4 e 0,6 cm)
+FIDDLE_L = ((-60, -60, -70, 100), (-57, -45, -45, 90))     # mano sinistra su e giu' (0,2 e 0,7 cm)
+WHISTLE_HELD = (0.0, -0.05, 0.02)     # il fischietto tenuto: 5 cm avanti e 2 cm su rispetto al petto (~1 pixel: la catenina resta attaccata)
+
+
+def _hold_whistle(tilt_deg):
+    from mathutils import Matrix
+    bpy.context.view_layer.update()
+    for name in ('Whistle',):
+        ob = bpy.data.objects[name]
+        M = ob.matrix_world.copy(); c = M.translation.copy()
+        rot = Matrix.Translation(c) @ Matrix.Rotation(R(tilt_deg), 4, 'X') @ Matrix.Translation(-c)
+        ob.matrix_world = Matrix.Translation(Vector(WHISTLE_HELD)) @ rot @ M
+
+
+def class_sad(t):
+    P = pb(); p = (t/(2*math.pi)) % 1.0; feet = _feet()
+    a = 2*math.pi*2*p                                   # due giri dei pollici per ciclo
+    sigh = math.sin(math.pi*_smooth(min(1.0, max(0.0, (p - 0.6)/0.35))))
+    P['hips'].location = (0.02, -0.015, 0)
+    P['hips'].rotation_euler = (R(2), 0, R(-4))
+    P['spine'].rotation_euler = (R(5), 0, 0); P['chest'].rotation_euler = (R(5 - 3*sigh), 0, 0)
+    P['head'].rotation_euler = (R(10 - 2*sigh), 0, R(-5))       # china verso il fischietto, il viso resta visibile dall'alto
+    P['thigh.L'].rotation_euler = (R(-4), 0, R(-5)); P['thigh.R'].rotation_euler = (R(-2), 0, R(7))
+    P['shin.L'].rotation_euler = (R(14), 0, 0); P['shin.R'].rotation_euler = (R(8), 0, 0)
+    pin_feet(feet)
+    _arm4(P, 'R', FIDDLE_R[0], FIDDLE_R[1], (1 - math.sin(a))/2)
+    _arm4(P, 'L', FIDDLE_L[0], FIDDLE_L[1], (1 + math.sin(a))/2)
+    P['hair'].rotation_euler = (R(4 - sigh), 0, 0)
+    _hold_whistle(8*math.cos(a))

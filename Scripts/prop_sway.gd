@@ -10,6 +10,8 @@ const SHADER = preload("res://Assets/Shaders/wind_sway.gdshader")
 @export var crown_from := 0.55    # da che quota dello sprite (0 piedi, 1 cima) si muove la parte alta
 
 func _ready():
+	# Movimento spento: i props restano fermi (con il materiale della scena) finché non si rifanno le animazioni (Docs/PIANO_PROPS_PROTEZIONI_ONDATE.md §1)
+	return
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	mat.set_shader_parameter("amplitude", amplitude)

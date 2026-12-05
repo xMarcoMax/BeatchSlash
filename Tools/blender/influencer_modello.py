@@ -273,3 +273,7 @@ def class_fall_frames():
         {'hips': (-89, 0, 8), 'head': (-2, 0, 22), **brow, 'thigh.L': (2, 0, -6), 'shin.L': (4, 0, 0), 'thigh.R': (-12, 0, 8), 'shin.R': (24, 0, 0),
          **phone(60)},                                                                                                               # svenuta, ginocchio appena piegato
     ]
+
+
+# pose di reazione (blush, sad)
+exec(open(os.path.join(BLEND_DIR, 'influencer_animazioni.py'), encoding='utf-8').read())

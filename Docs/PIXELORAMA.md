@@ -30,6 +30,7 @@ Come si usa Pixelorama via MCP in questo progetto: installazione, metodo di dise
 | `notice_icon.pxo`, `notice_icon.json` | Icona di avviso del tab Premi (16×16: cerchio rosso con punto esclamativo bianco, palette contorno #3a1418, base #e8283c, luce #ff6a78, ombra #a8243f, punto #fff6e8, luce in alto a sinistra); la ricetta `notice_icon.json` (maschera di contorno per riga, glifo, palette) passa allo script generico `game-tools/scripts/pixelorama/round_icon_grid.py`, che stampa la griglia per `draw_pixels` (con una soglia sulla distanza a 16 px il cerchio veniva a punte). Esportata a scala 1 in `Assets/Icons/reward_notice.png`. |
 | `props.pxo` (rocce) | Le rocce (`rock_*`) si ombreggiano per pixel dalla normale di un ellissoide (luce in alto a sinistra) con un piccolo scarto per faccia: prima il tono veniva dal seme della faccia e le facce scure diventavano grandi rettangoli viola. Si rigenera con `props_gen.py` in una cartella temporanea, si copiano nell'atlante esistente solo le regioni delle rocce (il resto resta com'era) e si passa da Pixelorama (`open_file`, `save_project` su `props.pxo`, `export_png`): l'export cambia solo il canale rosso dell'ombra (57 invece di 58). |
 | `boyfriend.pxo` | Ritocco a mano di un modello del ragazzo ormai superato: non usarlo come base. |
+| `surfista_dita.json` | Ricetta del passaggio delle dita sulla tavola della Surfista (`held_object_fingers.py --recipe`): colori, righe, polsi per cella (§15). |
 
 ## 5. Errori incontrati
 
@@ -81,6 +82,15 @@ Aggiornamento 18/11/2026: atlante 9×7 (righe 5-6 = sabbia extra, 22 varianti to
 ## 12. Presa del telefono dell'Influencer (passaggio ripetibile)
 
 Ritocco di pixel su tutte le celle dell'atlante (`Assets/Characters/Enemy/enemy_influencer_spritesheet.png`): dove la pelle della mano tocca il telefono rosa, le dita coprono un pixel del bordo, così il telefono sembra stretto in mano e non sospeso o incollato sopra la mano. Su circa 400 celle si fa con lo script generico `game-tools/scripts/pixelorama/held_object_grip.py`, rieseguito dopo ogni build sull'atlante non ritoccato (procedura in `Docs/BLENDER.md` §17); Pixelorama resta per controllare e per ritocchi puntuali a mano su singoli fotogrammi.
+
+## 15. Dita sulla tavola della Surfista (passaggio ripetibile)
+
+Nella camminata, nell'idle e nei primi fotogrammi di `plant` e `sad_in` la Surfista porta la tavola sotto il braccio, appoggiata sul bordo. Uscita da Blender, la mano sta sopra il bordo superiore e sembra appoggiata; una persona la regge con le dita che scendono sulla faccia della tavola. Non si rifà il modello per pochi pixel (regola dell'utente): lo script generico `game-tools/scripts/pixelorama/held_object_fingers.py` prolunga in giù di 2-3 pixel la pelle della mano dove tocca il bordo della tavola, solo vicino al polso destro.
+
+- **Ricetta:** `Tools/pixelorama/surfista_dita.json` (atlante, colori della tavola `1fc4b8 62e0d2 f1ead2`, pelle `e3874f c06738 ffa063`, lunghezza 3, larghezza massima 4, raggio 5, righe e fotogrammi, posizione del polso per ogni cella). Comando, dalla cartella del progetto: `python <game-tools>/scripts/pixelorama/held_object_fingers.py --recipe Tools/pixelorama/surfista_dita.json`.
+- **Quando:** subito dopo ogni build che rifà `walk`, `idle`, `plant` o `sad_in` della Surfista, **una volta sola** (non è idempotente: a ogni giro le dita si allungano). Se la build rifà solo alcuni di quei gruppi, gli altri sono copiati dall'atlante già ritoccato: lasciare in `cells` solo le righe dei gruppi rifatti.
+- **Polsi:** `anchors` = testa dell'osso `hand.R` proiettata in pixel di cella, da `classi_pipeline.bone_anchor_offsets(fn, fotogramma, fotogrammi, bone='hand.R', point='head')` (x/4 + 32, y/4 + 35). Vanno ricalcolati se cambiano le pose di quei gruppi.
+- **Escluse:** le viste nord e sud (tavola di taglio, uno o due pixel: le dita sembravano una sbavatura), le diagonali in basso (la mano sta sopra le gambe: le dita sembravano la gamba vista attraverso la tavola, errore visto dall'utente) e le gambe nelle altre viste: senza il filtro sul polso, cosce e piedi sopra la tavola facevano strisce di pelle nelle viste diagonali (errore visto dall'utente).
 
 ## 7. Scia del Racchettone: non in Pixelorama
 

@@ -15,9 +15,9 @@ func test_limit_grows_with_the_waves_up_to_the_cap() -> void:
 	assert_eq(formulas.max_alive(8), 8)
 	assert_eq(formulas.max_alive(24), 12)
 	assert_eq(formulas.max_alive(99), 12)
-	# due boss (ondate 20, 25...): il limite scende di 3
-	assert_eq(formulas.max_alive(20), 8)
-	assert_eq(formulas.max_alive(25), 9)
+	# le boss non contano: nelle ondate con due boss (20, 25...) il limite è lo stesso delle altre
+	assert_eq(formulas.max_alive(20), 11)
+	assert_eq(formulas.max_alive(25), 12)
 	assert_eq(formulas.max_alive(21), 11)
 	formulas.free()
 

@@ -5,7 +5,9 @@ extends Node
 # Si adatta a ogni test: aggiungere o togliere eventi qui (un handler per segnale, tutto con _log()). Se per un test serve strumentare
 # il codice di gioco (un segnale nuovo, una chiamata a PlaytestLog), l'istanza nel codice di gioco si toglie a test finito; questo file resta.
 # Eventi: RUN_START, WAVE_START, HIT (con sorgente), KILL, ATTACK, HEALTH, BUY, ABILITY, EXPIRED, WAVE_END + WAVE_SRC, WAVE_ABILITY e
-# WAVE_ENEMIES (righe di dettaglio della stessa ondata), GAME_OVER, VICTORY, RUN_PURCHASES, RUN_LEFT. I lanci non hanno una riga: sono contati.
+# WAVE_ENEMIES e WAVE_PERF (righe di dettaglio della stessa ondata), GAME_OVER, VICTORY, RUN_PURCHASES, RUN_LEFT. I lanci non hanno una riga: sono contati.
+# WAVE_ENEMIES: nate, vive a fine ondata, durata di vita (media/massima) e moralità/fedeltà tolte per classe. WAVE_PERF: tempo di frame (da leggere
+# sapendo che nell'editor pesa di più). RUN_START: impronta dei dati di bilanciamento (due partite sono confrontabili solo se coincide).
 
 const LOG_PATH := "user://playtest_log.txt"
 
@@ -30,6 +32,8 @@ var _last_src := {}        # id istanza della nemica -> sorgente dell'ultimo dan
 var _player_node = null
 var _melee_on := false
 var _melee_progress := 0.0
+var _born := {}            # id istanza della nemica -> secondo (dall'inizio della partita) in cui l'abbiamo vista nascere
+var _last_att_cls := "?"    # classe dell'ultimo attacco registrato: il calo di moralità/fedeltà che segue è suo
 
 
 func _ready() -> void:
@@ -102,6 +106,8 @@ func _track(delta: float) -> void:
 		if not _seen.has(id):
 			_seen[id] = true
 			_w["hp_total"] += enemy.get_max_health()
+			_w["spawn_cls"][enemy.enemy_class.id] = _w["spawn_cls"].get(enemy.enemy_class.id, 0) + 1
+			_born[id] = _now()
 		if enemy.hp > 0:
 			alive += 1
 			if enemy.is_attacking:
@@ -110,6 +116,19 @@ func _track(delta: float) -> void:
 	_w["attackers_peak"] = maxi(_w["attackers_peak"], attackers)
 	if Global.whistle_left > 0.0:
 		_w["whistle_s"] += delta
+		_w["whistle_es"] += delta * alive
+	# tempo di frame (esclusi pausa, negozio e scenetta, già usciti sopra)
+	_w["frames"] += 1
+	_w["ft_sum"] += delta
+	if delta > _w["ft_max"]:
+		_w["ft_max"] = delta
+		_w["ft_alive"] = alive
+	if delta > 0.02:
+		_w["slow"] += 1
+	if delta > 0.034:
+		_w["very_slow"] += 1
+	_w["draws_max"] = maxi(_w["draws_max"], int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+	_w["nodes_max"] = maxi(_w["nodes_max"], int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)))
 	var abilities = _abilities()
 	if abilities != null:
 		if abilities.shells_left() > 0.0:
@@ -159,6 +178,35 @@ func _kv(counts: Dictionary, format := "%d") -> String:
 	return ",".join(parts) if not parts.is_empty() else "-"
 
 
+# "classe:media/massima" dei secondi di vita delle nemiche sconfitte, per classe
+func _life_text() -> String:
+	var parts := []
+	for cls in _w["life_cls"]:
+		var e: Array = _w["life_cls"][cls]
+		parts.append("%s:%.1f/%.1f" % [cls, e[1] / maxf(e[0], 1), e[2]])
+	return ",".join(parts) if not parts.is_empty() else "-"
+
+
+# classi delle nemiche vive adesso, "classe:n"
+func _alive_by_class() -> Dictionary:
+	var counts := {}
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if is_instance_valid(enemy) and enemy.hp > 0:
+			var cls: String = enemy.enemy_class.id
+			counts[cls] = counts.get(cls, 0) + 1
+	return counts
+
+
+# impronta breve dei file di bilanciamento: due partite sono confrontabili solo se coincide
+func _data_hash() -> String:
+	var files := {"classes": "res://Files/enemy_classes.csv", "items": "res://Files/item_list.csv", "abilities": "res://Files/abilities.csv",
+		"levels": "res://Files/ability_levels.csv", "mix": "res://Files/wave_mix.csv", "formulas": "res://Scripts/Autoload/Formulas.gd"}
+	var parts := []
+	for key in files:
+		parts.append("%s:%s" % [key, FileAccess.get_md5(files[key]).substr(0, 6)])
+	return ",".join(parts)
+
+
 func _target():
 	return _level.target if _level != null else null
 
@@ -180,7 +228,9 @@ func _start_run() -> void:
 	_bought.clear()
 	_uses.clear()
 	_w = {}
-	_log("RUN_START date=%s file=%s" % [Time.get_datetime_string_from_system(), ProjectSettings.globalize_path(LOG_PATH)])
+	_born.clear()
+	_last_att_cls = "?"
+	_log("RUN_START date=%s file=%s final_wave=%d data=%s" % [Time.get_datetime_string_from_system(), ProjectSettings.globalize_path(LOG_PATH), Formulas.FINAL_WAVE, _data_hash()])
 
 
 func _wave_started() -> void:
@@ -197,7 +247,9 @@ func _wave_started() -> void:
 		"throws": 0, "burst_balls": 0, "swings": 0, "hits": 0, "dealt": 0, "raw_dealt": 0,
 		"src": {}, "kill_src": {}, "kill_cls": {}, "att_cls": {}, "att_raw": {}, "uses": {}, "ready": {},
 		"whistle_s": 0.0, "shells_s": 0.0, "full_s": 0.0, "paused_s": 0.0,
-		"hp_total": 0.0, "alive_peak": 0, "attackers_peak": 0}
+		"hp_total": 0.0, "alive_peak": 0, "attackers_peak": 0,
+		"spawn_cls": {}, "life_cls": {}, "morale_cls": {}, "loyalty_cls": {}, "whistle_es": 0.0, "whistle_dmg": 0,
+		"frames": 0, "ft_sum": 0.0, "ft_max": 0.0, "ft_alive": 0, "slow": 0, "very_slow": 0, "draws_max": 0, "nodes_max": 0}
 	var mult: float = _level.currency_multiplier
 	var player = _player()
 	var abilities = _abilities()
@@ -230,6 +282,10 @@ func _on_defeated(enemy) -> void:
 	var enemy_class: String = enemy.enemy_class.id
 	_w["kill_src"][source] = _w["kill_src"].get(source, 0) + 1
 	_w["kill_cls"][enemy_class] = _w["kill_cls"].get(enemy_class, 0) + 1
+	if _born.has(enemy.get_instance_id()):
+		var life: float = _now() - _born[enemy.get_instance_id()]
+		var entry: Array = _w["life_cls"].get(enemy_class, [0, 0.0, 0.0])
+		_w["life_cls"][enemy_class] = [entry[0] + 1, entry[1] + life, maxf(entry[2], life)]
 	_log_kill.call_deferred(enemy_class, source)  # dopo che il livello ha accreditato le monete
 
 
@@ -248,6 +304,8 @@ func _on_enemy_damaged(enemy, amount, source: String) -> void:
 	_w["hits"] += 1
 	_w["dealt"] += dealt
 	_w["raw_dealt"] += int(amount)
+	if Global.whistle_left > 0.0:
+		_w["whistle_dmg"] += dealt   # danno a nemiche ferme dal Fischietto
 	var entry: Array = _w["src"].get(source, [0, 0, 0])
 	_w["src"][source] = [entry[0] + 1, entry[1] + dealt, entry[2] + over]
 	_log("HIT wave=%d src=%s dmg=%d over=%d enemy_hp=%d" % [_wave, source, dealt, over, maxi(int(enemy.hp), 0)])
@@ -259,6 +317,7 @@ func _on_attack(damage, attacker) -> void:
 	var enemy_class := "?"
 	if attacker != null and is_instance_valid(attacker) and attacker.get("enemy_class") != null:
 		enemy_class = attacker.enemy_class.id
+	_last_att_cls = enemy_class
 	_w["attacks"] += 1
 	_w["raw"] += damage
 	_w["att_cls"][enemy_class] = _w["att_cls"].get(enemy_class, 0) + 1
@@ -291,10 +350,12 @@ func _on_health(hp, shield) -> void:
 	_shield = shield
 	if d_sh < 0:
 		_w["morale_lost"] += -d_sh
+		_w["morale_cls"][_last_att_cls] = _w["morale_cls"].get(_last_att_cls, 0) + int(-d_sh)
 	elif d_sh > 0:
 		_w["morale_back"] += d_sh
 	if d_hp < 0:
 		_w["loyalty_lost"] += -d_hp
+		_w["loyalty_cls"][_last_att_cls] = _w["loyalty_cls"].get(_last_att_cls, 0) + int(-d_hp)
 	elif d_hp > 0:
 		_w["loyalty_back"] += d_hp
 	_log("HEALTH wave=%d d_morale=%d d_loyalty=%d now %s" % [_wave, int(d_sh), int(d_hp), _state()])
@@ -350,10 +411,14 @@ func _on_wave_end(wave: int) -> void:
 	var fatigue_now := ""
 	if abilities != null:
 		fatigue_now = " fatigue=%d/%d" % [int(abilities.fatigue), int(abilities.max_fatigue)]
-	_log("WAVE_ABILITY wave=%d uses=%s whistle_s=%.1f shells_s=%.1f full_s=%.1f ready_s=%s%s" % [
-		wave, _kv(_w["uses"]), _w["whistle_s"], _w["shells_s"], _w["full_s"], _kv(ready_s, "%.1f"), fatigue_now])
-	_log("WAVE_ENEMIES wave=%d hp_total=%d alive_peak=%d attackers_peak=%d kills_by_class=%s kills_by_src=%s attacks_by_class=%s raw_by_class=%s" % [
-		wave, int(_w["hp_total"]), _w["alive_peak"], _w["attackers_peak"], _kv(_w["kill_cls"]), _kv(_w["kill_src"]), _kv(_w["att_cls"]), _kv(_w["att_raw"])])
+	_log("WAVE_ABILITY wave=%d uses=%s whistle_s=%.1f whistle_enemy_s=%.1f whistle_dmg=%d shells_s=%.1f full_s=%.1f ready_s=%s%s" % [
+		wave, _kv(_w["uses"]), _w["whistle_s"], _w["whistle_es"], _w["whistle_dmg"], _w["shells_s"], _w["full_s"], _kv(ready_s, "%.1f"), fatigue_now])
+	_log("WAVE_ENEMIES wave=%d hp_total=%d alive_peak=%d attackers_peak=%d kills_by_class=%s kills_by_src=%s attacks_by_class=%s raw_by_class=%s spawned_by_class=%s alive_end=%s life_by_class=%s morale_by_class=%s loyalty_by_class=%s" % [
+		wave, int(_w["hp_total"]), _w["alive_peak"], _w["attackers_peak"], _kv(_w["kill_cls"]), _kv(_w["kill_src"]), _kv(_w["att_cls"]), _kv(_w["att_raw"]),
+		_kv(_w["spawn_cls"]), _kv(_alive_by_class()), _life_text(), _kv(_w["morale_cls"]), _kv(_w["loyalty_cls"])])
+	var frames: int = maxi(_w["frames"], 1)
+	_log("WAVE_PERF wave=%d frames=%d avg_ms=%.1f max_ms=%.1f max_alive=%d slow=%d very_slow=%d draws_max=%d nodes_max=%d" % [
+		wave, _w["frames"], 1000.0 * _w["ft_sum"] / frames, 1000.0 * _w["ft_max"], _w["ft_alive"], _w["slow"], _w["very_slow"], _w["draws_max"], _w["nodes_max"]])
 
 
 func _on_victory() -> void:
@@ -366,11 +431,14 @@ func _on_victory() -> void:
 	_ended = true
 
 
-func _on_game_over(_last_attacker) -> void:
+func _on_game_over(last_attacker) -> void:
 	if _level == null or _ended:
 		return
-	_log("GAME_OVER wave=%d kills_wave=%d/%d defeated_total=%d points=%d coins=%d %s" % [
-		_wave, _w.get("kills", 0), _level.total_enemies, _level.defeated_total, _level.points, Global.currency, _state()])
+	var by := "?"
+	if last_attacker != null and is_instance_valid(last_attacker) and last_attacker.get("enemy_class") != null:
+		by = last_attacker.enemy_class.id
+	_log("GAME_OVER wave=%d kills_wave=%d/%d defeated_total=%d points=%d coins=%d last_attacker=%s alive=%s %s" % [
+		_wave, _w.get("kills", 0), _level.total_enemies, _level.defeated_total, _level.points, Global.currency, by, _kv(_alive_by_class()), _state()])
 	_log("RUN_PURCHASES %s" % str(_bought))
 	_log("RUN_ABILITY_USES %s" % _kv(_uses))
 	_in_wave = false

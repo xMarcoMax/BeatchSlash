@@ -222,3 +222,7 @@ def class_fall_frames():
         {'hips': (-89, 0, 0), 'head': (4, 0, 0), **legs(-5, 14, 15), **arms(-5, 20, -8), 'forward': -0.08},                                   # le gambe si distendono
         {'hips': (-89, 0, 0), 'head': (4, 0, 0), **legs(3, 14, 6), **arms(-5, 15, -5), 'forward': -0.08},                                     # distesa, braccia appena aperte
     ]
+
+
+# pose di reazione (blush, sad)
+exec(open(os.path.join(BLEND_DIR, 'pesante_animazioni.py'), encoding='utf-8').read())

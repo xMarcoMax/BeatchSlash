@@ -1,7 +1,7 @@
 @tool
 extends "res://addons/godot_ai/testing/test_suite.gd"
 
-# Catalogo delle classi di nemiche (Files/enemy_classes.csv) e scelta della classe di ogni nuova nemica (EnemyClasses.pick).
+# Catalogo delle classi di nemiche (Files/enemy_classes.csv) e composizione delle ondate (Files/wave_mix.csv, EnemyClasses.wave_counts) e scelta della classe di ogni nuova nemica (EnemyClasses.draw).
 
 const DRAWS = 2000
 
@@ -13,13 +13,13 @@ func suite_name() -> String:
 func test_catalog_has_the_decided_values() -> void:
 	var expected = {
 		"base": [100.0, 1.0, 1.0, 1.4, 18, 1],
-		"heavy": [60.0, 2.5, 2.5, 2.8, 36, 5],
-		"fast": [210.0, 0.55, 0.5, 0.7, 13, 5],
-		"influencer": [120.0, 0.6, 0.8, 2.0, 24, 7],
-		"surfer": [190.0, 1.4, 2.6, 3.6, 34, 15],
-		"milf": [110.0, 0.9, 1.4, 2.4, 34, 20],
-		"lifeguard_melee": [205.0, 1.6, 1.3, 2.0, 40, 25],
-		"lifeguard_ranged": [205.0, 1.6, 0.9, 2.5, 40, 25],
+		"heavy": [60.0, 2.5, 2.5, 2.8, 36, 6],
+		"fast": [210.0, 0.55, 0.5, 0.7, 13, 6],
+		"influencer": [120.0, 0.6, 0.8, 2.0, 24, 10],
+		"surfer": [190.0, 1.4, 2.6, 3.6, 34, 16],
+		"milf": [110.0, 0.9, 1.4, 2.4, 34, 16],
+		"lifeguard_melee": [205.0, 1.6, 1.3, 2.0, 40, 21],
+		"lifeguard_ranged": [205.0, 1.6, 0.9, 2.5, 40, 21],
 	}
 	assert_eq(EnemyClasses.all().size(), expected.size() + 2, "Numero di classi (otto righe piu' le due della boss)")
 	for id in expected:
@@ -37,7 +37,6 @@ func test_catalog_has_the_decided_values() -> void:
 	for id in ["lifeguard_melee", "lifeguard_ranged"]:
 		assert_eq(EnemyClasses.by_id(id).knockback_mult, 0.25, id + ": rinculo ridotto")
 	assert_eq(EnemyClasses.by_id("heavy").max_alive, 2, "Pesanti vive al massimo")
-	assert_true(EnemyClasses.by_id("fast").weight > EnemyClasses.by_id("heavy").weight, "Piu' Veloci che Pesanti")
 	assert_eq(EnemyClasses.by_id("influencer").attack, "kiss", "Attacco dell'Influencer")
 	assert_eq(EnemyClasses.by_id("influencer").max_alive, 3, "Influencer vive al massimo")
 
@@ -90,54 +89,91 @@ func test_class_colour_variants_are_natural() -> void:
 		assert_eq(costume_names, costume_expected, id + ": costume proprio e varianti, tutti e solo")
 
 
-func test_special_chance_rises_from_wave_5_to_wave_15() -> void:
-	assert_eq(EnemyClasses.special_chance(4), 0.0, "Ondata 4")
-	assert_true(is_equal_approx(EnemyClasses.special_chance(5), 0.3), "Ondata 5")
-	assert_true(is_equal_approx(EnemyClasses.special_chance(10), 0.4), "Ondata 10")
-	assert_true(is_equal_approx(EnemyClasses.special_chance(15), 0.5), "Ondata 15")
-	assert_true(is_equal_approx(EnemyClasses.special_chance(25), 0.5), "Ondata 25")
+func test_only_base_up_to_wave_5() -> void:
+	for wave in range(1, 6):
+		assert_eq(EnemyClasses.wave_counts(wave, 8), {"base": 8}, "Ondata %d" % wave)
 
 
-func test_only_base_before_wave_5() -> void:
-	for wave in range(1, 5):
-		assert_eq(_drawn(wave, {}, false), ["base"], "Ondata %d" % wave)
+func test_counts_always_add_up_to_the_total() -> void:
+	for wave in range(1, 31):
+		for total in [3, 7, 12, 25]:
+			var counts = EnemyClasses.wave_counts(wave, total)
+			var sum = 0
+			for column in counts:
+				assert_true(counts[column] >= 0, "Nessun conteggio negativo (ondata %d)" % wave)
+				sum += counts[column]
+			assert_eq(sum, total, "Ondata %d con %d nemiche" % [wave, total])
 
 
-func test_first_of_wave_is_always_base() -> void:
-	assert_eq(_drawn(20, {}, true), ["base"])
+func test_classes_appear_at_their_wave() -> void:
+	assert_eq(EnemyClasses.wave_counts(5, 20).get("fast", 0), 0, "Veloci prima della 6")
+	assert_true(EnemyClasses.wave_counts(6, 20).get("fast", 0) > 0, "Veloci dalla 6")
+	assert_true(EnemyClasses.wave_counts(6, 20).get("heavy", 0) > 0, "Pesanti dalla 6")
+	assert_eq(EnemyClasses.wave_counts(9, 20).get("influencer", 0), 0, "Influencer prima della 10")
+	assert_true(EnemyClasses.wave_counts(10, 20).get("influencer", 0) > 0, "Influencer dalla 10")
+	assert_eq(EnemyClasses.wave_counts(15, 20).get("surfer", 0) + EnemyClasses.wave_counts(15, 20).get("milf", 0), 0, "Surfista e MILF prima della 16")
+	assert_true(EnemyClasses.wave_counts(16, 20).get("surfer", 0) > 0 and EnemyClasses.wave_counts(16, 20).get("milf", 0) > 0, "Surfista e MILF dalla 16")
+	assert_eq(EnemyClasses.wave_counts(20, 20).get("lifeguard", 0), 0, "Bagnina prima della 21")
+	assert_true(EnemyClasses.wave_counts(21, 20).get("lifeguard", 0) > 0, "Bagnina dalla 21")
 
 
-func test_influencer_only_from_wave_7() -> void:
-	assert_false(_drawn(6, {}, false).has("influencer"), "Ondata 6")
-	assert_true(_drawn(7, {}, false).has("influencer"), "Ondata 7")
+func test_rounding_up_then_down() -> void:
+	# 7 nemiche all'ondata 6: Veloci 12% = 0,84 e Pesanti 8% = 0,56 si arrotondano per eccesso, la base prende il resto
+	assert_eq(EnemyClasses.wave_counts(6, 7), {"fast": 1, "heavy": 1, "base": 5})
+	# 10 nemiche all'ondata 16, con Surfista e MILF in gioco: Veloci 1,3 e Influencer 1,4 per difetto, Pesanti 0,9 per difetto (0), le nuove per eccesso (0,6 -> 1)
+	var counts = EnemyClasses.wave_counts(16, 10)
+	assert_eq([counts.get("fast", 0), counts.get("heavy", 0), counts.get("influencer", 0), counts.get("surfer", 0), counts.get("milf", 0), counts.base], [1, 0, 1, 1, 1, 6])
 
 
-func test_no_third_heavy() -> void:
-	assert_false(_drawn(20, {"heavy": 2}, false).has("heavy"), "Con 2 Pesanti vive")
+func test_counts_never_go_the_wrong_way_from_one_wave_to_the_next() -> void:
+	var formulas = load("res://Scripts/Autoload/Formulas.gd").new()
+	var previous = {}
+	for wave in range(1, Formulas.FINAL_WAVE):
+		var total = formulas.calculate("enemies", wave, 3) - EnemyClasses.boss_count(wave)
+		var counts = EnemyClasses.wave_counts(wave, total, previous)
+		for id in EnemyClasses.ROUND_UP_IDS:
+			assert_true(counts.get(id, 0) >= previous.get(id, 0), "%s non cala (ondata %d)" % [id, wave])
+		for id in ["fast", "heavy", "influencer"]:
+			if wave < 16:
+				assert_true(counts.get(id, 0) >= previous.get(id, 0), "%s non cala prima delle classi forti (ondata %d)" % [id, wave])
+			elif wave > 16:
+				assert_true(counts.get(id, 0) <= previous.get(id, 0), "%s non cresce con le classi forti (ondata %d)" % [id, wave])
+		if wave >= EnemyClasses.BASE_FALLS_FROM_WAVE:
+			assert_true(counts.base <= previous.base, "La base non cresce (ondata %d)" % wave)
+		previous = counts
+	formulas.free()
 
 
-func test_no_fourth_influencer() -> void:
-	var drawn = _drawn(20, {"influencer": 3}, false)
-	assert_false(drawn.has("influencer"), "Con 3 Influencer vive")
-	assert_true(drawn.has("heavy") and drawn.has("fast"), "Le altre speciali escono ancora")
+func test_final_wave_has_only_the_strongest_classes() -> void:
+	# 24 nemiche non boss: 8 + 6 + 11 superano il totale, la più numerosa cede una (la Bagnina), e la base non c'è
+	var counts = EnemyClasses.wave_counts(Formulas.FINAL_WAVE, 24)
+	assert_eq([counts.surfer, counts.milf, counts.lifeguard, counts.base], [8, 6, 10, 0])
+	for id in ["fast", "heavy", "influencer"]:
+		assert_eq(counts.get(id, 0), 0, id + " non nasce nell'ondata finale")
 
 
-func test_fast_is_born_in_a_group_of_two_and_never_alone() -> void:
-	assert_eq(EnemyClasses.by_id("fast").min_group, 2, "La Veloce nasce a coppie")
-	assert_eq(EnemyClasses.by_id("heavy").min_group, 1)
-	assert_false(_drawn(20, {}, false, 1).has("fast"), "Con un solo posto libero non esce")
-	assert_true(_drawn(20, {}, false, 2).has("fast"), "Con due posti liberi esce")
+func test_draw_empties_the_counts_and_never_gives_a_boss() -> void:
+	var counts = EnemyClasses.wave_counts(25, 20)
+	var born = {}
+	for i in 20:
+		var entry = EnemyClasses.draw(counts, {}, 25)
+		assert_eq(entry.boss, 0, "Nessuna boss dal sorteggio")
+		born[entry.id] = born.get(entry.id, 0) + 1
+	assert_true(EnemyClasses.draw(counts, {}, 25).is_empty(), "Finite le nemiche non nasce più nessuno")
+	var expected = EnemyClasses.wave_counts(25, 20)
+	assert_eq(born.get("base", 0), expected.base, "Nascono tante basi quante previste")
+	assert_eq(born.get("surfer", 0), expected.get("surfer", 0), "Nascono tante Surfiste quante previste")
 
 
-# Classi uscite in DRAWS estrazioni, senza ripetizioni
-func _drawn(wave: int, alive: Dictionary, first: bool, slots_left := 999) -> Array:
-	var ids = []
-	for i in DRAWS:
-		var id = EnemyClasses.pick(wave, alive, first, slots_left).id
-		if not ids.has(id):
-			ids.append(id)
-	ids.sort()
-	return ids
+func test_draw_respects_max_alive_and_waits() -> void:
+	var counts = {"heavy": 3}
+	assert_true(EnemyClasses.draw(counts, {"heavy": 2}, 20).is_empty(), "Con 2 Pesanti vive non nasce la terza")
+	assert_eq(counts["heavy"], 3, "La quota non cala se non nasce nessuna")
+	counts = {"lifeguard": 3}
+	assert_true(EnemyClasses.draw(counts, {"lifeguard_melee": 2, "lifeguard_ranged": 2}, 25).is_empty(), "Le due Bagnine al limite")
+	assert_eq(EnemyClasses.draw(counts, {"lifeguard_melee": 2}, 25).id, "lifeguard_ranged", "Nasce il tipo sotto il limite")
+	counts = {"heavy": 3, "base": 1}
+	assert_eq(EnemyClasses.draw(counts, {"heavy": 2}, 20).id, "base", "Se una classe è bloccata nasce un'altra")
 
 
 func test_boss_classes_and_aura_bonuses() -> void:
@@ -145,7 +181,6 @@ func test_boss_classes_and_aura_bonuses() -> void:
 		var entry = EnemyClasses.by_id(id)
 		assert_eq(entry.boss, 1, id + " e' una boss")
 		assert_eq(entry.min_wave, 5, id + " compare dall'ondata 5")
-		assert_eq(entry.weight, 0.0, id + " non esce dal sorteggio normale")
 		assert_eq(entry.health_mult, 3.0, id + " health_mult")
 		assert_eq(entry.coins, 200, id + " coins")
 		assert_eq(entry.ability_percent_mult, 0.25, id + " subisce un quarto del danno percentuale delle abilita'")
@@ -155,7 +190,6 @@ func test_boss_classes_and_aura_bonuses() -> void:
 	assert_true(EnemyClasses.by_id("boss_ranged").attack_time > EnemyClasses.by_id("influencer").attack_time, "Un po' meno frequente dell'Influencer")
 	var seen := {}
 	for i in DRAWS:
-		assert_eq(EnemyClasses.pick(20, {}, false, 999).boss, 0, "pick non sceglie mai la boss")
 		seen[EnemyClasses.pick_boss(20).id] = true
 	assert_true(seen.has("boss_melee") and seen.has("boss_ranged"), "pick_boss sceglie entrambi i modi di attaccare")
 	assert_eq(EnemyClasses.base().aura_damage, 1.15, "Aura della base: danno")
@@ -200,6 +234,21 @@ func test_losing_animation_columns() -> void:
 		assert_eq(entry.lose_anim, "sad", id + ": perde con la delusione di sempre")
 		assert_eq(entry.lose_hold_anim, "", id + ": nessuna posa di attesa")
 		assert_eq(entry.lose_wait_anim, "", id + ": nessuno stupore")
+	# MILF: scuote la testa e porta la mano alla fronte una volta (sad_in), poi tiene la posa da diva (sad)
+	var milf = EnemyClasses.by_id("milf")
+	assert_eq([milf.lose_anim, milf.lose_hold_anim, milf.lose_wait_anim], ["sad_in", "sad", ""], "milf: delusione da diva")
+	var milf_frames: SpriteFrames = ResourceLoader.load("res://Assets/Characters/Enemy/enemy_milf_frames.tres", "SpriteFrames", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
+	for direction in ["up", "down", "right", "left", "up_right", "up_left", "down_right", "down_left"]:
+		assert_false(milf_frames.get_animation_loop("sad_in_" + direction), "sad_in della MILF non ripete")
+		assert_true(milf_frames.get_animation_loop("sad_" + direction), "sad della MILF ripete")
+	# Surfista: pianta la tavola e ci appoggia la fronte (sad_in), poi resta cosi' (sad), sempre di profilo (direzione fissa)
+	var surfer = EnemyClasses.by_id("surfer")
+	assert_eq([surfer.lose_anim, surfer.lose_hold_anim, surfer.lose_dir], ["sad_in", "sad", "up"], "surfer: fronte sulla tavola, direzione fissa")
+	var surfer_frames: SpriteFrames = ResourceLoader.load("res://Assets/Characters/Enemy/enemy_surfer_frames.tres", "SpriteFrames", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
+	assert_false(surfer_frames.get_animation_loop("sad_in_up"), "sad_in della Surfista non ripete")
+	assert_true(surfer_frames.get_animation_loop("sad_up"), "sad della Surfista ripete")
+	for id in ["base", "heavy", "fast", "influencer", "milf"]:
+		assert_eq(EnemyClasses.by_id(id).lose_dir, "", id + ": nella sconfitta guarda il ragazzo")
 	var frames: SpriteFrames = ResourceLoader.load("res://Assets/Characters/Enemy/enemy_boss_frames.tres", "SpriteFrames", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
 	for id in ["boss_melee", "boss_ranged"]:
 		var entry = EnemyClasses.by_id(id)
@@ -348,19 +397,6 @@ func test_dead_kiss_defaults() -> void:
 	enemy.animations.frame = 5
 	assert_eq(_hearts(enemy), 0, "Senza dead_kiss_frame nessun bacio")
 	enemy.get_parent().queue_free()
-
-func test_final_wave_never_gives_the_base() -> void:
-	for i in 100:
-		assert_true(EnemyClasses.pick(Formulas.FINAL_WAVE, {}, true).id != "base", "Ondata finale, anche la prima")
-
-
-func test_new_classes_unlock_at_15_20_25() -> void:
-	assert_false(_drawn(14, {}, false).has("surfer"), "Surfista prima della 15")
-	assert_true(_drawn(15, {}, false).has("surfer"), "Surfista dalla 15")
-	assert_false(_drawn(19, {}, false).has("milf"), "MILF prima della 20")
-	assert_false(_drawn(24, {}, false).any(func(id): return id.begins_with("lifeguard")), "Bagnina prima della 25")
-	assert_true(_drawn(25, {}, false).any(func(id): return id.begins_with("lifeguard")), "Bagnina dalla 25")
-
 
 func test_lifeguard_is_a_small_boss_close_or_far() -> void:
 	var melee = EnemyClasses.by_id("lifeguard_melee")

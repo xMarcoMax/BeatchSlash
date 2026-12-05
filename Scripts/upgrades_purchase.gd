@@ -162,6 +162,12 @@ func add_row(parent: VBoxContainer, key: String, items: Array, type: String) -> 
 func _update_visibility():
 	for item: Item in item_list:
 		item.visible = item.unlocked() and _requirement_met(item)
+	# Una scheda avanzata (colonna replaces) prende il posto di quella che sostituisce, appena compare
+	for item: Item in item_list:
+		if item.visible and item.data.get("replaces", "") != "":
+			for old: Item in item_list:
+				if old.data["id"] == item.data["replaces"]:
+					old.visible = false
 	for type: String in rows_by_tab:
 		var has_visible_row := false
 		for row: Dictionary in rows_by_tab[type]:
@@ -316,6 +322,7 @@ func load_item_file():
 			"early_bonus": float(columns[17]) if columns.size() > 17 else 0.0,
 			"full_from_wave": int(columns[18]) if columns.size() > 18 else 0,
 			"requires": columns[19] if columns.size() > 19 else "",
+			"replaces": columns[20] if columns.size() > 20 else "",
 		}
 		if not row_containers.has(row["category"]):
 			push_warning("item_list.csv: categoria sconosciuta '%s' per %s, riga ignorata" % [row["category"], row["id"]])
@@ -336,6 +343,12 @@ func load_item_file():
 		item.init_nodes()
 		item.setup(row, item_image, Global.currency)
 		item_list.append(item)
+	# Una scheda comprata ma sostituita da una versione avanzata non ancora sbloccata resta in grigio e dice quando arriva
+	for item: Item in item_list:
+		if item.data.get("replaces", "") != "":
+			for old: Item in item_list:
+				if old.data["id"] == item.data["replaces"]:
+					old.successor_wave = item.data["min_wave"]
 
 # Il CSV indica un file di Assets/Icons/ oppure un percorso res:// completo
 func get_image(file: String) -> Texture2D:

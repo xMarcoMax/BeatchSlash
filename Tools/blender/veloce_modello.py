@@ -178,3 +178,7 @@ def class_fall_frames():
         {'hips': (88, 0, 0), 'head': (-14, 55, 0), **legs(-3, 8, 12), **arms(-15, 5, -15), 'hair': (-25, 0, 0), 'forward': 0.1, 'lift': 0.02},          # tonfo, la coda ricade lungo la schiena (con +20 usciva dalla cella)
         {'hips': (89, 0, 0), 'head': (-12, 60, 0), **legs(-3, 8, 6), **arms(5, -5, -10), 'hair': (-25, 0, 0), 'forward': 0.1},                         # distesa, braccia lungo i fianchi
     ]
+
+
+# pose di reazione (blush, sad)
+exec(open(os.path.join(BLEND_DIR, 'veloce_animazioni.py'), encoding='utf-8').read())

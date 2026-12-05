@@ -18,7 +18,7 @@ const base_enemy_points = 10
 const COUNTDOWN_TICKS = 5
 # Un'ondata con più nemiche di così le fa nascere una alla volta, a un intervallo che scende con le ondate (Formulas.spawn_interval); fino a SPAWN_STAGGER_ABOVE nascono tutte insieme
 const SPAWN_STAGGER_ABOVE = 4
-# A boss is born as the second enemy of every EnemyClasses.BOSS_EVERY-th wave (two bosses, the second and third enemies, from EnemyClasses.DOUBLE_BOSS_FROM; counted in the wave's enemies); when she falls the boyfriend's bars
+# A boss is born as the second enemy of every EnemyClasses.BOSS_EVERY-th wave (two bosses, the second and third enemies, from EnemyClasses.DOUBLE_BOSS_FROM; counted in the wave's enemies, not in the on-screen limit); when she falls the boyfriend's bars
 # and the player's Fatigue are refilled by this share
 const BOSS_RESTORE = 0.25
 # Seconds between the last fallen enemy of the final wave and the victory panel (the time of the bonus popup)
@@ -35,6 +35,8 @@ var defeated_level = 0
 var spawn_number
 var spawn_wait = 0.0        # secondi che mancano alla prossima nascita (solo nelle ondate scaglionate)
 var remain
+var wave_counts: Dictionary = {}   # nemiche non boss ancora da far nascere, per classe (vedi _plan_wave)
+var planned_counts: Dictionary = {}   # il piano completo dell'ondata in corso: dà il minimo per classe a quello dell'ondata dopo
 
 var points = 0
 var point_multiplier
@@ -160,23 +162,28 @@ func update_timer_text():
 	next_wave.text = "[center]Prossima ondata tra: [color=#ffcc47]%d[/color][/center]" % seconds
 
 func spawn_enemy():
-	if spawn_number > 0 and spawn_wait <= 0.0 and _alive_count() < Formulas.max_alive(wave):
-		#The first enemy of every wave is a base enemy with the colours of the concept (purple hair, green bikini)
-		var first_of_wave = spawn_number == total_enemies
-		var enemy_class = EnemyClasses.pick(wave, _alive_by_class(), first_of_wave, spawn_number)
-		if spawn_number >= total_enemies - EnemyClasses.boss_count(wave) and spawn_number < total_enemies:
-			enemy_class = EnemyClasses.pick_boss(wave)
-		#A class with min_group > 1 (the fast one) is born all together, never alone
-		for i in enemy_class.min_group:
-			_spawn_one(enemy_class, first_of_wave)
-		if total_enemies > SPAWN_STAGGER_ABOVE:
-			spawn_wait = Formulas.spawn_interval(wave)
+	if spawn_number <= 0 or spawn_wait > 0.0:
+		return
+	var boss_slot = spawn_number >= total_enemies - EnemyClasses.boss_count(wave) and spawn_number < total_enemies
+	var enemy_class: Dictionary
+	if boss_slot:
+		#The bosses never count for the on-screen limit: they are born even when it is reached
+		enemy_class = EnemyClasses.pick_boss(wave)
+	else:
+		if _alive_count() >= Formulas.max_alive(wave):
+			return
+		enemy_class = EnemyClasses.draw(wave_counts, _alive_by_class(), wave)
+		if enemy_class.is_empty():
+			return
+	_spawn_one(enemy_class, spawn_number == total_enemies)
+	if total_enemies > SPAWN_STAGGER_ABOVE:
+		spawn_wait = Formulas.spawn_interval(wave)
 
 func _spawn_one(enemy_class: Dictionary, first_of_wave: bool):
 	var spawn_point = spawn_area.calculate_spawn_point()
 	var spawn = enemy.instantiate()
 	spawn.position = to_local(spawn_point)
-	if first_of_wave and wave != Formulas.FINAL_WAVE:
+	if first_of_wave and enemy_class.id == EnemyClasses.BASE_ID:
 		spawn.look = EnemyPalette.original()
 	add_child(spawn)
 	spawn.pathfinder = pathfinder
@@ -187,11 +194,12 @@ func _spawn_one(enemy_class: Dictionary, first_of_wave: bool):
 	)
 	spawn_number -= 1
 
-#Living enemies in the field, for the on-screen limit (Formulas.max_alive): a pair of fast ones may exceed it by one
+#Living enemies in the field that count for the on-screen limit (Formulas.max_alive): the bosses do not
 func _alive_count() -> int:
 	var total = 0
-	for count in _alive_by_class().values():
-		total += count
+	for other in get_tree().get_nodes_in_group("enemy"):
+		if other.hp > 0 and not other.is_boss():
+			total += 1
 	return total
 
 #Living enemies per class id (EnemyClasses), for the max_alive limit
@@ -245,6 +253,11 @@ func _show_game_over():
 	get_tree().paused = true
 
 
+#Enemies still to be born per class (EnemyClasses.wave_counts), worked out from Files/wave_mix.csv as the wave starts; the bosses are not in it
+func _plan_wave():
+	planned_counts = EnemyClasses.wave_counts(wave, total_enemies - EnemyClasses.boss_count(wave), planned_counts)
+	wave_counts = planned_counts.duplicate()
+
 func set_next_wave():
 	wave += 1
 	hud.set_wave(wave)
@@ -252,6 +265,7 @@ func set_next_wave():
 	remain = total_enemies
 	hud.set_remain(remain)
 	spawn_number = total_enemies
+	_plan_wave()
 	defeated_level = 0
 	wave_currency = 0
 	wave_boss_defeated = false
@@ -279,6 +293,7 @@ func set_variables():
 	total_enemies = base_enemy_number
 	spawn_number = base_enemy_number
 	remain = base_enemy_number
+	_plan_wave()
 	point_multiplier = 1
 	currency_multiplier = 1.0
 	Global.currency = 0

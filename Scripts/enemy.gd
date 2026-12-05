@@ -443,6 +443,9 @@ func update_animation(delta):
 		animations.speed_scale = 1.0
 		var direction = Formulas.direction_name(to_target)
 		var pose = game_over_pose if game_over_pose != "" else "idle"
+		# A class with a fixed losing direction (lose_dir) does not follow the boyfriend while it plays its losing groups
+		if enemy_class.get("lose_dir", "") != "" and pose in [enemy_class.lose_anim, enemy_class.lose_hold_anim]:
+			direction = enemy_class.lose_dir
 		if pose == enemy_class.lose_anim and enemy_class.lose_hold_anim != "":
 			_lose_time += delta
 			var frames = animations.sprite_frames
@@ -528,7 +531,7 @@ static func _placeholder_frames_from(source: SpriteFrames) -> SpriteFrames:
 			frames.add_frame(anim, PLACEHOLDER_TEXTURE, source.get_frame_duration(anim, i))
 	return frames
 
-#Damage with a white flash, a small push away from the hit and a short stun (no stun while flirting, so the attack is not cancelled).
+#Damage with a white flash, a small push away from the hit and a short stun (no stun while flirting, so the attack is not cancelled; a boss is never stunned).
 #`push` scales the push of the weapon: 1 = the full HIT_KNOCKBACK (melee), less for the light sand ball
 func take_damage(amount, from_direction = Vector2.ZERO, push := 1.0, source := ""):
 	if hp <= 0:
@@ -543,7 +546,7 @@ func take_damage(amount, from_direction = Vector2.ZERO, push := 1.0, source := "
 	knockback = from_direction.normalized() * HIT_KNOCKBACK * enemy_class.knockback_mult * push
 	if hp <= 0:
 		dead()
-	elif not is_attacking:
+	elif not is_attacking and not is_boss():
 		stun_left = HIT_STUN_TIME
 
 #Fall on the sand facing the direction she was looking at, then puff away after `dead_linger` of her class (DEAD_LINGER_TIME by default)

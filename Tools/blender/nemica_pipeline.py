@@ -180,9 +180,11 @@ def build_enemy_steps(only=None):
     bpy.data.objects["SandBall"].hide_render = True
     sheet = np.zeros((len(GROUPS)*8*SIZE, max(g[2] for g in GROUPS)*SIZE, 4))
     if only is not None:
-        old = grab(os.path.join(PROJ, SHEET_NAME)); sheet[:old.shape[0], :old.shape[1]] = old
+        # l'atlante vecchio puo' essere piu' largo o alto (un gruppo con meno fotogrammi): si copia solo cio' che ci sta
+        old = grab(os.path.join(PROJ, SHEET_NAME))[:sheet.shape[0], :sheet.shape[1]]; sheet[:old.shape[0], :old.shape[1]] = old
     for g, (name, fn, n, _, _) in enumerate(GROUPS):
         if only is not None and name not in only: continue
+        sheet[g*8*SIZE:(g+1)*8*SIZE] = 0     # righe del gruppo pulite: niente celle vecchie oltre i nuovi fotogrammi
         BLUSH = name == 'blush'
         for f in range(n):
             out = render_pose(fn if fn else (lambda t, f=f: fall(f)), f/n*2*math.pi, yaws=DIR8)

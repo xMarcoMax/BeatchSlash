@@ -13,7 +13,7 @@ const PRICE_ROUNDING := 5
 const GRAYSCALE_SHADER := preload("res://Assets/Shaders/icon_grayscale.gdshader")
 
 # Riga del CSV: id, name, description, bonus, order, category, sub_category, price, max_purchases, effect, duration,
-# min_wave, every, cooldown, per_waves, group, early_bonus, full_from_wave, requires
+# min_wave, every, cooldown, per_waves, group, early_bonus, full_from_wave, requires, replaces
 var data: Dictionary = {}
 var purchases := 0
 # Impostato dal negozio: l'effetto sarebbe nullo o sprecato ora (barra già piena, ripristino più grande di quanto manca);
@@ -35,6 +35,8 @@ var wave := 0
 var bought_wave := -1
 # Falso finché non è stato acquistato l'oggetto indicato nella colonna requires (lo imposta il negozio; la scheda è nascosta)
 var requirement_met := true
+# Ondata di sblocco della versione avanzata che sostituirà questa scheda (colonna replaces dell'altra); 0 = nessuna. La imposta il negozio
+var successor_wave := 0
 
 var item_name: Label
 var item_image: TextureRect
@@ -106,8 +108,14 @@ func lock_text() -> String:
 		return ("Premio disponibile tra %d %s" if reward else "Acquistabile tra %d %s") % [wait, "ondata" if wait == 1 else "ondate"]
 	return ""
 
+# Comprata, ma la versione avanzata che prenderà il suo posto non è ancora sbloccata
+func _awaiting_successor() -> bool:
+	return is_maxed() and wave < successor_wave
+
 # Motivo per cui ora non si può comprare, per il tooltip (stesso ordine di can_buy); vuoto se si può
 func block_text(currency: int) -> String:
+	if _awaiting_successor():
+		return "Versione avanzata disponibile dopo l'ondata %d" % successor_wave
 	if is_maxed():
 		return "Hai raggiunto il livello massimo"
 	if waves_left > 0:
@@ -151,7 +159,7 @@ func refresh(currency: int):
 		buy_button.text = "Max" if is_maxed() else ("Premio" if data["price"] == 0 else "%d¢" % price())
 	buy_button.disabled = not can_buy(currency)
 	# Premi e oggetti con attese (Gelato Fondente): se non sono disponibili (non per le sole monete) l'icona è in grigio
-	var unavailable: bool = (data.get("per_waves", 0) > 0 or data.get("cooldown", 0) > 0) and (is_maxed() or waves_left > 0 or useless or lock_text() != "")
+	var unavailable: bool = _awaiting_successor() or (data.get("per_waves", 0) > 0 or data.get("cooldown", 0) > 0) and (is_maxed() or waves_left > 0 or useless or lock_text() != "")
 	if unavailable and item_image.material == null:
 		item_image.material = ShaderMaterial.new()
 		item_image.material.shader = GRAYSCALE_SHADER

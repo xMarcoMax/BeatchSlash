@@ -22,10 +22,6 @@ Punti decisi o proposti dall'utente, **da riprendere dall'alto**. Ogni punto ha 
 - **Ondata massima per livello: 30**, schermata di vittoria provvisoria e tre nuove classi (Surfista 15, MILF 20, Bagnina 25) sono in gioco: stato e descrizioni in `Docs/PROJECT_CONTEXT.md` (sezioni 3 e 10.2). Resta da fare il vero design della schermata di vittoria.
 - **Il jingle di inizio ondata con boss** è fatto e in gioco (LMMS, stessa frase in minore e più lenta, `Assets/Sfx/wave_start_boss.wav`); l'avviso scritto d'arrivo della boss (`Scripts/boss_banner.gd`) c'è già. Esito dell'ascolto del jingle: da chiedere all'utente.
 
-## 0. Avviso d'arrivo della boss: cambiare posizione
-
-Oggi la scritta («Attenzione, sta arrivando una delle regine della spiaggia!») sta in alto, sotto la banda dell'HUD, e all'utente non piace così in alto. L'animazione (dissolvenza con piccolo «pop», 2,6 s di permanenza, dissolvenza d'uscita) va bene: spostare la scritta **verso il centro dello schermo**. Valutare insieme se serve altro (sfondo, cornice, icona). *Dove:* `Scripts/boss_banner.gd` (`TOP_MARGIN`, ancoraggi di `_label`), `Docs/CODE_MAP.md` (voce «Avviso della boss»), `Docs/PROJECT_CONTEXT.md`. Da vedere come GIF in VS Code dopo la modifica (stessa cattura del livello vero con `Engine.time_scale` basso, `Docs/GODOT.md`, sezione «Vedere un effetto disegnato dal gioco senza giocare»).
-
 ## 0d. Pose di reazione delle nemiche (`blush` e `sad`, ricostruzione in Blender)
 
 **Piano di implementazione, con lo stato dei lavori: `Docs/PIANO_POSE_REAZIONI.md`** (si aggiorna a ogni passo e si cancella a fine lavori). Qui sotto la specifica.

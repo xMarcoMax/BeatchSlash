@@ -17,7 +17,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="Beatch Slash!"
 run/main_scene="uid://cwwo0tn1cydle"
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://Assets/icon.svg"
+config/icon="res://Assets/Images/game_icon.png"
 
 [autoload]
 

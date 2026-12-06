@@ -1,5 +1,9 @@
 # GIMP per Beatch Slash! — guida operativa
 
+## Icona del gioco
+
+Il logo completo è centrato su una tela trasparente 1024×1024 e esportato in `Assets/Images/game_icon.png`. Con GIMP 3.2.8, plugin MCP 0.6.0 e server 0.9.0, l'esportazione PNG con `flatten=true` ha reso opaco il margine vuoto; creare una tela trasparente, importare il logo centrato ed esportare con `flatten=false` conserva alpha 0 agli angoli. L'icona del progetto Godot punta a questo PNG.
+
 Come si usa GIMP via MCP in questo progetto: collegamento, ruolo rispetto agli altri strumenti, file, verifiche, errori incontrati. Si aggiorna ogni volta che si impara qualcosa. Le lezioni valide in ogni progetto vanno (in forma generale) anche nella guida generica `C:\Users\stefa\.agent-knowledge\game-tools\references\gimp.md`, da leggere prima di questa. Lo stile grafico vincolante è in `Docs/PROJECT_CONTEXT.md` (sezione "Pipeline grafica e stile visivo").
 
 ## 1. Strumenti e collegamento

@@ -1,43 +1,86 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://Assets/Props/props_atlas.png" id="1_atlas"]
-[ext_resource type="Material" path="res://Assets/Shaders/ground_body.tres" id="2_body"]
-[ext_resource type="Material" path="res://Assets/Shaders/ground_shadow.tres" id="3_shadow"]
-[ext_resource type="Script" path="res://Scripts/prop_sway.gd" id="4_sway"]
+[ext_resource type="Texture2D" path="res://Assets/Props/props_wind.png" id="generated_atlas_0"]
+[ext_resource type="Texture2D" path="res://Assets/Props/props_wind.png" id="generated_static_0"]
+[ext_resource type="Material" path="res://Assets/Shaders/ground_body.tres" id="generated_body_0"]
+[ext_resource type="Material" path="res://Assets/Shaders/ground_shadow.tres" id="generated_shadow_0"]
+[ext_resource type="Script" path="res://Scripts/prop_animated_shadow.gd" id="generated_sync_0"]
+
+[ext_resource type="Script" path="res://Scripts/prop_animation_variation.gd" id="generated_variation_0"]
+
+[sub_resource type="AtlasTexture" id="generated_static_region_0"]
+atlas = ExtResource("generated_static_0")
+region = Rect2(0, 1440, 128, 96)
+
+[sub_resource type="AtlasTexture" id="generated_frame_0"]
+atlas = ExtResource("generated_atlas_0")
+region = Rect2(128, 1440, 128, 96)
+
+[sub_resource type="AtlasTexture" id="generated_frame_1"]
+atlas = ExtResource("generated_atlas_0")
+region = Rect2(256, 1440, 128, 96)
+
+[sub_resource type="AtlasTexture" id="generated_frame_2"]
+atlas = ExtResource("generated_atlas_0")
+region = Rect2(384, 1440, 128, 96)
+
+[sub_resource type="AtlasTexture" id="generated_frame_3"]
+atlas = ExtResource("generated_atlas_0")
+region = Rect2(512, 1440, 128, 96)
+
+[sub_resource type="AtlasTexture" id="generated_frame_4"]
+atlas = ExtResource("generated_atlas_0")
+region = Rect2(640, 1440, 128, 96)
+
+[sub_resource type="AtlasTexture" id="generated_frame_5"]
+atlas = ExtResource("generated_atlas_0")
+region = Rect2(768, 1440, 128, 96)
+
+[sub_resource type="AtlasTexture" id="generated_frame_6"]
+atlas = ExtResource("generated_atlas_0")
+region = Rect2(896, 1440, 128, 96)
+
+[sub_resource type="AtlasTexture" id="generated_frame_7"]
+atlas = ExtResource("generated_atlas_0")
+region = Rect2(1024, 1440, 128, 96)
+
+[sub_resource type="SpriteFrames" id="generated_animation_0"]
+animations = [{"frames": [{"duration": 1, "texture": SubResource("generated_frame_0")}, {"duration": 1, "texture": SubResource("generated_frame_1")}, {"duration": 1, "texture": SubResource("generated_frame_2")}, {"duration": 1, "texture": SubResource("generated_frame_3")}, {"duration": 1, "texture": SubResource("generated_frame_4")}, {"duration": 1, "texture": SubResource("generated_frame_5")}, {"duration": 1, "texture": SubResource("generated_frame_6")}, {"duration": 1, "texture": SubResource("generated_frame_7")}], "loop": true, "name": &"wind", "speed": 6}]
 
 [node name="bush_broad_a" type="StaticBody2D" groups=["solid_prop"]]
 collision_layer = 1
 collision_mask = 0
 metadata/_edit_group_ = true
 
-[node name="Shadow" type="Sprite2D" parent="."]
-texture_filter = 1
-z_index = -1
-z_as_relative = false
-position = Vector2(0, 52)
-scale = Vector2(4, 4)
-material = ExtResource("3_shadow")
-centered = false
-offset = Vector2(-18, -23)
-texture = ExtResource("1_atlas")
-region_enabled = true
-region_rect = Rect2(533, 161, 40, 31)
-
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture_filter = 1
-position = Vector2(0, 52)
-scale = Vector2(4, 4)
-material = ExtResource("2_body")
-centered = false
-offset = Vector2(-18, -23)
-texture = ExtResource("1_atlas")
-region_enabled = true
-region_rect = Rect2(533, 161, 40, 31)
-script = ExtResource("4_sway")
-amplitude = 0.8
-speed = 1.1
-crown_from = 0.4
-
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
 position = Vector2(0, 52)
 polygon = PackedVector2Array(-68, -36, 52, -36, 68, -24, 72, -20, 72, -12, 68, -8, 32, 4, 12, 4, -20, -4, -36, -8, -64, -28, -68, -32)
+
+[node name="Stationary" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, 52)
+scale = Vector2(4, 4)
+material = ExtResource("generated_body_0")
+centered = false
+offset = Vector2(-32, -40)
+texture = SubResource("generated_static_region_0")
+
+[node name="Sprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, 52)
+scale = Vector2(4, 4)
+material = ExtResource("generated_body_0")
+centered = false
+offset = Vector2(-32, -40)
+sprite_frames = SubResource("generated_animation_0")
+autoplay = "wind"
+script = ExtResource("generated_variation_0")
+random_start = true
+minimum_speed = 0.65
+maximum_speed = 0.8
+
+[node name="Shadow" type="AnimatedSprite2D" parent="Sprite2D"]
+z_index = -1
+z_as_relative = false
+material = ExtResource("generated_shadow_0")
+script = ExtResource("generated_sync_0")

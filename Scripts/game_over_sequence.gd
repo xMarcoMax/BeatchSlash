@@ -269,7 +269,8 @@ func _walk(body, to: Vector2, speed: float, anim: String = "walk", direct: bool 
 	if points.is_empty() or points[points.size() - 1].distance_to(to) > ARRIVE_RADIUS:
 		points.append(to)
 	# The walk cycle is drawn for the character's own pace: faster pace, faster steps
-	body.animations.speed_scale = speed / body.speed if "speed" in body else 1.0
+	var reference_speed: float = EnemyClasses.base().speed if body == girl else (body.speed if "speed" in body else speed)
+	body.animations.speed_scale = speed / reference_speed
 	_walks[body] = {"points": points, "index": 0, "speed": speed, "anim": anim, "end_facing": end_facing}
 
 ## Below the boyfriend, inside the view, so the kiss is always on screen

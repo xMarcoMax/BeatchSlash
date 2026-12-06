@@ -148,7 +148,9 @@ func refresh(currency: int):
 		var prefix := "Livello" if is_maxed() else "Prossimo livello"
 		var ability: Dictionary = data["ability"]
 		item_description.text = "%s %d/%d · %d Fatica\n%s" % [
-			prefix, level, max_count, ability["cost"], AbilityCatalog.describe(ability, level)]
+			prefix, level, max_count, AbilityCatalog.fatigue_cost(ability, level), AbilityCatalog.describe(ability, level)]
+		if data.get("id", "") == "restore":
+			item_description.text += "\nCosto: %d¢; durante la ricarica: %d¢ senza Fatica." % [AbilityCatalog.restore_coin_cost(level), AbilityCatalog.restore_coin_cost(level) + 2 * AbilityCatalog.fatigue_cost(ability, level)]
 	else:
 		item_description.text = data["description"] % roundi(effective_bonus() * 100.0) if data.get("early_bonus", 0.0) > 0.0 else data["description"]
 		if max_count > 0:

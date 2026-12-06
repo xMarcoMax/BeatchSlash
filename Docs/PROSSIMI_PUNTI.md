@@ -54,11 +54,11 @@ Oggi la scritta («Attenzione, sta arrivando una delle regine della spiaggia!»)
 
 Quadro dell'ultima partita (game over all'ondata 24): poco danno fino all'ondata 14, poi le Veloci portano la moralità a zero e la partita è tesa fino alla fine; crollo improvviso all'ondata 24 (400 punti persi in 20 secondi con fino a 16 nemiche attorno); le boss pesano poco; le abilità si comprano tardi (ondata 13) e si usano poco; l'economia regge (si spende quasi tutto a ogni pausa). Va tarato sul massimo di 30 ondate e sulle nuove classi (Surfista a 15, MILF a 20, Bagnina a 25, con valori di prima taratura in `Files/enemy_classes.csv`). Obiettivi di taratura già scritti nel contesto: moralità persa 20-40% per ondata dalla 10, fedeltà toccata verso la 20. Si parte da una nuova partita dell'utente con `PlaytestLog`.
 
-*Dove:* `Docs/PROJECT_CONTEXT.md` §10.2 («Taratura di difficoltà ed economia») e §10.3 («Bilanciamento»); partite di riferimento in `Docs/Playtests/` (`partita_2026-12-05_ondata15.txt`: persa all'ondata 15, con il sorteggio casuale delle classi e prima delle quote per ondata), `Tools/playtest/summarize.py`; `Scripts/Autoload/Formulas.gd` (crescita delle nemiche), `Files/enemy_classes.csv`, `Files/item_list.csv`, `Files/abilities.csv`.
+*Dove:* `Docs/PROJECT_CONTEXT.md` §10.2 e §10.3; log completi in `Docs/Playtests/partita_2026-12-06_153433.txt` e `partita_2026-12-05_ondata15.txt`, `Tools/playtest/summarize.py`; `Scripts/Autoload/Formulas.gd`, `Files/enemy_classes.csv`, `Files/item_list.csv`, `Files/abilities.csv`. Le due partite hanno impronte dei dati diverse: i numeri non sono direttamente confrontabili. Dopo la partita più recente, del catalogo oggetti sono cambiate solo icone e descrizioni.
 
 ## 1b. Composizione delle ondate: da tarare con una partita
 
-Il sistema a percentuali per ondata (`Files/wave_mix.csv`) è in gioco con una prima taratura, con le regole di crescita e calo descritte nella sezione 3 del contesto. Da guardare in una nuova partita con `PlaytestLog`: le quote, `BASE_FALLS_FROM_WAVE` (10) e `ROUND_UP_IDS` in `Scripts/enemy_classes.gd`.
+Il sistema a percentuali per ondata (`Files/wave_mix.csv`) è in gioco con il tetto alla Base dalla 6 alla 15 e le regole di crescita e calo descritte nella sezione 3 del contesto. Da valutare in una nuova partita con `PlaytestLog`: le quote e la difficoltà risultante.
 
 *Dove:* `Docs/PROJECT_CONTEXT.md` (sezione 3, classi di nemiche), `Docs/CODE_MAP.md` §9, `Files/wave_mix.csv`, `Scripts/enemy_classes.gd` (`wave_counts`, `draw`).
 

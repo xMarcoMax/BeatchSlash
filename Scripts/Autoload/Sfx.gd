@@ -17,8 +17,6 @@ const WHISTLE_BLOW = preload("res://Assets/Sfx/whistle_blow.wav")
 const SAND_BUCKET_TOSS = preload("res://Assets/Sfx/sand_bucket_toss.wav")
 const TOWEL_SPIN = preload("res://Assets/Sfx/towel_spin.wav")
 const TOWEL_SNAP = preload("res://Assets/Sfx/towel_snap.wav")
-const SHELL_TOSS = preload("res://Assets/Sfx/shell_toss.wav")
-const SHELL_LAND = preload("res://Assets/Sfx/shell_land_randomizer.tres")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS

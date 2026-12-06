@@ -1,0 +1,27 @@
+{
+  "catalog_path": "../pixelorama/props_animation_catalog.json",
+  "metadata_path": "../pixelorama/props_wind.json",
+  "source_dir": "../../Objects/Props",
+  "output_dir": "../../tests/animated_props_generated",
+  "overwrite": true,
+  "scene_suffix": ".tscn",
+  "fps_by_template": {"palm": 5, "young": 6, "bush": 6, "umbrella": 4},
+  "duration_by_template": {"palm": 1, "young": 1, "bush": 1, "umbrella": 1},
+  "shared": {
+    "remove_nodes": ["Sprite2D", "Shadow"],
+    "remove_resources": ["1_atlas", "2_body", "3_shadow"],
+    "names": {"static": "Stationary", "body": "Sprite2D", "shadow": "Shadow"},
+    "resources": {
+      "animated_texture": "res://Assets/Props/props_wind.png",
+      "static_texture": "res://Assets/Props/props_wind.png",
+      "body_material": "res://Assets/Shaders/ground_body.tres",
+      "shadow_material": "res://Assets/Shaders/ground_shadow.tres",
+      "shadow_sync_script": "res://Scripts/prop_animated_shadow.gd",
+      "variation_script": "res://Scripts/prop_animation_variation.gd"
+    },
+    "instance_variation": {"random_start": true, "speed_range": [0.65, 0.8]},
+    "animation_name": "wind",
+    "position": [0, 52], "scale": [4, 4],
+    "texture_filter": 1, "shadow_z": -1
+  }
+}

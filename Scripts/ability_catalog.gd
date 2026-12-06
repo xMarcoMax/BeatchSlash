@@ -70,6 +70,12 @@ static func level_at(definition: Dictionary, level: int) -> Dictionary:
 	var levels: Array = definition["levels"]
 	return levels[clampi(level - 1, 0, levels.size() - 1)]
 
+static func fatigue_cost(definition: Dictionary, level: int) -> int:
+	return int(definition["cost"]) + 5 * (maxi(level, 1) - 1)
+
+static func restore_coin_cost(level: int) -> int:
+	return 50 + 25 * (maxi(level, 1) - 1)
+
 static func slow_percent(level: Dictionary) -> int:
 	return floori(level["slow_fraction"] * 100.0)
 

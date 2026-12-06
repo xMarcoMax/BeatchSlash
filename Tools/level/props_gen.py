@@ -69,18 +69,6 @@ LAYOUT = [
 
 
 # Animati: nome del prop -> (fotogrammi di props.json con durata relativa, fps). Corpo e ombra sono due AnimatedSprite2D in sincronia.
-# Vento (Scripts/prop_sway.gd, wind_sway.gdshader) sui corpi di palme, ombrelloni aperti e cespugli: prefisso del nome -> (spostamento massimo in pixel d'arte,
-# velocita', quota da cui si muove la parte alta). Il fusto e il palo restano fermi; gli ombrelloni chiusi non si muovono.
-SWAY = {"palm_young": (0.8, 1.2, 0.3), "palm_": (1.0, 1.0, 0.58), "umbrella_open": (1.0, 0.8, 0.3), "bush_": (0.8, 1.1, 0.4)}
-
-
-def sway_of(name):
-    for prefix, params in SWAY.items():
-        if name.startswith(prefix):
-            return params
-    return None
-
-
 ANIMS = {
     "shell_crab": ([("shell_crab_0", 3), ("shell_crab_1", 1), ("shell_crab_0", 2), ("shell_crab_3", 1), ("shell_crab_0", 2), ("shell_crab_2", 1)], 3),
 }
@@ -111,9 +99,6 @@ def prop_scene(meta, name):
            '[ext_resource type="Texture2D" path="res://Assets/Props/props_atlas.png" id="1_atlas"]',
            '[ext_resource type="Material" path="res://Assets/Shaders/ground_body.tres" id="2_body"]',
            '[ext_resource type="Material" path="res://Assets/Shaders/ground_shadow.tres" id="3_shadow"]']
-    sway = None if anim else sway_of(name)
-    if sway:
-        out.append('[ext_resource type="Script" path="res://Scripts/prop_sway.gd" id="4_sway"]')
     out.append('')
     if anim:
         seq, fps = ANIMS[name]
@@ -140,8 +125,6 @@ def prop_scene(meta, name):
             out += ['sprite_frames = SubResource("SpriteFrames_prop")', 'autoplay = "default"']
         else:
             out += ['texture = ExtResource("1_atlas")', 'region_enabled = true', f"region_rect = Rect2({rx}, {ry}, {rw}, {rh})"]
-        if sway and sname == "Sprite2D":
-            out += ['script = ExtResource("4_sway")', f"amplitude = {sway[0]}", f"speed = {sway[1]}", f"crown_from = {sway[2]}"]
         out.append("")
 
     if decal:

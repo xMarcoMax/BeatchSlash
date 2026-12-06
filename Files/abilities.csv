@@ -2,4 +2,4 @@ id;group;cost;cooldown;upgrade_price;description
 towel;attack;50;12;150;Infligge alle nemiche vicine il {damage}% della salute massima.
 sand_burst;attack;50;15;150;Lancia {count} palle a ventaglio. Ognuna infligge il {damage}% della salute massima.
 whistle;support;30;20;120;Blocca per {duration} s ogni azione delle nemiche.
-shells;support;35;15;120;Rallenta per {duration} s le nemiche nella zona designata del {slow}%.
+restore;support;20;30;120;Ripristina il {damage}% di moralità, fedeltà e Fatica.

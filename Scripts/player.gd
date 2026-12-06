@@ -81,7 +81,6 @@ const MOVING_MELEE_DIAGONAL = preload("res://Assets/Characters/Player/player_dia
 const GESTURE_ATLASES := {
 	"whistle": [preload("res://Assets/Characters/Player/player_moving_whistle.png"), preload("res://Assets/Characters/Player/player_diagonals_moving_whistle.png")],
 	"sand_burst": [preload("res://Assets/Characters/Player/player_moving_sand_burst.png"), preload("res://Assets/Characters/Player/player_diagonals_moving_sand_burst.png")],
-	"shells": [preload("res://Assets/Characters/Player/player_moving_shells.png"), preload("res://Assets/Characters/Player/player_diagonals_moving_shells.png")],
 	"towel": [preload("res://Assets/Characters/Player/player_moving_towel.png"), preload("res://Assets/Characters/Player/player_diagonals_moving_towel.png")],
 }
 @onready var moving_throw_cardinal: Texture2D = moving_throw.texture
@@ -108,7 +107,6 @@ const ABILITY_TIME := 0.6
 const ABILITY_GESTURES := {
 	"whistle": {"fps": 14.0, "key_frame": 3, "hold_from": 3, "hold_to": 5, "hold_time": 0.6},
 	"sand_burst": {"fps": 14.0, "key_frame": 3},
-	"shells": {"fps": 14.0, "key_frame": 3},
 	"towel": {"fps": 14.0, "key_frame": TowelWhip.UNFOLD_TIME * TowelWhip.GESTURE_FPS},   # the effect starts when the towel is fully open
 }
 var ability_id := ""
@@ -208,8 +206,9 @@ func _tick_attack(delta: float):
 		if not _melee_sound_played and _attack_progress >= MELEE_SOUND_AT:
 			_melee_sound_played = true
 			melee_sound.play()
-		# The racket follows the mouse for the whole swing: the frame carries on in the new direction, the blade turns with it
-		_aim_at(get_global_mouse_position())
+		# Keep the swing's frame while following the player's movement.
+		if not velocity.is_zero_approx():
+			_aim_at(global_position + velocity)
 		_tick_melee()
 	elif attack_kind == "throw":
 		_release_throw()
@@ -339,7 +338,7 @@ func start_throw(mouse_position: Vector2):
 	_begin_attack("throw", mouse_position, ATTACK_FPS_LEVELS[throw_speed_level])
 	_release_throw()
 
-# Melee swing towards the mouse: a new click is ignored until the whole swing (and its wait) is over
+# A new melee click is ignored until the whole swing (and its wait) is over.
 func start_melee(mouse_position: Vector2, queue := true):
 	if Global.is_in_purchase or not has_melee or ability_id != "":
 		return
@@ -357,7 +356,10 @@ func start_melee(mouse_position: Vector2, queue := true):
 
 # Attack and gait keep their own phase when the mouse selects a different view.
 func _begin_attack(kind: String, mouse_position: Vector2, fps: float):
-	_aim_at(mouse_position)
+	if kind != "melee":
+		_aim_at(mouse_position)
+	elif not velocity.is_zero_approx():
+		_aim_at(global_position + velocity)
 	_attack_target = mouse_position
 	aim_hold = 0.0
 	_attack_progress = 0.0

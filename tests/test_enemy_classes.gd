@@ -118,8 +118,8 @@ func test_classes_appear_at_their_wave() -> void:
 
 
 func test_rounding_up_then_down() -> void:
-	# 7 nemiche all'ondata 6: Veloci 12% = 0,84 e Pesanti 8% = 0,56 si arrotondano per eccesso, la base prende il resto
-	assert_eq(EnemyClasses.wave_counts(6, 7), {"fast": 1, "heavy": 1, "base": 5})
+	# 7 nemiche all'ondata 6: la base è limitata a 3, l'eccesso va a Veloci e Pesanti
+	assert_eq(EnemyClasses.wave_counts(6, 7), {"fast": 2, "heavy": 2, "base": 3})
 	# 10 nemiche all'ondata 16, con Surfista e MILF in gioco: Veloci 1,3 e Influencer 1,4 per difetto, Pesanti 0,9 per difetto (0), le nuove per eccesso (0,6 -> 1)
 	var counts = EnemyClasses.wave_counts(16, 10)
 	assert_eq([counts.get("fast", 0), counts.get("heavy", 0), counts.get("influencer", 0), counts.get("surfer", 0), counts.get("milf", 0), counts.base], [1, 0, 1, 1, 1, 6])
@@ -131,6 +131,8 @@ func test_counts_never_go_the_wrong_way_from_one_wave_to_the_next() -> void:
 	for wave in range(1, Formulas.FINAL_WAVE):
 		var total = formulas.calculate("enemies", wave, 3) - EnemyClasses.boss_count(wave)
 		var counts = EnemyClasses.wave_counts(wave, total, previous)
+		if wave >= EnemyClasses.BASE_MAX_FROM_WAVE and wave < EnemyClasses.BASE_FALLS_FROM_WAVE:
+			assert_true(counts.base * 2 <= total, "La base non supera metà delle non boss (ondata %d)" % wave)
 		for id in EnemyClasses.ROUND_UP_IDS:
 			assert_true(counts.get(id, 0) >= previous.get(id, 0), "%s non cala (ondata %d)" % [id, wave])
 		for id in ["fast", "heavy", "influencer"]:

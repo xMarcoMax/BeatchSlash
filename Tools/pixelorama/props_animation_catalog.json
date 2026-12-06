@@ -1,0 +1,37 @@
+{
+  "module": "Tools/pixelorama/props_gen.py",
+  "preview": {"background": [244, 199, 122, 255], "scale": 6, "duration_ms": 200},
+  "defaults": {"canvas_class": "Cv", "canvas_margin": [0, 0, 64, 48]},
+  "templates": {
+    "palm": {"feet": [48, 98], "group_hook": "palm_crown", "leaf_hook": "leaf", "renderer": "palm", "motion": {"sequence": [0, 0, 0.5, 1, 1, 0.5, 0, -0.5], "phase_step": 2, "angle_degrees": 4, "control_flex": 0.3, "tip_flex": 1.0, "highlight_width": 0.10, "highlight_center": 0.65, "highlight_travel": 0.15, "highlight_threshold": 0.2, "highlight_tones": [2]}},
+    "young": {"feet": [48, 98], "group_hook": "palm_crown", "leaf_hook": "leaf", "renderer": "palm", "motion": {"sequence": [0, 0.5, 1, 1, 0, -0.5, -0.5, 0], "phase_step": 3, "angle_degrees": 2.5, "control_flex": 0.15, "tip_flex": 0.5, "highlight_width": 0.10, "highlight_center": 0.65, "highlight_travel": 0.15, "highlight_threshold": 0.2, "highlight_tones": [2]}},
+    "bush": {"feet": [32, 40], "group_hook": "bush", "leaf_hook": "leaf", "renderer": "bush", "motion": {"sequence": [0, 0, 0.5, 1, 1, 0.5, 0, -0.5], "phase_step": 3, "angle_degrees": 2.5, "control_flex": 0.15, "tip_flex": 0.4}},
+    "umbrella": {"feet": [48, 88], "mode": "polygon", "canvas_class": "Cv", "renderer": "umbrella_open", "motion": {"sequence": [0, 0, 0.5, 1, 1, 0.5, 0, -0.5], "angle_degrees": 1.5, "fringe_vertices": 14, "fringe_phase_step": 2, "fringe_flex": 1.0, "palette_attribute": "PAL", "palette_refs": ["args:0", "kwargs:second"], "highlight_tones": [2], "highlight_span": 30, "highlight_width": 0.10, "highlight_travel": 0.35, "highlight_threshold": 0.2}}
+  },
+  "items": [
+    {"name": "palm_tall_a", "template": "palm", "args": ["tall", 1], "kwargs": {}},
+    {"name": "palm_tall_b", "template": "palm", "args": ["tall", 2], "kwargs": {"flip": true, "pal_name": "leafdark"}},
+    {"name": "palm_tall_c", "template": "palm", "args": ["tall", 5], "kwargs": {"pal_name": "leafyellow"}},
+    {"name": "palm_lean_a", "template": "palm", "args": ["lean", 3], "kwargs": {}},
+    {"name": "palm_lean_b", "template": "palm", "args": ["lean", 4], "kwargs": {"flip": true, "pal_name": "leafyellow"}},
+    {"name": "palm_bent_a", "template": "palm", "args": ["bent", 6], "kwargs": {"pal_name": "leafdark"}},
+    {"name": "palm_bent_b", "template": "palm", "args": ["bent", 7], "kwargs": {"flip": true}},
+    {"name": "palm_young_a", "template": "young", "args": ["young", 8], "kwargs": {}},
+    {"name": "palm_young_b", "template": "young", "args": ["young", 9], "kwargs": {"flip": true, "pal_name": "leafyellow"}},
+    {"name": "bush_broad_a", "template": "bush", "args": ["broad", 40], "kwargs": {}},
+    {"name": "bush_broad_b", "template": "bush", "args": ["broad", 41, "leafdark"], "kwargs": {"flip": true}},
+    {"name": "bush_round_a", "template": "bush", "args": ["round", 42], "kwargs": {}},
+    {"name": "bush_round_b", "template": "bush", "args": ["round", 43, "leafyellow"], "kwargs": {"flip": true}},
+    {"name": "bush_spiky_a", "template": "bush", "args": ["spiky", 44], "kwargs": {}},
+    {"name": "bush_spiky_b", "template": "bush", "args": ["spiky", 45, "leafyellow"], "kwargs": {"flip": true}},
+    {"name": "bush_small_a", "template": "bush", "args": ["small", 46], "kwargs": {}},
+    {"name": "bush_small_b", "template": "bush", "args": ["small", 47, "leafdark"], "kwargs": {"flip": true}},
+    {"name": "umbrella_open_red", "template": "umbrella", "args": ["red", 70, "stripes"], "kwargs": {"lean": 0, "second": "canvas", "tilt": 0}, "motion": {"pivot": [48, 41]}},
+    {"name": "umbrella_open_blue", "template": "umbrella", "args": ["blue", 70, "stripes"], "kwargs": {"lean": 1, "second": "canvas", "tilt": 3}, "motion": {"pivot": [52, 41]}},
+    {"name": "umbrella_open_yellow", "template": "umbrella", "args": ["yellow", 70, "stripes"], "kwargs": {"lean": -1, "second": "canvas", "tilt": -3}, "motion": {"pivot": [44, 41]}},
+    {"name": "umbrella_open_green", "template": "umbrella", "args": ["green", 70, "stripes"], "kwargs": {"lean": 0, "second": "canvas", "tilt": 4}, "motion": {"pivot": [52, 41]}},
+    {"name": "umbrella_open_teal", "template": "umbrella", "args": ["teal", 70, "solid"], "kwargs": {"lean": 1, "second": "canvas", "tilt": -4}, "motion": {"pivot": [45, 41]}},
+    {"name": "umbrella_open_orange", "template": "umbrella", "args": ["orange", 70, "stripes"], "kwargs": {"lean": -1, "second": "canvas", "tilt": 2}, "motion": {"pivot": [49, 41]}},
+    {"name": "umbrella_open_pink", "template": "umbrella", "args": ["pink", 70, "stripes"], "kwargs": {"lean": 0, "second": "canvas", "tilt": -2}, "motion": {"pivot": [46, 41]}}
+  ]
+}

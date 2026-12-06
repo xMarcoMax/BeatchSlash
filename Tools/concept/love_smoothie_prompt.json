@@ -1,0 +1,6 @@
+{
+  "tool": "image_gen.imagegen",
+  "reference": "Assets/Icons/restore_cup.png",
+  "output": "Assets/Icons/love_smoothie.png",
+  "prompt": "Create one new inventory icon for the beach game Beatch Slash!: Frullato d'Amore. The supplied image is solely a style reference, not the object to copy. Depict a single enticing strawberry-pink smoothie in a tall clear tapered glass, topped with a swirl of cream, one red strawberry and a small heart-shaped wafer, with a turquoise drinking straw. Cheerful, romantic, easily recognized at 48 pixels. Match the reference's polished hand-drawn 2D cartoon look, bold warm dark-brown outline, vivid colors, simple 3-4 tone cel shading, warm upper-left highlights, slight three-quarter front view. Center the entire glass in a square canvas with 10% margin. Genuine transparent background. No text, letters, logos, characters, hands, floor, shadow, scenery, framing, pixel art, photorealism or 3D rendering."
+}

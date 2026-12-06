@@ -72,7 +72,6 @@ var move_speed = 0.0
 var _lose_time := 0.0
 var flash_left = 0.0
 var stun_left = 0.0
-var shells_slow_multiplier: float = 1.0
 var knockback = Vector2.ZERO
 var hit_material: ShaderMaterial
 #Hair and costume colours: set by level.gd before the enemy enters the tree, otherwise picked in _ready (EnemyPalette.pick())
@@ -283,7 +282,7 @@ func _physics_process(delta):
 
 #Walking speed with the conchs slow-down and the boss aura
 func _walk_speed() -> float:
-	return speed * shells_slow_multiplier * (enemy_class.aura_speed if aura_on else 1.0)
+	return speed * (enemy_class.aura_speed if aura_on else 1.0)
 
 func is_boss() -> bool:
 	return enemy_class.boss > 0

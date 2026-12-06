@@ -1,0 +1,7 @@
+{
+  "tool": "image_gen.imagegen",
+  "reference": "Assets/Icons/sunscreen.png",
+  "shared": "Inventory icon for a cheerful beach game. Match the reference: dark warm brown outline, rounded shapes, vivid saturated colors, clean cel shading in 3–4 tones, warm upper-left highlights. One isolated object, centered on a square transparent canvas with at least 10% margin, readable at 48x48. No text, logo, people, floor, shadow, scene, pixel art, 3D or photorealism.",
+  "sunglasses": "One pair of sunglasses, broad coral frame, dark turquoise lenses with simple bright reflections, gently elevated three-quarter view.",
+  "love_lock": "One closed love padlock like on a bridge, chunky coral-red heart-shaped body, golden shackle and simple keyhole, three-quarter view. No bridge."
+}

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ccv7qiwyasmci"
-path="res://.godot/imported/player_moving_shells.png-750a47db0e42cb1d427e8b1788fa89d9.ctex"
+uid="uid://bef10mxe57pn3"
+path="res://.godot/imported/love_lock.png-c000a66c611af0ce6140628280e65c7e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Characters/Player/player_moving_shells.png"
-dest_files=["res://.godot/imported/player_moving_shells.png-750a47db0e42cb1d427e8b1788fa89d9.ctex"]
+source_file="res://Assets/Icons/love_lock.png"
+dest_files=["res://.godot/imported/love_lock.png-c000a66c611af0ce6140628280e65c7e.ctex"]
 
 [params]
 

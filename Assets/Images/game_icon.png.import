@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcumtifw0j564"
-path="res://.godot/imported/player_shells_spritesheet.png-28fbb654949d85c395582069c5ba5ac8.ctex"
+uid="uid://b1p7n8p6gwk5n"
+path="res://.godot/imported/game_icon.png-4cfabb887ea314a568d2280950887010.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Characters/Player/player_shells_spritesheet.png"
-dest_files=["res://.godot/imported/player_shells_spritesheet.png-28fbb654949d85c395582069c5ba5ac8.ctex"]
+source_file="res://Assets/Images/game_icon.png"
+dest_files=["res://.godot/imported/game_icon.png-4cfabb887ea314a568d2280950887010.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbmn223qwkgof"
-path="res://.godot/imported/shell_bag.png-002e3dac46fd8100adf0ea861222af77.ctex"
+uid="uid://d3jkvhh0ntgng"
+path="res://.godot/imported/sunglasses.png-7c44f4b3f40941722ef5bd0ff6ca7194.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Icons/shell_bag.png"
-dest_files=["res://.godot/imported/shell_bag.png-002e3dac46fd8100adf0ea861222af77.ctex"]
+source_file="res://Assets/Icons/sunglasses.png"
+dest_files=["res://.godot/imported/sunglasses.png-7c44f4b3f40941722ef5bd0ff6ca7194.ctex"]
 
 [params]
 

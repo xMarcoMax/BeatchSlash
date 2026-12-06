@@ -52,8 +52,12 @@ func _process(delta):
 		if Global.is_in_purchase or Global.game_over_sequence or get_tree().paused:
 			ability_tooltip.hide()
 		else:
-			ability_title.text = "%d %s L%d - %d Fatica" % [abilities.slot_number(hovered_ability), abilities.definitions[hovered_ability]["name"], abilities.level_of(hovered_ability), abilities.definitions[hovered_ability]["cost"]]
+			ability_title.text = "%d %s L%d - %d Fatica" % [abilities.slot_number(hovered_ability), abilities.definitions[hovered_ability]["name"], abilities.level_of(hovered_ability), abilities.fatigue_cost(hovered_ability)]
 			ability_description.text = abilities.describe(hovered_ability)
+			if hovered_ability == "restore":
+				ability_title.text = "%d %s L%d - %d Fatica + %d¢" % [abilities.slot_number(hovered_ability), abilities.definitions[hovered_ability]["name"], abilities.level_of(hovered_ability), abilities.fatigue_cost(hovered_ability), AbilityCatalog.restore_coin_cost(abilities.level_of(hovered_ability))]
+				if abilities.cooldown_left(hovered_ability) > 0.0:
+					ability_description.text += "\nOra: %d¢, senza Fatica." % abilities.restore_price()
 			var left := abilities.cooldown_left(hovered_ability)
 			cooldown_label.text = str(ceili(left)) if left > 0.0 else ""
 			ability_tooltip.show()
@@ -64,6 +68,7 @@ func _process(delta):
 
 func bind_abilities(controller: BeachAbilities):
 	abilities = controller
+	controller.cooldown_blocked.connect(_show_cooldown_notice)
 	_show_fatigue_ui(controller)
 	for id in abilities.definitions:
 		var slot := Control.new()
@@ -77,6 +82,22 @@ func bind_abilities(controller: BeachAbilities):
 		button.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		button.mouse_entered.connect(_show_ability_tooltip.bind(id))
 		button.mouse_exited.connect(_hide_ability_tooltip.bind(id))
+
+func _show_cooldown_notice(id: String, seconds: int):
+	var label := Label.new()
+	label.text = "%s non disponibile, attendi %d %s" % [abilities.definitions[id]["name"], seconds, "secondo" if seconds == 1 else "secondi"]
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 3)
+	bottom_band.add_child(label)
+	label.position = fatigue_bar.global_position - bottom_band.global_position + Vector2(0, -30)
+	label.modulate.a = 0.0
+	var tween := label.create_tween().set_parallel(true)
+	tween.tween_property(label, "position:y", label.position.y - 35.0, 1.8)
+	tween.tween_property(label, "modulate:a", 1.0, 0.2)
+	tween.tween_property(label, "modulate:a", 0.0, 0.8).set_delay(1.0)
+	tween.chain().tween_callback(label.queue_free)
 
 # Fatigue bar and ability beam appear with the first ability bought; before that the bottom band shows only morale and loyalty
 func _show_fatigue_ui(controller: BeachAbilities):

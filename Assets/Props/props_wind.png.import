@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bj6vw4sabbv7t"
-path="res://.godot/imported/player_diagonals_moving_shells.png-766f376e7ae91182e725f01d603036ce.ctex"
+uid="uid://cnu6bo4wia6t2"
+path="res://.godot/imported/props_wind.png-d494eda8f3c8539377aa8f29a918e525.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Characters/Player/player_diagonals_moving_shells.png"
-dest_files=["res://.godot/imported/player_diagonals_moving_shells.png-766f376e7ae91182e725f01d603036ce.ctex"]
+source_file="res://Assets/Props/props_wind.png"
+dest_files=["res://.godot/imported/props_wind.png-d494eda8f3c8539377aa8f29a918e525.ctex"]
 
 [params]
 

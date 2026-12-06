@@ -143,11 +143,7 @@ func test_ability_catalog_and_ranked_shop_items() -> void:
 		"towel": {"damage_percent": [10, 20, 30], "area_fraction": [1.0 / 3.0, 2.0 / 3.0, 1.0]},
 		"sand_burst": {"damage_percent": [10, 20, 30], "projectile_count": [3, 6, 10]},
 		"whistle": {"duration": [3, 6, 10]},
-		"shells": {
-			"duration": [3, 6, 10],
-			"slow_fraction": [0.25, 1.0 / 3.0, 0.5],
-			"area_fraction": [1.0 / 3.0, 2.0 / 3.0, 1.0],
-		},
+		"restore": {"damage_percent": [10, 15, 20]},
 	}
 	var file := FileAccess.open("res://Files/item_list.csv", FileAccess.READ)
 	assert_true(file != null, "Il catalogo del negozio deve esistere")
@@ -286,11 +282,11 @@ func test_weapon_items_in_the_catalog() -> void:
 	var rows := _catalog()
 	var expected := {
 		"continuous_fire": ["Throw", "continuous_fire", 6, 250, 1, ""],
-		"ball_damage": ["Throw", "ball_damage", 4, 120, 5, ""],
+		"ball_damage": ["Throw", "ball_damage", 4, 100, 5, ""],
 		"throw_speed": ["Throw", "throw_speed", 2, 120, 1, ""],
 		"throw_speed_2": ["Throw", "throw_speed", 4, 140, 1, "throw_speed"],
 		"melee_unlock": ["Melee", "melee_unlock", 10, 350, 1, ""],
-		"melee_damage": ["Melee", "melee_damage", 10, 120, 5, "melee_unlock"],
+		"melee_damage": ["Melee", "melee_damage", 10, 100, 5, "melee_unlock"],
 		"melee_speed": ["Melee", "melee_speed", 10, 120, 1, "melee_unlock"],
 		"melee_speed_2": ["Melee", "melee_speed", 15, 140, 1, "melee_speed"],
 		"continuous_melee": ["Melee", "continuous_melee", 10, 250, 1, "melee_unlock"],
@@ -376,3 +372,28 @@ func test_restore_rules() -> void:
 	assert_eq(Item.restore_block(1.0, "Both", 100.0, 60.0, 100.0, 80.0), "")
 	assert_eq(Item.restore_block(1.0, "Both", 100.0, 100.0, 100.0, 99.0), "")
 	assert_eq(Item.restore_block(1.0, "Both", 100.0, 100.0, 100.0, 100.0), "Moralità e fedeltà sono già al massimo")
+
+
+func test_permanent_armor_items_in_catalog() -> void:
+	if _in_editor():
+		return
+	var rows := _catalog()
+	for id in ["sunglasses", "love_lock"]:
+		assert_true(rows.has(id), "Protezione presente: " + id)
+		if not rows.has(id):
+			continue
+		var row: Dictionary = rows[id]
+		assert_eq(row["category"], "Target", id)
+		assert_eq(row["sub_category"], "Shield" if id == "sunglasses" else "Health", id)
+		assert_eq(row["effect"], "armor", id)
+		assert_true(is_equal_approx(float(row["bonus"]), 0.123), id)
+		assert_eq(int(row["price"]), 200, id)
+		assert_eq(int(row["max_purchases"]), 5, id)
+		assert_eq(int(row["min_wave"]), 5, id)
+		assert_eq(int(row["duration"]), 0, id)
+		var item := _item(int(row["price"]), int(row["max_purchases"]), int(row["min_wave"]))
+		item.wave = 5
+		for level in 5:
+			item.purchases = level
+			assert_eq(item.price(), [200, 230, 265, 305, 350][level], "Prezzo di %s al livello %d" % [id, level + 1])
+		item.free()

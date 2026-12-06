@@ -5,16 +5,16 @@ Uso, con personaggio.blend aperto (salvato):
     exec(open(r"<Tools/blender>/player_atlanti.py", encoding="utf-8").read(), globals())
     start_player_build()                  # tutti i gruppi; start_player_build(only=["throw", "melee"]) per alcuni
     job_status()                          # da richiamare a ogni controllo; StopIteration (done) conferma i PNG scritti
-Gruppi: throw, melee, whistle, sand_burst, shells, towel, backwalk, cry. Ogni gruppo con atlanti cardinali e diagonali dove previsto.
+Gruppi: throw, melee, whistle, sand_burst, towel, backwalk, cry. Ogni gruppo con atlanti cardinali e diagonali dove previsto.
 Un solo namespace (`NS`) con la pipeline, la chioma a catena di ossa (install_hair_follow) e i gesti: i generatori lo condividono.
 """
 import bpy, os, runpy
 
 GAME_TOOLS = r"C:\Users\stefa\.agent-knowledge\game-tools\scripts"
 LOAD_ORDER = ["blender_pipeline.py", "concept_model.py", "racchettone_modello.py", "racchettone_animazione.py", "abilita_animazione.py",
-              "fischietto_animazione.py", "secchiata_animazione.py", "borsa_animazione.py", "telo_animazione.py", "player_ciocche.py"]
-GESTURES = {"whistle": "WHISTLE", "sand_burst": "SAND_BURST", "shells": "SHELLS", "towel": "TOWEL"}   # gruppo -> ricetta Gesture
-GROUPS = ["throw", "melee", "whistle", "sand_burst", "shells", "towel", "backwalk", "cry"]
+              "fischietto_animazione.py", "secchiata_animazione.py", "telo_animazione.py", "player_ciocche.py"]
+GESTURES = {"whistle": "WHISTLE", "sand_burst": "SAND_BURST", "towel": "TOWEL"}   # gruppo -> ricetta Gesture
+GROUPS = ["throw", "melee", "whistle", "sand_burst", "towel", "backwalk", "cry"]
 
 
 def load_player_namespace(tb=None):

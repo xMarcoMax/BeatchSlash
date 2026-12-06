@@ -36,6 +36,7 @@ var spawn_number
 var spawn_wait = 0.0        # secondi che mancano alla prossima nascita (solo nelle ondate scaglionate)
 var remain
 var wave_counts: Dictionary = {}   # nemiche non boss ancora da far nascere, per classe (vedi _plan_wave)
+var ranged_spawned := 0
 var planned_counts: Dictionary = {}   # il piano completo dell'ondata in corso: dà il minimo per classe a quello dell'ondata dopo
 
 var points = 0
@@ -165,14 +166,15 @@ func spawn_enemy():
 	if spawn_number <= 0 or spawn_wait > 0.0:
 		return
 	var boss_slot = spawn_number >= total_enemies - EnemyClasses.boss_count(wave) and spawn_number < total_enemies
+	var allow_ranged := ranged_spawned < floori(total_enemies * 0.4)
 	var enemy_class: Dictionary
 	if boss_slot:
 		#The bosses never count for the on-screen limit: they are born even when it is reached
-		enemy_class = EnemyClasses.pick_boss(wave)
+		enemy_class = EnemyClasses.pick_boss(wave, allow_ranged)
 	else:
 		if _alive_count() >= Formulas.max_alive(wave):
 			return
-		enemy_class = EnemyClasses.draw(wave_counts, _alive_by_class(), wave)
+		enemy_class = EnemyClasses.draw(wave_counts, _alive_by_class(), wave, allow_ranged)
 		if enemy_class.is_empty():
 			return
 	_spawn_one(enemy_class, spawn_number == total_enemies)
@@ -180,6 +182,8 @@ func spawn_enemy():
 		spawn_wait = Formulas.spawn_interval(wave)
 
 func _spawn_one(enemy_class: Dictionary, first_of_wave: bool):
+	if enemy_class.attack == "kiss":
+		ranged_spawned += 1
 	var spawn_point = spawn_area.calculate_spawn_point()
 	var spawn = enemy.instantiate()
 	spawn.position = to_local(spawn_point)
@@ -221,8 +225,13 @@ func _on_defeated(defeated_enemy):
 	wave_currency += earned
 	if defeated_enemy.enemy_class.boss > 0:
 		wave_boss_defeated = true
+		var shield_before: float = target.shield
+		var hp_before: float = target.hp
+		var fatigue_before: float = player.abilities.fatigue
 		target.restore_bars(BOSS_RESTORE)
 		player.abilities.restore_fatigue(BOSS_RESTORE)
+		var rewards := "Monete +%d\nMoralità +%d\nFedeltà +%d\nFatica +%d" % [earned, roundi(target.shield - shield_before), roundi(target.hp - hp_before), roundi(player.abilities.fatigue - fatigue_before)]
+		FloatingText.spawn(defeated_enemy.get_parent(), defeated_enemy.position + FloatingText.HEAD_OFFSET, rewards, Color.WHITE, 650.0, 45, 2.5)
 	hud.set_defeated(defeated_total)
 	hud.set_remain(remain)
 
@@ -255,6 +264,7 @@ func _show_game_over():
 
 #Enemies still to be born per class (EnemyClasses.wave_counts), worked out from Files/wave_mix.csv as the wave starts; the bosses are not in it
 func _plan_wave():
+	ranged_spawned = 0
 	planned_counts = EnemyClasses.wave_counts(wave, total_enemies - EnemyClasses.boss_count(wave), planned_counts)
 	wave_counts = planned_counts.duplicate()
 

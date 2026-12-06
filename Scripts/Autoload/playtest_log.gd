@@ -131,8 +131,6 @@ func _track(delta: float) -> void:
 	_w["nodes_max"] = maxi(_w["nodes_max"], int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)))
 	var abilities = _abilities()
 	if abilities != null:
-		if abilities.shells_left() > 0.0:
-			_w["shells_s"] += delta
 		if abilities.fatigue >= abilities.max_fatigue - 0.01:
 			_w["full_s"] += delta
 		for id in abilities.definitions:
@@ -213,7 +211,7 @@ func _target():
 
 func _state() -> String:
 	var b = _target()
-	return "morale=%d/%d loyalty=%d/%d" % [int(b.shield), int(b.max_shield), int(b.hp), int(b.max_hp)]
+	return "morale=%.2f/%d loyalty=%.2f/%d" % [float(b.shield), int(b.max_shield), float(b.hp), int(b.max_hp)]
 
 
 func _start_run() -> void:
@@ -246,7 +244,7 @@ func _wave_started() -> void:
 		"attacks": 0, "raw": 0, "morale_lost": 0, "loyalty_lost": 0, "morale_back": 0, "loyalty_back": 0,
 		"throws": 0, "burst_balls": 0, "swings": 0, "hits": 0, "dealt": 0, "raw_dealt": 0,
 		"src": {}, "kill_src": {}, "kill_cls": {}, "att_cls": {}, "att_raw": {}, "uses": {}, "ready": {},
-		"whistle_s": 0.0, "shells_s": 0.0, "full_s": 0.0, "paused_s": 0.0,
+		"whistle_s": 0.0, "full_s": 0.0, "paused_s": 0.0,
 		"hp_total": 0.0, "alive_peak": 0, "attackers_peak": 0,
 		"spawn_cls": {}, "life_cls": {}, "morale_cls": {}, "loyalty_cls": {}, "whistle_es": 0.0, "whistle_dmg": 0,
 		"frames": 0, "ft_sum": 0.0, "ft_max": 0.0, "ft_alive": 0, "slow": 0, "very_slow": 0, "draws_max": 0, "nodes_max": 0}
@@ -264,9 +262,9 @@ func _wave_started() -> void:
 		for id in abilities._levels:
 			levels[id] = abilities._levels[id]
 		skills = " fatigue=%d/%d recovery=%.1f skills=%s" % [int(abilities.fatigue), int(abilities.max_fatigue), abilities.recovery, _kv(levels)]
-	_log("WAVE_START wave=%d enemies=%d coins=%d pause_spent=%d pause_s=%.1f shop_s=%.1f coin_mult=%.2f per_kill=%d %s guard_morale=%s guard_loyalty=%s%s%s" % [
+	_log("WAVE_START wave=%d enemies=%d coins=%d pause_spent=%d pause_s=%.1f shop_s=%.1f coin_mult=%.2f per_kill=%d %s guard_morale=%s guard_loyalty=%s armor_morale=%s armor_loyalty=%s%s%s" % [
 		_wave, _level.total_enemies, Global.currency, _pause_spent, _now() - _pause_t0 if _pause_t0 > 0.0 else 0.0, _shop_s, mult,
-		roundi(mult * EnemyClasses.base().coins), _state(), str(b.get("guard_shield")), str(b.get("guard_health")), gear, skills])
+		roundi(mult * EnemyClasses.base().coins), _state(), str(b.get("guard_shield")), str(b.get("guard_health")), str(b.get("armor_shield")), str(b.get("armor_health")), gear, skills])
 	_pause_spent = 0
 	_shop_s = 0.0
 
@@ -350,15 +348,15 @@ func _on_health(hp, shield) -> void:
 	_shield = shield
 	if d_sh < 0:
 		_w["morale_lost"] += -d_sh
-		_w["morale_cls"][_last_att_cls] = _w["morale_cls"].get(_last_att_cls, 0) + int(-d_sh)
+		_w["morale_cls"][_last_att_cls] = _w["morale_cls"].get(_last_att_cls, 0.0) - d_sh
 	elif d_sh > 0:
 		_w["morale_back"] += d_sh
 	if d_hp < 0:
 		_w["loyalty_lost"] += -d_hp
-		_w["loyalty_cls"][_last_att_cls] = _w["loyalty_cls"].get(_last_att_cls, 0) + int(-d_hp)
+		_w["loyalty_cls"][_last_att_cls] = _w["loyalty_cls"].get(_last_att_cls, 0.0) - d_hp
 	elif d_hp > 0:
 		_w["loyalty_back"] += d_hp
-	_log("HEALTH wave=%d d_morale=%d d_loyalty=%d now %s" % [_wave, int(d_sh), int(d_hp), _state()])
+	_log("HEALTH wave=%d d_morale=%.2f d_loyalty=%.2f now %s" % [_wave, d_sh, d_hp, _state()])
 
 
 func _on_currency(value: int) -> void:
@@ -392,10 +390,10 @@ func _on_wave_end(wave: int) -> void:
 	var bonus: int = Global.currency - _w["coins0"] - earned   # nessun acquisto durante l'ondata
 	var duration: float = _now() - _w["t0"]
 	var ball: Array = _w["src"].get("ball", [0, 0, 0])
-	_log("WAVE_END wave=%d enemies=%d kills=%d duration=%.1f active=%.1f paused=%.1f first_kill=%.1f last_kill=%.1f earned_kills=%d bonus_rate=%.2f clean_rate=%.2f bonus=%d income=%d coins_start=%d coins_now=%d coin_mult=%.2f attacks=%d raw_damage=%d morale_lost=%d loyalty_lost=%d throws=%d ball_hits=%d accuracy=%d%% hits=%d damage_dealt=%d %s" % [
+	_log("WAVE_END wave=%d enemies=%d kills=%d duration=%.1f active=%.1f paused=%.1f first_kill=%.1f last_kill=%.1f earned_kills=%d bonus_rate=%.2f clean_rate=%.2f bonus=%d income=%d coins_start=%d coins_now=%d coin_mult=%.2f attacks=%d raw_damage=%d morale_lost=%.2f loyalty_lost=%.2f throws=%d ball_hits=%d accuracy=%d%% hits=%d damage_dealt=%d %s" % [
 		wave, _level.total_enemies, _w["kills"], duration, duration - _w["paused_s"], _w["paused_s"], _w["first_kill"], _w["last_kill"], earned,
 		_level.wave_bonus_rate(), _level.wave_clean_bonus_rate(), bonus, earned + bonus, _w["coins0"], Global.currency, _level.currency_multiplier,
-		_w["attacks"], int(_w["raw"]), int(_w["morale_lost"]), int(_w["loyalty_lost"]),
+		_w["attacks"], int(_w["raw"]), _w["morale_lost"], _w["loyalty_lost"],
 		_w["throws"], ball[0], roundi(100.0 * ball[0] / maxi(_w["throws"], 1)), _w["hits"], int(_w["dealt"]), _state()])
 	var src_text := []
 	for source in _w["src"]:
@@ -411,11 +409,11 @@ func _on_wave_end(wave: int) -> void:
 	var fatigue_now := ""
 	if abilities != null:
 		fatigue_now = " fatigue=%d/%d" % [int(abilities.fatigue), int(abilities.max_fatigue)]
-	_log("WAVE_ABILITY wave=%d uses=%s whistle_s=%.1f whistle_enemy_s=%.1f whistle_dmg=%d shells_s=%.1f full_s=%.1f ready_s=%s%s" % [
-		wave, _kv(_w["uses"]), _w["whistle_s"], _w["whistle_es"], _w["whistle_dmg"], _w["shells_s"], _w["full_s"], _kv(ready_s, "%.1f"), fatigue_now])
+	_log("WAVE_ABILITY wave=%d uses=%s whistle_s=%.1f whistle_enemy_s=%.1f whistle_dmg=%d full_s=%.1f ready_s=%s%s" % [
+		wave, _kv(_w["uses"]), _w["whistle_s"], _w["whistle_es"], _w["whistle_dmg"], _w["full_s"], _kv(ready_s, "%.1f"), fatigue_now])
 	_log("WAVE_ENEMIES wave=%d hp_total=%d alive_peak=%d attackers_peak=%d kills_by_class=%s kills_by_src=%s attacks_by_class=%s raw_by_class=%s spawned_by_class=%s alive_end=%s life_by_class=%s morale_by_class=%s loyalty_by_class=%s" % [
 		wave, int(_w["hp_total"]), _w["alive_peak"], _w["attackers_peak"], _kv(_w["kill_cls"]), _kv(_w["kill_src"]), _kv(_w["att_cls"]), _kv(_w["att_raw"]),
-		_kv(_w["spawn_cls"]), _kv(_alive_by_class()), _life_text(), _kv(_w["morale_cls"]), _kv(_w["loyalty_cls"])])
+		_kv(_w["spawn_cls"]), _kv(_alive_by_class()), _life_text(), _kv(_w["morale_cls"], "%.2f"), _kv(_w["loyalty_cls"], "%.2f")])
 	var frames: int = maxi(_w["frames"], 1)
 	_log("WAVE_PERF wave=%d frames=%d avg_ms=%.1f max_ms=%.1f max_alive=%d slow=%d very_slow=%d draws_max=%d nodes_max=%d" % [
 		wave, _w["frames"], 1000.0 * _w["ft_sum"] / frames, 1000.0 * _w["ft_max"], _w["ft_alive"], _w["slow"], _w["very_slow"], _w["draws_max"], _w["nodes_max"]])

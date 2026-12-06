@@ -1,0 +1,24 @@
+{
+  "python": "../../.sprite-tools-env/Scripts/python.exe",
+  "batch_script": "C:/Users/stefa/.agent-knowledge/game-tools/scripts/godot/animated_scene_batch.py",
+  "stage_parent": "${temp}",
+  "target_dir": "../../Objects/Props",
+  "preserve_node_types": ["CollisionPolygon2D"],
+  "copy_inputs": [
+    {"source": "props_gen.py", "destination": "Tools/level/props_gen.py"},
+    {"source": "../pixelorama/props.json", "destination": "Tools/pixelorama/props.json"},
+    {"source": "../pixelorama/props_animation_catalog.json", "destination": "catalog.json"},
+    {"source": "../pixelorama/props_wind.json", "destination": "metadata.json"},
+    {"source": "../../Assets/Props/props_atlas.png", "destination": "Assets/Props/props_atlas.png"}
+  ],
+  "static_command": ["{python}", "{stage}/Tools/level/props_gen.py", "{stage}", "--scenes"],
+  "static_cwd": "{stage}",
+  "timeout_seconds": 120,
+  "batch_config_path": "prop_animation_scenes.json",
+  "batch_overrides": {
+    "catalog_path": "{stage}/catalog.json",
+    "metadata_path": "{stage}/metadata.json",
+    "source_dir": "{stage}/Objects/Props",
+    "output_dir": "{stage}/animated"
+  }
+}

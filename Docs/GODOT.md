@@ -1,5 +1,9 @@
 # Godot AI per Beatch Slash! — guida operativa
 
+## Avvii headless nel sandbox
+
+Il processo Godot headless avviato nel sandbox è terminato con `signal 11`; lo stesso controllo è riuscito fuori dal sandbox. Un errore Windows di lettura memoria non identifica da solo la causa del crash. Preferire Godot AI per le verifiche di avvio e fermare sempre la partita di prova.
+
 Come si lavora sul progetto Godot via MCP (plugin Godot AI): configurazione, strumenti, verifiche in gioco, limiti ed errori incontrati. Si aggiorna ogni volta che si impara qualcosa. Le lezioni valide in ogni progetto vanno (in forma generale) anche nella guida generica `C:\Users\stefa\.agent-knowledge\game-tools\references\godot.md`, da leggere prima di questa. La mappa del codice è in `Docs/CODE_MAP.md`.
 
 ## Tipografia e visuale a dimensione fissa

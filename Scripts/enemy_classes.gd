@@ -91,15 +91,17 @@ static func _load_mix() -> Dictionary:
 		rows[line[0].strip_edges().to_int()] = shares
 	return rows
 
-#From this wave on the base never grows: it only keeps or loses enemies, the surplus of a growing wave going to the other classes
-const BASE_FALLS_FROM_WAVE = 10
+#From this wave on the base never grows; before strong classes appear, it is capped at half the non-boss wave
+const BASE_FALLS_FROM_WAVE = 16
+const BASE_MAX_FROM_WAVE = 6
+const BASE_MAX_SHARE = 0.5
 
 #Enemies of each mix column for a wave of `total` non-boss enemies, as {column: count} (only the columns with some) with the base under
 #BASE_ID, given the counts of the previous wave (`previous`, {} for the first). Each share is rounded up for the ROUND_UP_IDS classes, which
 #never have fewer enemies than in the previous wave. The other classes round up and never lose enemies until a ROUND_UP_IDS class is in
 #the mix; from then on they never gain any and lose one at a time (one class per wave) when their share asks for fewer. A class with no share
-#in the wave has none. The base takes the rest but, from BASE_FALLS_FROM_WAVE, never more than in the previous wave: the extra enemies go to
-#the classes that may grow (by the biggest gap between their share and their count). If the counts exceed the total, the surplus is taken
+#in the wave has none. The base takes the rest, subject to the 50% cap before strong classes appear and, from BASE_FALLS_FROM_WAVE,
+#the previous wave's count. Extra enemies go to classes that may grow (by the biggest gap between their share and count). If counts exceed the total, the surplus is taken
 #one by one from the class with most enemies above its minimum
 static func wave_counts(wave: int, total: int, previous := {}) -> Dictionary:
 	var shares = mix_shares(wave)
@@ -143,16 +145,21 @@ static func wave_counts(wave: int, total: int, previous := {}) -> Dictionary:
 		counts[biggest] -= 1
 		used -= 1
 	var base_count = total - used
-	if wave >= BASE_FALLS_FROM_WAVE and previous.has(BASE_ID) and base_count > previous[BASE_ID]:
+	var base_cap = total
+	if wave >= BASE_MAX_FROM_WAVE and not strong_in:
+		base_cap = floori(total * BASE_MAX_SHARE)
+	if wave >= BASE_FALLS_FROM_WAVE and previous.has(BASE_ID):
+		base_cap = mini(base_cap, previous[BASE_ID])
+	if base_count > base_cap:
 		var may_grow = active.filter(func(column): return column in ROUND_UP_IDS or not strong_in)
 		if not may_grow.is_empty():
-			for i in base_count - previous[BASE_ID]:
+			for i in base_count - base_cap:
 				var gain = may_grow[0]
 				for column in may_grow:
 					if exact[column] - counts.get(column, 0) > exact[gain] - counts.get(gain, 0):
 						gain = column
 				counts[gain] = counts.get(gain, 0) + 1
-			base_count = previous[BASE_ID]
+			base_count = base_cap
 	counts[BASE_ID] = base_count
 	return counts
 
@@ -166,17 +173,26 @@ static func _family(column: String, wave: int) -> Array:
 #Draws the class of the next enemy from `counts` (the columns still to be born, see wave_counts) and takes it out of them. Columns with
 #every class of the family at its max_alive (`alive_counts` maps a class id to its living enemies) are skipped, as the draw is weighted
 #by what is left of each column; with a family the class is random among the ones under their limit. Empty if nobody can be born now
-static func draw(counts: Dictionary, alive_counts: Dictionary, wave: int) -> Dictionary:
+static func draw(counts: Dictionary, alive_counts: Dictionary, wave: int, allow_ranged := true) -> Dictionary:
 	var options = {}
 	var total = 0
+	var melee_remaining := false
 	for column in counts:
 		if counts[column] <= 0:
 			continue
-		var open = _family(column, wave).filter(func(entry): return entry.max_alive == 0 or alive_counts.get(entry.id, 0) < entry.max_alive)
+		var family := _family(column, wave)
+		if family.any(func(entry): return entry.attack == "melee"):
+			melee_remaining = true
+		var open = family.filter(func(entry): return (allow_ranged or entry.attack == "melee") and (entry.max_alive == 0 or alive_counts.get(entry.id, 0) < entry.max_alive))
 		if not open.is_empty():
 			options[column] = open
 			total += counts[column]
 	if options.is_empty():
+		if not allow_ranged and not melee_remaining:
+			for column in counts:
+				if counts[column] > 0:
+					counts[column] -= 1
+					return base()
 		return {}
 	var roll = randi() % total
 	for column in options:
@@ -196,8 +212,8 @@ static func boss_count(wave: int) -> int:
 	return 2 if wave >= DOUBLE_BOSS_FROM else 1
 
 #A boss class chosen at random: her way of attacking (close or from her ring) is decided here, when she is born
-static func pick_boss(wave: int) -> Dictionary:
-	var choices = all().filter(func(entry): return entry.boss > 0 and entry.min_wave <= wave)
+static func pick_boss(wave: int, allow_ranged := true) -> Dictionary:
+	var choices = all().filter(func(entry): return entry.boss > 0 and entry.min_wave <= wave and (allow_ranged or entry.attack == "melee"))
 	if choices.is_empty():
 		return base()
 	return choices[randi() % choices.size()]

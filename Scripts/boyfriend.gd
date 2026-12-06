@@ -30,6 +30,8 @@ var base_max_shield
 #Fraction of incoming damage absorbed by temporary "guard" items, one per bar (0.5 = half the damage)
 var guard_shield = 0.0
 var guard_health = 0.0
+var armor_shield = 0.0
+var armor_health = 0.0
 #Enemies attacking him right now: those in the hit zone and those flirting from their ring (the influencer); refreshed every frame
 var attackers: Array = []
 var glance_left = 0.0
@@ -135,14 +137,17 @@ func _on_enemy_attack(damage, attacker):
 		Global.game_over_sequence = true
 		SignalManager.game_over.emit(attacker)
 
+static func damage_taken(damage: float, guard: float, armor: float) -> float:
+	return maxf(0.0, damage * (1.0 - guard) * (1.0 - armor))
+
 func calculate_health_values(damage):
 	if shield > 0:
 		# Never below 0: a negative shield would make a paid restore give back less than it promises
-		var lost = mini(ceili(damage * (1.0 - guard_shield)), ceili(shield))
+		var lost = minf(damage_taken(damage, guard_shield, armor_shield), shield)
 		shield = max(shield - lost, 0)
 		show_change(-lost, SHIELD_TEXT_COLOR)
 	else:
-		var lost = ceili(damage * (1.0 - guard_health))
+		var lost = damage_taken(damage, guard_health, armor_health)
 		hp -= lost
 		show_change(-lost, HEALTH_TEXT_COLOR)
 	SignalManager.update_health_shield.emit(hp, shield)
@@ -168,6 +173,10 @@ func _apply_bonus(data: Dictionary):
 			guard_shield += data["bonus"]
 		["guard", "Health"]:
 			guard_health += data["bonus"]
+		["armor", "Shield"]:
+			armor_shield = minf(1.0, armor_shield + data["bonus"])
+		["armor", "Health"]:
+			armor_health = minf(1.0, armor_health + data["bonus"])
 	# Restoring both bars: the two numbers go side by side instead of on top of each other
 	var side = Vector2(BOTH_TEXT_SPREAD, 0) if data["sub_category"] == "Both" else Vector2.ZERO
 	show_change(shield - shield_before, SHIELD_TEXT_COLOR, -side)

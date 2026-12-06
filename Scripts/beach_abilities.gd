@@ -220,8 +220,11 @@ func apply_pending():
 			Sfx.play(Sfx.WHISTLE_BLOW)
 		"restore":
 			var fraction: float = rank["damage_percent"] / 100.0
-			get_parent().get_parent().get_node("Boyfriend").restore_bars(fraction)
+			var boyfriend: Node2D = get_parent().get_parent().get_node("Boyfriend")
+			boyfriend.restore_bars(fraction)
 			restore_fatigue(fraction)
+			RestoreEffect.show_on(get_parent(), true)
+			RestoreEffect.show_on(boyfriend, false)
 	SignalManager.ability_used.emit(id, _levels[id], fatigue)
 
 # Each enemy inside the open towel is hit once while the damage window lasts

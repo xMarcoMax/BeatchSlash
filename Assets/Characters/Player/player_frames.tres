@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_towel_spritesheet.png" id="towel_sheet"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_diagonals_towel_spritesheet.png" id="towel_diag_sheet"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_cry.png" id="strip_cry_down"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_restore_spritesheet.png" id="restore_sheet"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_diagonals_restore_spritesheet.png" id="restore_diag_sheet"]
 
 [sub_resource type="AtlasTexture" id="Atlas_064"]
 atlas = ExtResource("1")
@@ -2843,6 +2845,326 @@ atlas = ExtResource("strip_cry_down")
 region = Rect2(240, 0, 48, 48)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="Reg_restore_up_0"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_1"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_2"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_3"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_4"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_5"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_6"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_7"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(336, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_0"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(0, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_1"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(48, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_2"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(96, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_3"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(144, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_4"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(192, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_5"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(240, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_6"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(288, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_7"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(336, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_right_0"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(0, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_right_1"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(48, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_right_2"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(96, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_right_3"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(144, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_right_4"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(192, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_right_5"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(240, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_right_6"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(288, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_right_7"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(336, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_left_0"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(0, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_left_1"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(48, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_left_2"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(96, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_left_3"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(144, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_left_4"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(192, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_left_5"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(240, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_left_6"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(288, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_left_7"]
+atlas = ExtResource("restore_sheet")
+region = Rect2(336, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_right_0"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_right_1"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_right_2"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_right_3"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_right_4"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_right_5"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_right_6"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_right_7"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(336, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_left_0"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(0, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_left_1"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(48, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_left_2"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(96, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_left_3"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(144, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_left_4"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(192, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_left_5"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(240, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_left_6"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(288, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_up_left_7"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(336, 48, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_right_0"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(0, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_right_1"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(48, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_right_2"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(96, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_right_3"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(144, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_right_4"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(192, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_right_5"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(240, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_right_6"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(288, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_right_7"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(336, 96, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_left_0"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(0, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_left_1"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(48, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_left_2"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(96, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_left_3"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(144, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_left_4"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(192, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_left_5"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(240, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_left_6"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(288, 144, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_restore_down_left_7"]
+atlas = ExtResource("restore_diag_sheet")
+region = Rect2(336, 144, 48, 48)
+filter_clip = true
+
 [resource]
 animations = [{
 "frames": [{
@@ -4944,4 +5266,236 @@ animations = [{
 "loop": true,
 "name": &"cry_down",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_7")
+}],
+"loop": false,
+"name": &"restore_up",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_7")
+}],
+"loop": false,
+"name": &"restore_down",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_restore_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_right_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_right_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_right_7")
+}],
+"loop": false,
+"name": &"restore_right",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_restore_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_left_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_left_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_left_7")
+}],
+"loop": false,
+"name": &"restore_left",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_right_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_right_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_right_7")
+}],
+"loop": false,
+"name": &"restore_up_right",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_left_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_left_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_up_left_7")
+}],
+"loop": false,
+"name": &"restore_up_left",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_right_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_right_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_right_7")
+}],
+"loop": false,
+"name": &"restore_down_right",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_left_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_left_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_restore_down_left_7")
+}],
+"loop": false,
+"name": &"restore_down_left",
+"speed": 14.0
 }]

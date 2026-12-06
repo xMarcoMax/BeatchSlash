@@ -4,6 +4,8 @@ Tutto ciò che serve per lavorare sui personaggi in Blender via MCP: installazio
 
 ## 1. Strumenti e collegamento
 
+- **Frullato d'Amore:** `frullato_brief.md` descrive il gesto; `frullato_animazione.py` contiene la ricetta `SMOOTHIE` e i parametri del bicchiere per `make_bucket` di `secchiata_modello.py`. Con `personaggio.blend` aperto, caricare la pipeline del Player, creare il bicchiere della ricetta sul rig e passare il gesto a `build_gesture_steps` per atlanti cardinali e diagonali, fermi e in movimento. `frullato_frames.py` collega gli atlanti statici allo SpriteFrames; gli effetti di ripristino sono disegnati in Godot.
+
 - **Blender 5.2.3 LTS** con l'add-on ufficiale **MCP di Blender Lab** (v1.0.3). Server MCP: repo projects.blender.org/lab/blender_mcp (cartella `mcp`), avviato con `uv --directory <repo>\mcp run blender-mcp`; Codex lo ha in `~/.codex/config.toml` come `[mcp_servers.blender]`. Nome atteso del server: `blender`.
 - Blender deve essere aperto con l'add-on attivo (porta 9876). Se lo strumento non risponde: fermarsi e dirlo all'utente, non improvvisare con altri metodi.
 - Si lavora con `execute_blender_code` (codice Python con `bpy`); il valore di ritorno va assegnato a `result` e **deve essere un dict**.

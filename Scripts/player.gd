@@ -80,6 +80,7 @@ const MOVING_MELEE_DIAGONAL = preload("res://Assets/Characters/Player/player_dia
 # Moving atlases of the drawn ability gestures: [cardinal, diagonal]
 const GESTURE_ATLASES := {
 	"whistle": [preload("res://Assets/Characters/Player/player_moving_whistle.png"), preload("res://Assets/Characters/Player/player_diagonals_moving_whistle.png")],
+	"restore": [preload("res://Assets/Characters/Player/player_moving_restore.png"), preload("res://Assets/Characters/Player/player_diagonals_moving_restore.png")],
 	"sand_burst": [preload("res://Assets/Characters/Player/player_moving_sand_burst.png"), preload("res://Assets/Characters/Player/player_diagonals_moving_sand_burst.png")],
 	"towel": [preload("res://Assets/Characters/Player/player_moving_towel.png"), preload("res://Assets/Characters/Player/player_diagonals_moving_towel.png")],
 }
@@ -106,6 +107,7 @@ const ABILITY_TIME := 0.6
 # `hold_from`..`hold_to` frames repeat back and forth for `hold_time` seconds (the effort of a long whistle), then the gesture goes on.
 const ABILITY_GESTURES := {
 	"whistle": {"fps": 14.0, "key_frame": 3, "hold_from": 3, "hold_to": 5, "hold_time": 0.6},
+	"restore": {"fps": 14.0, "key_frame": 3},
 	"sand_burst": {"fps": 14.0, "key_frame": 3},
 	"towel": {"fps": 14.0, "key_frame": TowelWhip.UNFOLD_TIME * TowelWhip.GESTURE_FPS},   # the effect starts when the towel is fully open
 }

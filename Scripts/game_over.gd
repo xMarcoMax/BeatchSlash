@@ -3,11 +3,11 @@ extends CanvasLayer
 @onready var points_label: Label = %PointsValue
 
 func set_points(value: int) -> void:
-	points_label.text = "Punteggio %d" % value
+	points_label.text = tr("hud_score") % value
 
 #Victory (placeholder): same panel, victory title
 func set_victory(value: int) -> void:
-	$GameOver.text = "Hai vinto!"
+	$GameOver.text = "menu_victory"
 	set_points(value)
 
 func _on_restart_pressed():

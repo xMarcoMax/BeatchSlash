@@ -102,10 +102,10 @@ func wait_waves() -> int:
 func lock_text() -> String:
 	var reward: bool = data["price"] == 0
 	if wave < data["min_wave"]:
-		return ("Premio disponibile dopo l'ondata %d" if reward else "Acquistabile dopo l'ondata %d") % data["min_wave"]
+		return tr("shop_reward_after" if reward else "shop_buy_after") % data["min_wave"]
 	var wait := wait_waves()
 	if wait > 0:
-		return ("Premio disponibile tra %d %s" if reward else "Acquistabile tra %d %s") % [wait, "ondata" if wait == 1 else "ondate"]
+		return tr("shop_reward_wait" if reward else "shop_buy_wait") % [wait, tr("common_wave" if wait == 1 else "common_waves")]
 	return ""
 
 # Comprata, ma la versione avanzata che prenderà il suo posto non è ancora sbloccata
@@ -115,11 +115,11 @@ func _awaiting_successor() -> bool:
 # Motivo per cui ora non si può comprare, per il tooltip (stesso ordine di can_buy); vuoto se si può
 func block_text(currency: int) -> String:
 	if _awaiting_successor():
-		return "Versione avanzata disponibile dopo l'ondata %d" % successor_wave
+		return tr("shop_advanced_after") % successor_wave
 	if is_maxed():
-		return "Hai raggiunto il livello massimo"
+		return tr("shop_max_level")
 	if waves_left > 0:
-		return "Già attivo: ancora %d %s" % [waves_left, "ondata" if waves_left == 1 else "ondate"]
+		return tr("shop_already_active") % [waves_left, tr("common_wave" if waves_left == 1 else "common_waves")]
 	var lock := lock_text()
 	if lock != "":
 		return lock
@@ -128,12 +128,12 @@ func block_text(currency: int) -> String:
 			return useless_text
 		match data.get("sub_category", ""):
 			"Shield":
-				return "La moralità è già al massimo"
+				return tr("shop_morale_full")
 			"Health":
-				return "La fedeltà è già al massimo"
-		return "Moralità e fedeltà sono già al massimo"
+				return tr("shop_loyalty_full")
+		return tr("shop_both_full")
 	if currency < price():
-		return "Ti servono ancora %d¢" % (price() - currency)
+		return tr("shop_coins_needed") % (price() - currency)
 	return ""
 
 func can_buy(currency: int) -> bool:
@@ -145,20 +145,17 @@ func refresh(currency: int):
 	# La descrizione di un oggetto con early_bonus contiene %d%% al posto della percentuale di ripristino
 	if data.get("effect", "") == "ability":
 		var level := mini(purchases + 1, max_count)
-		var prefix := "Livello" if is_maxed() else "Prossimo livello"
 		var ability: Dictionary = data["ability"]
-		item_description.text = "%s %d/%d · %d Fatica\n%s" % [
-			prefix, level, max_count, AbilityCatalog.fatigue_cost(ability, level), AbilityCatalog.describe(ability, level)]
-		if data.get("id", "") == "restore":
-			item_description.text += "\nCosto: %d¢; durante la ricarica: %d¢ senza Fatica." % [AbilityCatalog.restore_coin_cost(level), AbilityCatalog.restore_coin_cost(level) + 2 * AbilityCatalog.fatigue_cost(ability, level)]
+		item_description.text = "L.%d - %s" % [level, AbilityCatalog.describe(ability, level)]
 	else:
-		item_description.text = data["description"] % roundi(effective_bonus() * 100.0) if data.get("early_bonus", 0.0) > 0.0 else data["description"]
+		var description: String = tr(data["description"])
+		item_description.text = description % roundi(effective_bonus() * 100.0) if data.get("early_bonus", 0.0) > 0.0 else description
 		if max_count > 0:
 			item_description.text += " (%d/%d)" % [purchases, max_count]
 	if waves_left > 0:
-		buy_button.text = "Attivo (%d)" % waves_left
+		buy_button.text = tr("shop_active") % waves_left
 	else:
-		buy_button.text = "Max" if is_maxed() else ("Premio" if data["price"] == 0 else "%d¢" % price())
+		buy_button.text = "Max" if is_maxed() else ("shop_reward" if data["price"] == 0 else "%d¢" % price())
 	buy_button.disabled = not can_buy(currency)
 	# Premi e oggetti con attese (Gelato Fondente): se non sono disponibili (non per le sole monete) l'icona è in grigio
 	var unavailable: bool = _awaiting_successor() or (data.get("per_waves", 0) > 0 or data.get("cooldown", 0) > 0) and (is_maxed() or waves_left > 0 or useless or lock_text() != "")
@@ -179,12 +176,12 @@ func get_data() -> Dictionary:
 # ripristinare più di quanto manca; il 100% (premio) basta che la barra non sia piena. Entrambi: sempre acquistabile, si blocca solo
 # con le due barre entrambe piene.
 static func restore_block(bonus: float, sub_category: String, max_shield: float, shield: float, max_hp: float, hp: float) -> String:
-	var shield_block := _bar_block(bonus, "moralità", max_shield, shield)
-	var hp_block := _bar_block(bonus, "fedeltà", max_hp, hp)
+	var shield_block := _bar_block(bonus, TranslationServer.translate("shop_morale_lower"), max_shield, shield)
+	var hp_block := _bar_block(bonus, TranslationServer.translate("shop_loyalty_lower"), max_hp, hp)
 	# Un ripristino doppio (Entrambi) si usa sempre, a meno che le due barre siano entrambe piene.
 	if sub_category == "Both":
 		var full := max_shield - shield < 0.01 and max_hp - hp < 0.01
-		return "Moralità e fedeltà sono già al massimo" if full else ""
+		return TranslationServer.translate("shop_both_full") if full else ""
 	match sub_category:
 		"Shield":
 			return shield_block
@@ -193,14 +190,14 @@ static func restore_block(bonus: float, sub_category: String, max_shield: float,
 	if shield_block == "" or hp_block == "":
 		return ""
 	if max_shield - shield < 0.01 and max_hp - hp < 0.01:
-		return "Moralità e fedeltà sono già al massimo"
-	return "Ripristinerebbe più di quanto manca a entrambe le barre"
+		return TranslationServer.translate("shop_both_full")
+	return TranslationServer.translate("shop_overfill_both")
 
 # Regola di una barra sola (vuoto = il ripristino si può usare)
 static func _bar_block(bonus: float, name: String, max_bar: float, bar_now: float) -> String:
 	var missing := max_bar - bar_now
 	if missing < 0.01:
-		return "La %s è già al massimo" % name
+		return TranslationServer.translate("shop_bar_full") % name
 	if bonus > RESTORE_ALWAYS_UP_TO and bonus < 1.0 and max_bar * bonus > missing + 0.01:
-		return "Ripristinerebbe %d di %s, ma ne mancano %d" % [roundi(max_bar * bonus), name, roundi(missing)]
+		return TranslationServer.translate("shop_overfill_bar") % [roundi(max_bar * bonus), name, roundi(missing)]
 	return ""

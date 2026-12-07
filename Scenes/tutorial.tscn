@@ -28,13 +28,11 @@ grow_vertical = 2
 [node name="Label" type="Label" parent="VBoxContainer"]
 theme_type_variation = "BodyLabel"
 layout_mode = 2
-text = "WASD per muoversi
-Barra Spaziatrice per scattare
-Tasto Destro per sparare"
+text = "tutorial_controls"
 horizontal_alignment = 1
 
 [node name="Back" type="Button" parent="VBoxContainer"]
 layout_mode = 2
-text = "Indietro"
+text = "menu_back"
 
 [connection signal="pressed" from="VBoxContainer/Back" to="." method="_on_back_pressed"]

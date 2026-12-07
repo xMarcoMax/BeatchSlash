@@ -81,7 +81,7 @@ static func slow_percent(level: Dictionary) -> int:
 
 static func describe(definition: Dictionary, level: int) -> String:
 	var values := level_at(definition, level)
-	var description: String = definition["description"]
+	var description: String = TranslationServer.translate(definition["description"])
 	return description.replace("{damage}", str(values["damage_percent"])) \
 		.replace("{count}", str(values["projectile_count"])) \
 		.replace("{duration}", str(int(values["duration"]))) \

@@ -119,7 +119,7 @@ func _process(delta):
 		aura_on = aura
 		queue_redraw()
 	hit_material.set_shader_parameter("flash", 1.0 if flash_left > 0.0 else 0.0)
-	health.text = "Salute: 0" if hp <= 0 else "Salute: "+str(hp)
+	health.text = tr("hud_health") + str(maxi(hp, 0))
 	progress_bar.value = hp
 	if shield_bar:
 		shield_bar.value = shield

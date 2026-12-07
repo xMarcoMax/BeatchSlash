@@ -1,5 +1,11 @@
 # Godot AI per Beatch Slash! — guida operativa
 
+## Localizzazione italiana e inglese
+
+La procedura segue le guide ufficiali [Localizzazione con CSV](https://docs.godotengine.org/en/stable/tutorials/i18n/localization_using_spreadsheets.html) e [Internazionalizzazione dei giochi](https://docs.godotengine.org/en/stable/tutorials/i18n/internationalizing_games.html). `Files/translations.csv` è UTF-8 senza BOM, con colonne `key`, `it` e `en`: ogni chiave è breve, univoca e in snake_case, con prefisso per ambito (`menu_`, `shop_`, `item_`, `skill_`, `wave_`, `settings_`, `hud_`, `common_`, `tutorial_`), per esempio `item_restore_morality_50`. Le righe sono ordinate alfabeticamente per chiave: inserire ogni nuova riga nella posizione corretta. Mantenere stabili le chiavi e coerenti segnaposto e formattazione; non cambiare gli ID di gioco. Godot importa il CSV in due `.translation`, registrate in `project.godot`; dopo modifiche esterne fare una scansione e attendere l'importazione.
+
+Ogni nuovo testo visibile in gioco deve avere una voce nel catalogo per ciascuna lingua supportata, attualmente italiano e inglese, comprese descrizioni e frasi generate dinamicamente. I testi statici dei controlli usano la traduzione automatica. Nei testi dinamici, tradurre la frase intera con `tr()` o `TranslationServer.translate()` prima di interpolare numeri e valori; per le descrizioni delle abilità il catalogo viene tradotto prima di sostituire i segnaposto. `Global` carica la preferenza da `user://language.cfg`: `auto` usa `OS.get_locale_language()`, con inglese come ripiego; Opzioni consente anche italiano e inglese espliciti e salva la scelta. Verificare in entrambe le lingue menu, negozio, descrizioni, messaggi dinamici e schermate finali; controllare anche la leggibilità dei testi più lunghi e l'esportazione quando disponibile.
+
 ## Avvii headless nel sandbox
 
 Il processo Godot headless avviato nel sandbox è terminato con `signal 11`; lo stesso controllo è riuscito fuori dal sandbox. Un errore Windows di lettura memoria non identifica da solo la causa del crash. Preferire Godot AI per le verifiche di avvio e fermare sempre la partita di prova.

@@ -1,32 +1,32 @@
 ﻿id;name;description;bonus;order;category;sub_category;image;price;max_purchases;effect;duration;min_wave;every;cooldown;per_waves;group;early_bonus;full_from_wave;requires;replaces
-medium_shield;Granita al Limone;Ripristina il 50% della moralità del tuo partner;0.5;1;Target;Shield;lemon_granita.png;75;0;restore;0;0;0;0;0;;;;;
-little_shield;Acqua Tonica;Ripristina il 25% della moralità del tuo partner;0.25;0;Target;Shield;tonic_water.png;45;0;restore;0;0;0;0;0;;;;;
-max_shield;Crema Protezione 50+;Aumenta del 25% la moralità massima del tuo partner;0.25;3;Target;Shield;sunscreen.png;300;4;max;0;5;0;0;0;;;;;
-sunglasses;Occhiali da Sole;Riduce del 15% la perdita di moralità;0.15;5;Target;Shield;sunglasses.png;200;4;armor;0;5;0;0;0;;;;;
-medium_health;Patatine al Rosmarino;Ripristina il 50% della fedeltà del tuo partner;0.5;1;Target;Health;rosemary_chips.png;75;0;restore;0;0;0;0;0;;;;;
-little_health;Caramelle alla menta;Ripristina il 25% della fedeltà del tuo partner;0.25;0;Target;Health;mint_candies.png;45;0;restore;0;0;0;0;0;;;;;
-max_health;Braccialetto Portafortuna;Aumenta del 25% la fedeltà massima del tuo partner;0.25;3;Target;Health;lucky_bracelet.png;300;4;max;0;5;0;0;0;;;;;
-love_lock;Lucchetto d'Amore;Riduce del 15% la perdita di fedeltà;0.15;5;Target;Health;love_lock.png;200;4;armor;0;5;0;0;0;;;;;
-damage_item;Barretta Energetica;Aumenta del 10% il danno di tutti gli attacchi;0.1;3;Player;Damage;energy_bar.png;0;0;all_damage;0;5;0;0;5;reward;;;;
-throw_speed;Corso di Schiacciata;Aumenta del 100% la velocità di lancio della sabbia;1;0;Player;Throw;smash_course.png;120;1;throw_speed;0;2;0;0;0;;;;;
-throw_speed_2;Corso di Schiacciata Avanzato;Aumenta ancora del 100% la velocità di lancio della sabbia;1;0;Player;Throw;smash_course.png;140;1;throw_speed;0;4;0;0;0;;;;throw_speed;throw_speed
-coin_bonus;Salvadanaio a Forma di Granchio;Aumenta del 10% le monete guadagnate;0.1;0;Bonus;Coins;crab_piggy_bank.png;150;5;coin_bonus;0;5;0;0;0;;;;;
-ombrellone;Ombrellone;Dimezza la perdita di moralità per 3 ondate;0.5;4;Target;Shield;beach_umbrella.png;120;0;guard;3;0;0;0;0;;;;;
-crosswords;Settimana Enigmistica;Dimezza la perdita di fedeltà per 3 ondate;0.5;4;Target;Health;crosswords.png;120;0;guard;3;0;0;0;0;;;;;
-melting_ice_cream;Gelato Fondente;Raddoppia le monete guadagnate nella prossima ondata;1;1;Bonus;Coins;melting_ice_cream.png;50;0;coin_bonus;1;5;0;1;0;;;;;
-large_both;Coppa Duetto;Ripristina il 50% di moralità e fedeltà;0.5;2;Target;Both;restore_cup.png;0;0;restore;0;5;0;0;5;reward;;;;
-ball_damage;Sacchetto Umido;Aumenta del 20% il danno della sabbia;0.2;1;Player;Throw;wet_sand_bag.png;100;5;ball_damage;0;4;0;0;0;;;;;
-continuous_fire;Secchiello Senza Fondo;Consente di usare il braccio destro per lanciare sabbia a ripetizione;1;2;Player;Throw;bottomless_bucket.png;250;1;continuous_fire;0;6;0;0;0;;;;;
-melee_unlock;Racchettone;Consente di usare il braccio sinistro per colpire le nemiche vicine;1;0;Player;Melee;beach_paddle.png;350;1;melee_unlock;0;10;0;0;0;;;;;
-melee_damage;Racchettone in Carbonio;Aumenta del 20% il danno del Racchettone;0.2;1;Player;Melee;carbon_paddle.png;100;5;melee_damage;0;10;0;0;0;;;;melee_unlock;
-melee_speed;Lezioni di Rovescio;Aumenta del 100% la velocità di attacco del Racchettone;1;2;Player;Melee;backhand_course.png;120;1;melee_speed;0;10;0;0;0;;;;melee_unlock;
-melee_speed_2;Lezioni di Rovescio Avanzate;Aumenta ancora del 100% la velocità di attacco del Racchettone;1;2;Player;Melee;backhand_course.png;140;1;melee_speed;0;15;0;0;0;;;;melee_speed;melee_speed
-towel;Telo Schioccante;;0;0;Player;Active;snapping_towel.png;300;3;ability;0;10;0;0;0;;;;;
-sand_burst;Secchiata di Sabbia;;0;1;Player;Active;sand_burst.png;350;3;ability;0;10;0;0;0;;;;;
-whistle;Fischietto da Bagnino;;0;2;Player;Active;lifeguard_whistle.png;250;3;ability;0;10;0;0;0;;;;;
-restore;Frullato d'Amore;;0;3;Player;Active;love_smoothie.png;450;3;ability;0;10;0;0;0;;;;;
-fatigue_max;Circuito da Spiaggia;Aumenta del 25% la Fatica massima di base;0.25;0;Player;Fatigue;energy_bar.png;200;4;fatigue_max;0;10;0;0;0;;;;towel|sand_burst|whistle|restore;
-fatigue_recovery;Lezioni di Respirazione;Aumenta del 50% la velocità base di recupero della Fatica;0.5;1;Player;Fatigue;smash_course.png;200;3;fatigue_recovery;0;10;0;0;0;;;;towel|sand_burst|whistle|restore;
-coin_reward;Mancia dei Bagnanti;Aumenta del 5% le monete guadagnate;0.05;4;Bonus;Coins;tip_jar.png;0;0;coin_bonus;0;5;0;0;5;reward;;;;
-continuous_melee;Polsino Instancabile;Tieni premuto il pulsante per colpire di continuo con il Racchettone;1;3;Player;Melee;tireless_wristband.png;250;1;continuous_melee;0;10;0;0;0;;;;melee_unlock;
+medium_shield;item_lemon_slush;item_restore_morality_50;0.5;1;Target;Shield;lemon_granita.png;75;0;restore;0;0;0;0;0;;;;;
+little_shield;item_tonic_water;item_restore_morality_25;0.25;0;Target;Shield;tonic_water.png;45;0;restore;0;0;0;0;0;;;;;
+max_shield;item_sunscreen;item_max_morality_25;0.25;3;Target;Shield;sunscreen.png;300;4;max;0;5;0;0;0;;;;;
+sunglasses;item_sunglasses;item_guard_morality_15;0.15;5;Target;Shield;sunglasses.png;200;4;armor;0;5;0;0;0;;;;;
+medium_health;item_chips;item_restore_loyalty_50;0.5;1;Target;Health;rosemary_chips.png;75;0;restore;0;0;0;0;0;;;;;
+little_health;item_mints;item_restore_loyalty_25;0.25;0;Target;Health;mint_candies.png;45;0;restore;0;0;0;0;0;;;;;
+max_health;item_bracelet;item_max_loyalty_25;0.25;3;Target;Health;lucky_bracelet.png;300;4;max;0;5;0;0;0;;;;;
+love_lock;item_love_lock;item_guard_loyalty_15;0.15;5;Target;Health;love_lock.png;200;4;armor;0;5;0;0;0;;;;;
+damage_item;item_energy_bar;item_all_damage_10;0.1;3;Player;Damage;energy_bar.png;0;0;all_damage;0;5;0;0;5;reward;;;;
+throw_speed;item_smash_course;item_throw_speed_100;1;0;Player;Throw;smash_course.png;120;1;throw_speed;0;2;0;0;0;;;;;
+throw_speed_2;item_advanced_smash;item_throw_speed_extra;1;0;Player;Throw;smash_course.png;140;1;throw_speed;0;4;0;0;0;;;;throw_speed;throw_speed
+coin_bonus;item_crab_bank;item_coins_10;0.1;0;Bonus;Coins;crab_piggy_bank.png;150;5;coin_bonus;0;5;0;0;0;;;;;
+ombrellone;item_umbrella;item_shield_half_3;0.5;4;Target;Shield;beach_umbrella.png;120;0;guard;3;0;0;0;0;;;;;
+crosswords;item_puzzle_book;item_loyalty_half_3;0.5;4;Target;Health;crosswords.png;120;0;guard;3;0;0;0;0;;;;;
+melting_ice_cream;item_ice_cream;item_coins_double;1;1;Bonus;Coins;melting_ice_cream.png;50;0;coin_bonus;1;5;0;1;0;;;;;
+large_both;item_duet;item_restore_both_50;0.5;2;Target;Both;restore_cup.png;0;0;restore;0;5;0;0;5;reward;;;;
+ball_damage;item_damp_bag;item_sand_damage_20;0.2;1;Player;Throw;wet_sand_bag.png;100;5;ball_damage;0;4;0;0;0;;;;;
+continuous_fire;item_bottomless_bucket;item_auto_throw;1;2;Player;Throw;bottomless_bucket.png;250;1;continuous_fire;0;6;0;0;0;;;;;
+melee_unlock;item_paddle;item_unlock_paddle;1;0;Player;Melee;beach_paddle.png;350;1;melee_unlock;0;10;0;0;0;;;;;
+melee_damage;item_carbon_paddle;item_paddle_damage_20;0.2;1;Player;Melee;carbon_paddle.png;100;5;melee_damage;0;10;0;0;0;;;;melee_unlock;
+melee_speed;item_backhand;item_paddle_speed_100;1;2;Player;Melee;backhand_course.png;120;1;melee_speed;0;10;0;0;0;;;;melee_unlock;
+melee_speed_2;item_advanced_backhand;item_paddle_speed_extra;1;2;Player;Melee;backhand_course.png;140;1;melee_speed;0;15;0;0;0;;;;melee_speed;melee_speed
+towel;item_towel;;0;0;Player;Active;snapping_towel.png;300;3;ability;0;10;0;0;0;;;;;
+sand_burst;item_sand_burst;;0;1;Player;Active;sand_burst.png;350;3;ability;0;10;0;0;0;;;;;
+whistle;item_whistle;;0;2;Player;Active;lifeguard_whistle.png;250;3;ability;0;10;0;0;0;;;;;
+restore;item_smoothie;;0;3;Player;Active;love_smoothie.png;450;3;ability;0;10;0;0;0;;;;;
+fatigue_max;item_workout;item_stamina_max_25;0.25;0;Player;Fatigue;energy_bar.png;200;4;fatigue_max;0;10;0;0;0;;;;towel|sand_burst|whistle|restore;
+fatigue_recovery;item_breathing;item_stamina_recovery_50;0.5;1;Player;Fatigue;smash_course.png;200;3;fatigue_recovery;0;10;0;0;0;;;;towel|sand_burst|whistle|restore;
+coin_reward;item_tips;item_coins_5;0.05;4;Bonus;Coins;tip_jar.png;0;0;coin_bonus;0;5;0;0;5;reward;;;;
+continuous_melee;item_wristband;item_auto_paddle;1;3;Player;Melee;tireless_wristband.png;250;1;continuous_melee;0;10;0;0;0;;;;melee_unlock;
 ;;;;;;;;;;;;;;;;;;;;

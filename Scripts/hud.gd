@@ -52,12 +52,12 @@ func _process(delta):
 		if Global.is_in_purchase or Global.game_over_sequence or get_tree().paused:
 			ability_tooltip.hide()
 		else:
-			ability_title.text = "%d %s L%d - %d Fatica" % [abilities.slot_number(hovered_ability), abilities.definitions[hovered_ability]["name"], abilities.level_of(hovered_ability), abilities.fatigue_cost(hovered_ability)]
+			ability_title.text = tr("skill_cost") % [abilities.slot_number(hovered_ability), tr(abilities.definitions[hovered_ability]["name"]), abilities.level_of(hovered_ability), abilities.fatigue_cost(hovered_ability)]
 			ability_description.text = abilities.describe(hovered_ability)
 			if hovered_ability == "restore":
-				ability_title.text = "%d %s L%d - %d Fatica + %d¢" % [abilities.slot_number(hovered_ability), abilities.definitions[hovered_ability]["name"], abilities.level_of(hovered_ability), abilities.fatigue_cost(hovered_ability), AbilityCatalog.restore_coin_cost(abilities.level_of(hovered_ability))]
+				ability_title.text = tr("skill_coin_cost") % [abilities.slot_number(hovered_ability), tr(abilities.definitions[hovered_ability]["name"]), abilities.level_of(hovered_ability), abilities.fatigue_cost(hovered_ability), AbilityCatalog.restore_coin_cost(abilities.level_of(hovered_ability))]
 				if abilities.cooldown_left(hovered_ability) > 0.0:
-					ability_description.text += "\nOra: %d¢, senza Fatica." % abilities.restore_price()
+					ability_description.text += "\n" + tr("skill_coin_now") % abilities.restore_price()
 			var left := abilities.cooldown_left(hovered_ability)
 			cooldown_label.text = str(ceili(left)) if left > 0.0 else ""
 			ability_tooltip.show()
@@ -85,7 +85,7 @@ func bind_abilities(controller: BeachAbilities):
 
 func _show_cooldown_notice(id: String, seconds: int):
 	var label := Label.new()
-	label.text = "%s non disponibile, attendi %d %s" % [abilities.definitions[id]["name"], seconds, "secondo" if seconds == 1 else "secondi"]
+	label.text = tr("skill_wait") % [tr(abilities.definitions[id]["name"]), seconds, tr("common_second" if seconds == 1 else "common_seconds")]
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", 16)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)

@@ -137,12 +137,12 @@ func _award_wave_bonus():
 	# Una riga per ogni quota che si applica; se ce n'è una sola sta sul titolo
 	var lines = []
 	if rate > 0.0:
-		lines.append("Bonus ondata +%d%%" % roundi(rate * 100))
+		lines.append(tr("wave_bonus") % roundi(rate * 100))
 	if boss_rate > 0.0:
-		lines.append("Bonus regina sconfitta +%d%%" % roundi(boss_rate * 100))
+		lines.append(tr("wave_boss_bonus") % roundi(boss_rate * 100))
 	if clean_rate > 0.0:
-		lines.append("Bonus mai colpito +%d%%" % roundi(clean_rate * 100))
-	bonus_popup.play(lines[0], "+%d monete" % bonus, lines[1] if lines.size() > 1 else "")
+		lines.append(tr("wave_no_hit_bonus") % roundi(clean_rate * 100))
+	bonus_popup.play(lines[0], tr("wave_bonus_coins") % bonus, lines[1] if lines.size() > 1 else "")
 
 #Last wave won: the bonus popup plays, then the victory panel (placeholder: the game over panel with a victory title)
 func _win():
@@ -160,7 +160,7 @@ func update_timer_text():
 	if seconds != _last_countdown_second and seconds <= COUNTDOWN_TICKS:
 		Sfx.play(Sfx.COUNTDOWN_TICK)
 	_last_countdown_second = seconds
-	next_wave.text = "[center]Prossima ondata tra: [color=#ffcc47]%d[/color][/center]" % seconds
+	next_wave.text = tr("wave_countdown") % seconds
 
 func spawn_enemy():
 	if spawn_number <= 0 or spawn_wait > 0.0:

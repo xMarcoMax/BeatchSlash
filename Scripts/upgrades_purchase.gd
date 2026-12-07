@@ -11,13 +11,13 @@ const ROW_ORDER := {
 }
 
 const ROW_LABELS := {
-	"Active": "Abilità",
-	"Fatigue": "Fatica",
-	"Throw": "Lancio",
-	"Melee": "Corpo a corpo",
-	"Rewards": "Premi",
-	"Shield": "Moralità",
-	"Health": "Fedeltà",
+	"Active": "shop_abilities",
+	"Fatigue": "shop_stamina",
+	"Throw": "shop_throwing",
+	"Melee": "shop_melee",
+	"Rewards": "shop_rewards",
+	"Shield": "shop_morale",
+	"Health": "shop_loyalty",
 	"Bonus": "Bonus",
 }
 
@@ -64,13 +64,13 @@ func _ready():
 	SignalManager.currency_changed.connect(_on_currency_changed)
 	SignalManager.update_health_shield.connect(_on_partner_health_changed)
 	load_item_file()
-	tab_container.set_tab_title(0, "Giocatore")
+	tab_container.set_tab_title(0, tr("shop_player"))
 	populate_tab("Player")
-	tab_container.set_tab_title(1, "Partner")
+	tab_container.set_tab_title(1, tr("shop_partner"))
 	populate_tab("Target")
-	tab_container.set_tab_title(2, "Bonus")
+	tab_container.set_tab_title(2, tr("Bonus"))
 	populate_tab("Bonus")
-	tab_container.set_tab_title(REWARD_TAB, "Premi")
+	tab_container.set_tab_title(REWARD_TAB, tr("shop_rewards"))
 	populate_tab("Reward")
 	_add_reward_note()
 	_on_currency_changed(Global.currency)
@@ -138,7 +138,7 @@ func add_row(parent: VBoxContainer, key: String, items: Array, type: String) -> 
 
 	var label := Label.new()
 	label.name = "RowLabel"
-	label.text = ROW_LABELS.get(key, key)
+	label.text = tr(ROW_LABELS.get(key, key))
 	label.theme_type_variation = &"ItemTitleLabel"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_child(label)
@@ -197,7 +197,7 @@ func _update_reward_notice():
 	tab_container.set_tab_icon(REWARD_TAB, REWARD_NOTICE_ICON if open else null)
 	var wait := lead.wait_waves()
 	_reward_note.visible = lead.unlocked() and not open
-	_reward_note.text = "Premi già riscossi, prova fra %d %s (e vincile!)" % [wait, "ondata" if wait == 1 else "ondate"]
+	_reward_note.text = tr("shop_rewards_wait") % [wait, tr("common_wave" if wait == 1 else "common_waves")]
 
 func _add_reward_note():
 	_reward_note = Label.new()
@@ -238,7 +238,7 @@ func _on_button_pressed():
 
 # Valuta cambiata (monete guadagnate o spese): aggiorna il saldo e i pulsanti
 func _on_currency_changed(value: int):
-	currency_label.text = "Valuta: %d¢" % value
+	currency_label.text = tr("shop_coins") % value
 	_refresh_items()
 
 # Moralità o fedeltà cambiate: un ripristino inutile (barra già piena, o entrambe per i pacchetti) non si può comprare

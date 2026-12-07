@@ -136,6 +136,10 @@ ability_4={
 ]
 }
 
+[internationalization]
+
+locale/translations=["res://Files/translations.it.translation", "res://Files/translations.en.translation"]
+
 [rendering]
 
 renderer/rendering_method="mobile"

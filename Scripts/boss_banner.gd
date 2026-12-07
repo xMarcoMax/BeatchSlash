@@ -2,7 +2,7 @@ extends Control
 class_name BossBanner
 
 # Avviso al centro, sincronizzato al jingle e senza rotazioni.
-const MESSAGE := "Attenzione! Miss Spiaggia in arrivo!"
+const MESSAGE := "wave_boss_warning"
 const GROW_TIME := 0.3
 const SETTLE_TIME := 0.2
 const FADE_IN_TIME := 0.08

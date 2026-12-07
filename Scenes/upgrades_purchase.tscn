@@ -44,7 +44,7 @@ theme_override_constants/separation = 10
 [node name="ShopName" type="Label" parent="Panel/Margin/Layout"]
 layout_mode = 2
 theme_type_variation = "ShopTitleLabel"
-text = "Chiosco da Sandro"
+text = "shop_title"
 horizontal_alignment = 1
 
 [node name="CurrencyLabel" type="Label" parent="Panel/Margin/Layout/ShopName"]
@@ -155,6 +155,6 @@ theme_override_constants/separation = 10
 custom_minimum_size = Vector2(140, 54)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Esci"
+text = "menu_quit"
 
 [connection signal="pressed" from="Panel/Margin/Layout/Button" to="." method="_on_button_pressed"]

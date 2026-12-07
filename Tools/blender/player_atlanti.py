@@ -5,21 +5,26 @@ Uso, con personaggio.blend aperto (salvato):
     exec(open(r"<Tools/blender>/player_atlanti.py", encoding="utf-8").read(), globals())
     start_player_build()                  # tutti i gruppi; start_player_build(only=["throw", "melee"]) per alcuni
     job_status()                          # da richiamare a ogni controllo; StopIteration (done) conferma i PNG scritti
-Gruppi: throw, melee, whistle, sand_burst, towel, backwalk, cry. Ogni gruppo con atlanti cardinali e diagonali dove previsto.
+Gruppi: throw, melee, whistle, sand_burst, towel, restore, backwalk, cry, victory. Ogni gruppo con atlanti cardinali e diagonali dove previsto.
+Dopo whistle va riapplicato il ricolore del fischietto (Tools/pixelorama/whistle_recolor.py); victory rende anche l'esultanza.
 Un solo namespace (`NS`) con la pipeline, la chioma a catena di ossa (install_hair_follow) e i gesti: i generatori lo condividono.
 """
 import bpy, os, runpy
 
 GAME_TOOLS = r"C:\Users\stefa\.agent-knowledge\game-tools\scripts"
 LOAD_ORDER = ["blender_pipeline.py", "concept_model.py", "racchettone_modello.py", "racchettone_animazione.py", "abilita_animazione.py",
-              "fischietto_animazione.py", "secchiata_animazione.py", "telo_animazione.py", "player_ciocche.py"]
-GESTURES = {"whistle": "WHISTLE", "sand_burst": "SAND_BURST", "towel": "TOWEL"}   # gruppo -> ricetta Gesture
-GROUPS = ["throw", "melee", "whistle", "sand_burst", "towel", "backwalk", "cry"]
+              "fischietto_animazione.py", "secchiata_modello.py", "secchiata_animazione.py", "telo_animazione.py", "frullato_animazione.py",
+              "vittoria_animazione.py", "player_ciocche.py"]
+GESTURES = {"whistle": "WHISTLE", "sand_burst": "SAND_BURST", "towel": "TOWEL", "restore": "SMOOTHIE"}   # gruppo -> ricetta Gesture
+GROUPS = ["throw", "melee", "whistle", "sand_burst", "towel", "restore", "backwalk", "cry", "victory"]
 
 
 def load_player_namespace(tb=None):
     tb = tb or os.path.dirname(bpy.data.filepath); ns = {"__name__": "player_ns"}
     for f in LOAD_ORDER: exec(open(os.path.join(tb, f), encoding="utf-8").read(), ns)
+    exec(open(os.path.join(GAME_TOOLS, "blender", "rig_helpers.py"), encoding="utf-8").read(), ns)   # add_bone_digit (dito della vittoria)
+    if "Smoothie" not in bpy.data.objects: ns["make_bucket"](**ns["SMOOTHIE_CUP"])       # bicchiere del Frullato (hide_render)
+    if "IndexFinger" not in bpy.data.objects: ns["make_index_finger"]()
     ns["install_hair_follow"]()
     return ns
 
@@ -46,6 +51,10 @@ def player_jobs(ns, only=None):
         def cry():
             ns["build_cry"](); yield "cry"
         jobs.append(("cry", cry))
+    if "victory" in only:
+        def victory():
+            ns["build_victory_gestures"](); yield "victory"
+        jobs.append(("victory", victory))
     return jobs
 
 

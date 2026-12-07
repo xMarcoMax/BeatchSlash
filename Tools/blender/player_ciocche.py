@@ -1,5 +1,5 @@
 """Chioma a ciocche della protagonista, dal suo turnaround: rossa, lunga, folta e ondulata, con la riga in mezzo, grandi onde, orlo
-irregolare a punte e ciocche davanti che incorniciano il viso e scendono sulle spalle. Stessa tecnica di nemiche, boss e Influencer
+irregolare a punte e una cortina che dalla riga incornicia il viso e scende dietro le spalle. Stessa tecnica di nemiche, boss e Influencer
 (chioma_ciocche.py); i numeri della ricetta sono in `GIRL_HAIR` e ogni funzione prende i parametri, niente e' cablato nella logica.
 
 Uso, con personaggio.blend aperto e dopo blender_pipeline.py (il corpo approvato non si ricostruisce: si sostituiscono solo 'Hair' e 'FrontHair'):
@@ -25,9 +25,11 @@ GIRL_HAIR = dict(
     flare=0.42,           # apertura verso le punte (chioma piu' larga in basso)
     wave_amp=0.058,       # ampiezza delle onde (x)
     wave_len=0.36,        # lunghezza d'onda (z)
-    front_locks=4,        # ciocche davanti per lato
+    front_locks=0,        # ciocche davanti per lato (nel turnaround non ci sono: coprivano le braccia)
     front_end=1.0,        # quota delle punte delle ciocche davanti
     curtain=6,            # ciocche per lato che partono dalla riga e coprono la fronte scendendo ai lati del viso
+    curtain_y=0.16,       # profondita' delle punte della cortina: dietro le spalle, come nel turnaround (-0.10 le portava davanti)
+    curtain_end=1.06,     # quota delle punte della cortina (la prima; le altre scendono di 0.06 l'una)
 )
 
 
@@ -76,11 +78,11 @@ def girl_hair_spec(c, h, z_chin, p=None):
             pts = []
             for k in range(11):
                 t = k/10; pts.append(tuple(scalp(math.pi - s*(d0 + (d1 - d0)*t**0.85), el0 + (el1 - el0)*t**1.3, kf)))
-            ps = Vector(pts[-1]); z_end = p['front_end'] + 0.03 - 0.06*j; x_end = s*(0.36 + 0.035*j)
+            ps = Vector(pts[-1]); z_end = p.get('curtain_end', p['front_end'] + 0.03) - 0.06*j; x_end = s*(0.36 + 0.035*j)
             for k in range(1, 26):
                 t = k/25; z = ps.z + (z_end - ps.z)*t
                 x = ps.x + (x_end - ps.x)*t + s*p['wave_amp']*math.sin(2*math.pi*t*1.4 + j*1.1)*t
-                y = ps.y + (-0.10 - 0.015*j - ps.y)*min(1.0, t*1.6)
+                y = ps.y + (p.get('curtain_y', -0.10) + 0.015*j - ps.y)*min(1.0, t*1.6)
                 pts.append((x, y, z))
             paths.append({'pts': pts, 'r': radii(len(pts), 0.062 - 0.004*j, 0.5)})
     return {'cap': {'scale': sc, 'scale_front': p['cap_front'], 'scale_z': p['cap_z'], 'painted': True, 'front': 0.26, 'back': -0.6}, 'paths': paths, 'sides': 6}

@@ -1,21 +1,8 @@
-# Scena di vittoria e musica
-
-## Scena di vittoria: proposta
-
-La sequenza conclude l'ondata 30, dopo la sconfitta dell'ultima nemica. Il tono è allegro e ironico: la protagonista ha vinto, ma il ragazzo deve ancora giustificarsi.
-
-1. La protagonista fa un piccolo salto con un braccio alzato e, atterrata, resta in posa mezzo secondo. Il bonus è accreditato senza mostrare il testo. Nel frattempo il ragazzo si sposta verso la posizione in basso usata nella scenetta di game over.
-2. Dopo la posa, la protagonista lo raggiunge. Si fermano nella stessa zona della scenetta di game over, rivolti l'uno verso l'altra.
-3. Lei si piega un po' in avanti e lo rimprovera con una mano sul fianco e l'indice dell'altra alzato. Nello stesso momento lui la guarda, imbarazzato, e si gratta la testa. Il gesto resta leggero e comico.
-4. Finito il rimprovero, escono insieme nella stessa direzione della coppia nel game over. Poi compare la schermata di vittoria, con i risultati della partita.
-
-Da valutare insieme: durata e resa del rimprovero, modo in cui la coppia esce, eventuali suoni e aspetto della schermata finale. La pausa di mezzo secondo è intesa dopo la fine del gesto di esultanza.
-
-## Nuova musica per le ondate
+# Musica delle ondate
 
 Le canzoni saranno progettate da zero, senza usare i jingle come riferimento musicale. Prima di comporre si definisce con l'utente un brief completo; le risposte possono essere raccolte in più momenti e le scelte ancora aperte restano da decidere.
 
-### Domande per il brief
+## Domande per il brief
 
 1. Quali generi, sottogeneri e atmosfere devono caratterizzare la musica? Quanto deve essere estiva, ironica, energica o tesa?
 2. Quali brani, artisti o colonne sonore prendere come ispirazione? Di ciascuno, cosa piace: melodia, arrangiamento, ritmo, strumenti, suono o atmosfera? Cosa invece evitare?
@@ -36,6 +23,6 @@ Le canzoni saranno progettate da zero, senza usare i jingle come riferimento mus
 
 La guida LMMS condivisa contiene il questionario generale e le verifiche di fattibilità; qui restano le risposte e le decisioni specifiche del gioco. Il realismo dipende dagli strumenti e dai suoni disponibili e va giudicato all'ascolto, non solo dai parametri del brano.
 
-### Flusso di gioco desiderato
+## Flusso di gioco desiderato
 
 Durante l'ondata suona una canzone scelta a caso. A fine ondata si interrompe e parte il jingle di fine; l'intervallo resta silenzioso. Parte poi il jingle di inizio, normale o boss, e mezzo secondo dopo la sua conclusione si avvia una canzone scelta a caso. Questo comportamento sarà realizzato insieme alle nuove tracce.

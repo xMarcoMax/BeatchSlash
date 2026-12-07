@@ -9,6 +9,10 @@ var is_player := false
 static func show_on(character: Node2D, player_effect: bool) -> void:
 	var effect := RestoreEffect.new()
 	effect.is_player = player_effect
+	if player_effect:
+		var collision := character.get_node("CollisionShape2D") as CollisionShape2D
+		var rect := collision.shape as RectangleShape2D
+		effect.position.y = collision.position.y + rect.size.y * 0.5
 	character.add_child(effect)
 
 func _ready() -> void:

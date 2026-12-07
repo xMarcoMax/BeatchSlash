@@ -4,12 +4,12 @@
 
 La sequenza conclude l'ondata 30, dopo la sconfitta dell'ultima nemica. Il tono è allegro e ironico: la protagonista ha vinto, ma il ragazzo deve ancora giustificarsi.
 
-1. Compare il bonus di fine ondata. La protagonista festeggia per circa un secondo, tirando a sé braccia e gomiti nel gesto «evvai!». Nel frattempo il ragazzo si sposta verso la posizione in basso usata nella scenetta di game over.
-2. Dopo il gesto e una breve pausa proposta di mezzo secondo, la protagonista lo raggiunge. Si fermano nella stessa zona della scenetta di game over, rivolti l'uno verso l'altra.
-3. Lei incrocia le braccia, poi libera una mano e lo rimprovera muovendo l'indice su e giù. Nello stesso momento lui, imbarazzato, si gratta la testa e accenna un sorriso. Il gesto resta leggero e comico.
+1. La protagonista fa un piccolo salto con un braccio alzato e, atterrata, resta in posa mezzo secondo. Il bonus è accreditato senza mostrare il testo. Nel frattempo il ragazzo si sposta verso la posizione in basso usata nella scenetta di game over.
+2. Dopo la posa, la protagonista lo raggiunge. Si fermano nella stessa zona della scenetta di game over, rivolti l'uno verso l'altra.
+3. Lei si piega un po' in avanti e lo rimprovera con una mano sul fianco e l'indice dell'altra alzato. Nello stesso momento lui la guarda, imbarazzato, e si gratta la testa. Il gesto resta leggero e comico.
 4. Finito il rimprovero, escono insieme nella stessa direzione della coppia nel game over. Poi compare la schermata di vittoria, con i risultati della partita.
 
-Da decidere insieme: durata del rimprovero, modo in cui la coppia esce (affiancata, tenendosi per mano o altro), eventuali suoni e aspetto della schermata finale. La pausa di mezzo secondo è intesa dopo la fine del gesto di esultanza. La proposta non modifica ancora il gioco.
+Da valutare insieme: durata e resa del rimprovero, modo in cui la coppia esce, eventuali suoni e aspetto della schermata finale. La pausa di mezzo secondo è intesa dopo la fine del gesto di esultanza.
 
 ## Nuova musica per le ondate
 

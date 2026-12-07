@@ -34,3 +34,30 @@ func test_original_is_the_atlas_colours() -> void:
 	assert_eq(look.hair.name, "viola")
 	assert_eq(look.costume.name, "verde")
 	assert_eq(look.costume.tones[1], Color("3db57d"))
+
+
+func test_variants_cover_living_enemy_limits() -> void:
+	assert_true(EnemyPalette.base_variants().size() >= 7)
+	for pair in [["surfer", 8], ["milf", 7], ["lifeguard_melee", 4], ["lifeguard_ranged", 4]]:
+		var entry = EnemyClasses.by_id(pair[0])
+		var looks = EnemyPalette.variants(EnemyClasses.atlas_look(entry), entry.hair_variants, entry.costume_variants)
+		assert_true(looks.size() >= pair[1], pair[0])
+
+
+func test_boss_pairs_are_fixed() -> void:
+	var own = EnemyClasses.atlas_look(EnemyClasses.by_id("boss_melee"))
+	var looks = EnemyPalette.boss_variants(own)
+	assert_eq(looks.size(), 4)
+	assert_eq(looks[0], own)
+	assert_eq(looks[1].hair.name, "biondo")
+	assert_eq(looks[1].costume.name, "blu")
+	assert_eq(looks[2].hair.name, "rosso")
+	assert_eq(looks[2].costume.name, "verde")
+	assert_eq(looks[3].hair.name, "castano")
+	assert_eq(looks[3].costume.name, "bianco")
+
+
+func test_original_class_pair_is_available() -> void:
+	var entry = EnemyClasses.by_id("milf")
+	var own = EnemyClasses.atlas_look(entry)
+	assert_true(EnemyPalette.variants(own, entry.hair_variants, entry.costume_variants).has(own))

@@ -33,6 +33,7 @@ _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 window/size/mode=2
 window/stretch/mode="canvas_items"
+window/size/mode.editor=0
 
 [editor_plugins]
 

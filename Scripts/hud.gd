@@ -57,7 +57,11 @@ func _process(delta):
 			if hovered_ability == "restore":
 				ability_title.text = tr("skill_coin_cost") % [abilities.slot_number(hovered_ability), tr(abilities.definitions[hovered_ability]["name"]), abilities.level_of(hovered_ability), abilities.fatigue_cost(hovered_ability), AbilityCatalog.restore_coin_cost(abilities.level_of(hovered_ability))]
 				if abilities.cooldown_left(hovered_ability) > 0.0:
-					ability_description.text += "\n" + tr("skill_coin_now") % abilities.restore_price()
+					var paid_cost := String.num(abilities.restore_fatigue_cost(), 1)
+					if abilities.restore_paid_wait() > 0.0:
+						ability_description.text += "\n" + tr("skill_coin_after") % [ceili(abilities.restore_paid_wait()), abilities.restore_price(), paid_cost]
+					else:
+						ability_description.text += "\n" + tr("skill_coin_now") % [abilities.restore_price(), paid_cost]
 			var left := abilities.cooldown_left(hovered_ability)
 			cooldown_label.text = str(ceili(left)) if left > 0.0 else ""
 			ability_tooltip.show()
@@ -69,6 +73,7 @@ func _process(delta):
 func bind_abilities(controller: BeachAbilities):
 	abilities = controller
 	controller.cooldown_blocked.connect(_show_cooldown_notice)
+	controller.ability_notice.connect(_show_ability_notice)
 	_show_fatigue_ui(controller)
 	for id in abilities.definitions:
 		var slot := Control.new()
@@ -84,8 +89,11 @@ func bind_abilities(controller: BeachAbilities):
 		button.mouse_exited.connect(_hide_ability_tooltip.bind(id))
 
 func _show_cooldown_notice(id: String, seconds: int):
+	_show_ability_notice(tr("skill_wait") % [tr(abilities.definitions[id]["name"]), seconds, tr("common_second" if seconds == 1 else "common_seconds")])
+
+func _show_ability_notice(message: String):
 	var label := Label.new()
-	label.text = tr("skill_wait") % [tr(abilities.definitions[id]["name"]), seconds, tr("common_second" if seconds == 1 else "common_seconds")]
+	label.text = message
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", 16)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)

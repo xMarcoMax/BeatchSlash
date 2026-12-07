@@ -79,6 +79,9 @@ func _close_purchase():
 
 # Pausa tra le ondate: Sandro dice se i prezzi sono appena saliti (ogni PRICE_WAVE_STEP ondate) e se si sono sbloccati nuovi oggetti (una frase sola)
 func _on_wave_finished(wave: int):
+	if Global.game_over_sequence:
+		balloon.hush()
+		return
 	var price_rise: bool = wave % Item.PRICE_WAVE_STEP == 0
 	var new_items: bool = purchase != null and purchase.has_new_items(wave)
 	if not price_rise and not new_items:

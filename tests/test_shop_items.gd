@@ -219,7 +219,8 @@ func test_rewards_are_three_free_choices_every_5_waves() -> void:
 	var both: Dictionary = rows["large_both"]
 	assert_eq(both["effect"], "restore")
 	assert_eq(both["sub_category"], "Both")
-	assert_eq(float(both["bonus"]), 0.5, "Ripristina il 50% di entrambe le barre, sempre")
+	assert_eq(float(both["bonus"]), 1.0, "Ripristina completamente entrambe le barre")
+	assert_eq(both["description"], "item_restore_both_full", "La descrizione non contiene percentuali")
 	assert_eq(float(both["early_bonus"]), 0.0, "Nessuna quota ridotta nelle prime ondate")
 	var bar: Dictionary = rows["damage_item"]
 	assert_eq(bar["category"], "Player", "La Barretta riguarda la protagonista")

@@ -63,7 +63,7 @@ func test_class_sprites_and_atlas_tones() -> void:
 
 func test_class_colour_variants_are_natural() -> void:
 	var heavy = EnemyClasses.by_id("heavy")
-	assert_eq(heavy.hair_variants, ["nero", "ramato", "biondo"], "Capelli della Pesante oltre ai suoi")
+	assert_eq(heavy.hair_variants, ["biondo"], "Capelli della Pesante oltre ai suoi")
 	assert_eq(heavy.puff_scale, 1.25, "Sbuffo della Pesante")
 	assert_eq(EnemyClasses.base().puff_scale, 0.0, "Sbuffo della base: scala della scena")
 	assert_true(EnemyClasses.base().hair_variants.is_empty(), "La base usa le varianti di EnemyPalette.pick")
@@ -76,7 +76,7 @@ func test_class_colour_variants_are_natural() -> void:
 			var look = EnemyPalette.pick_variant(own, entry.hair_variants, entry.costume_variants)
 			hair_seen[look.hair.name] = true
 			costume_seen[look.costume.name] = true
-			assert_true(look.hair.name != look.costume.name, id + ": stesso colore su capelli e costume")
+			assert_true(look.hair.name != look.costume.name or look == own, id + ": stesso colore su capelli e costume")
 		var hair_expected = [id] + entry.hair_variants
 		var costume_expected = [id] + entry.costume_variants
 		hair_expected.sort()

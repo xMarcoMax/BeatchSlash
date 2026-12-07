@@ -52,6 +52,10 @@ const PLACEHOLDER_TEXTURE = preload("res://Assets/icon.svg")
 
 #Placeholder SpriteFrames, built once from the real ones and shared by every placeholder enemy
 static var _placeholder_frames: SpriteFrames
+# Alpha samples are shared between instances and loaded only for frames that approach the screen.
+static var _screen_frame_pixels := {}
+static var _screen_frame_has_body := {}
+static var _screen_atlas_images := {}
 
 #Set by level.gd at spawn; without it the enemy walks straight to the target
 var pathfinder: Pathfinder
@@ -130,6 +134,142 @@ func _process(delta):
 
 func get_max_health() -> float:
 	return progress_bar.max_value
+
+# Only the body pixels drawn by enemy_body.gdshader count: the health bar and the translucent ground shadow do not.
+func is_sprite_on_screen() -> bool:
+	if not is_inside_tree() or not animations.is_visible_in_tree() or animations.modulate.a <= 0.0:
+		return false
+	var frames := animations.sprite_frames
+	if frames == null or not frames.has_animation(animations.animation) or frames.get_frame_count(animations.animation) == 0:
+		return false
+	var texture := frames.get_frame_texture(animations.animation, animations.frame)
+	if texture == null:
+		return false
+	var view := _uncovered_screen()
+	var transform := animations.get_global_transform_with_canvas()
+	var local_rect := Rect2(animations.offset - texture.get_size() / 2.0 if animations.centered else animations.offset, texture.get_size())
+	var outer := _screen_rect(transform, local_rect)
+	if not outer.intersects(view):
+		return false
+	if view.encloses(outer):
+		return _texture_has_body(texture)
+	var pixels: PackedVector2Array = _visible_body_pixels(texture)
+	var size := texture.get_size()
+	for pixel in pixels:
+		var x := size.x - pixel.x - 1.0 if animations.flip_h else pixel.x
+		var y := size.y - pixel.y - 1.0 if animations.flip_v else pixel.y
+		var pos := local_rect.position + Vector2(x, y)
+		if _pixel_intersects_screen(transform, pos, view):
+			return true
+	return false
+
+func _uncovered_screen() -> Rect2:
+	var screen := get_viewport().get_visible_rect()
+	var scene := get_tree().current_scene
+	if scene == null:
+		return screen
+	var hud := scene.get_node_or_null("UI/HUD")
+	if hud == null or not hud.visible:
+		return screen
+	var top := hud.get_node_or_null("TopBand") as Control
+	var bottom := hud.get_node_or_null("BottomBand") as Control
+	var top_edge := screen.position.y
+	var bottom_edge := screen.end.y
+	if top != null and top.is_visible_in_tree():
+		top_edge = maxf(top_edge, _screen_rect(top.get_global_transform_with_canvas(), Rect2(Vector2.ZERO, top.size)).end.y)
+	if bottom != null and bottom.is_visible_in_tree():
+		bottom_edge = minf(bottom_edge, _screen_rect(bottom.get_global_transform_with_canvas(), Rect2(Vector2.ZERO, bottom.size)).position.y)
+	return _screen_between_bands(screen, top_edge, bottom_edge)
+
+static func _screen_between_bands(screen: Rect2, top: float, bottom: float) -> Rect2:
+	var first := maxf(screen.position.y, top)
+	var last := minf(screen.end.y, bottom)
+	return Rect2(screen.position.x, first, screen.size.x, maxf(0.0, last - first))
+
+static func _texture_image(texture: Texture2D) -> Dictionary:
+	var source: Texture2D = texture
+	var region := Rect2i(Vector2i.ZERO, Vector2i(texture.get_size()))
+	var margin := Vector2i.ZERO
+	if texture is AtlasTexture:
+		var atlas := texture as AtlasTexture
+		source = atlas.atlas
+		region = Rect2i(atlas.region)
+		margin = Vector2i(atlas.margin.position)
+	if source == null:
+		return {}
+	if not _screen_atlas_images.has(source):
+		var loaded := source.get_image()
+		if loaded == null or loaded.is_empty():
+			return {}
+		if loaded.is_compressed():
+			loaded.decompress()
+		_screen_atlas_images[source] = loaded
+	var image: Image = _screen_atlas_images[source]
+	return {"image": image, "region": region, "clipped": region.intersection(Rect2i(Vector2i.ZERO, image.get_size())), "margin": margin}
+
+static func _texture_has_body(texture: Texture2D) -> bool:
+	if _screen_frame_has_body.has(texture):
+		return _screen_frame_has_body[texture]
+	var data := _texture_image(texture)
+	if data.is_empty():
+		return false
+	var image: Image = data.image
+	var clipped: Rect2i = data.clipped
+	for y in range(clipped.position.y, clipped.end.y):
+		for x in range(clipped.position.x, clipped.end.x):
+			if image.get_pixel(x, y).a >= 0.5:
+				_screen_frame_has_body[texture] = true
+				return true
+	_screen_frame_has_body[texture] = false
+	return false
+
+static func _visible_body_pixels(texture: Texture2D) -> PackedVector2Array:
+	if _screen_frame_pixels.has(texture):
+		return _screen_frame_pixels[texture]
+	var pixels := PackedVector2Array()
+	var data := _texture_image(texture)
+	if data.is_empty():
+		return pixels
+	var image: Image = data.image
+	var region: Rect2i = data.region
+	var clipped: Rect2i = data.clipped
+	var margin: Vector2i = data.margin
+	for y in range(clipped.position.y, clipped.end.y):
+		for x in range(clipped.position.x, clipped.end.x):
+			if image.get_pixel(x, y).a >= 0.5:
+				pixels.append(Vector2(x - region.position.x + margin.x, y - region.position.y + margin.y))
+	_screen_frame_pixels[texture] = pixels
+	_screen_frame_has_body[texture] = not pixels.is_empty()
+	return pixels
+
+static func _screen_rect(transform: Transform2D, rect: Rect2) -> Rect2:
+	var result := Rect2(transform * rect.position, Vector2.ZERO)
+	for p in [rect.position + Vector2(rect.size.x, 0), rect.end, rect.position + Vector2(0, rect.size.y)]:
+		result = result.expand(transform * p)
+	return result
+
+static func _pixel_intersects_screen(transform: Transform2D, position: Vector2, screen: Rect2) -> bool:
+	var p := transform * position
+	var quad := [p, p + transform.x, p + transform.x + transform.y, p + transform.y]
+	var corners := [screen.position, screen.position + Vector2(screen.size.x, 0), screen.end, screen.position + Vector2(0, screen.size.y)]
+	for axis in [Vector2.RIGHT, Vector2.DOWN, transform.x.orthogonal(), transform.y.orthogonal()]:
+		if axis.is_zero_approx():
+			continue
+		var a_min: float = INF
+		var a_max: float = -INF
+		var b_min: float = INF
+		var b_max: float = -INF
+		for v in quad:
+			var n: float = v.dot(axis)
+			a_min = minf(a_min, n)
+			a_max = maxf(a_max, n)
+		for v in corners:
+			var n: float = v.dot(axis)
+			b_min = minf(b_min, n)
+			b_max = maxf(b_max, n)
+		if a_max <= b_min or b_max <= a_min:
+			return false
+	return true
 
 func set_healthbar_color():
 	var rateo = hp/progress_bar.max_value

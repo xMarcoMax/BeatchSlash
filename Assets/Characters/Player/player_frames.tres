@@ -14,6 +14,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_cry.png" id="strip_cry_down"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_restore_spritesheet.png" id="restore_sheet"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_diagonals_restore_spritesheet.png" id="restore_diag_sheet"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_victory_cheer.png" id="victory_cheer_sheet"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Player/player_victory_scold.png" id="victory_scold_sheet"]
 
 [sub_resource type="AtlasTexture" id="Atlas_064"]
 atlas = ExtResource("1")
@@ -3165,6 +3167,71 @@ atlas = ExtResource("restore_diag_sheet")
 region = Rect2(336, 144, 48, 48)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="Reg_victory_cheer_down_0"]
+atlas = ExtResource("victory_cheer_sheet")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_cheer_down_1"]
+atlas = ExtResource("victory_cheer_sheet")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_cheer_down_2"]
+atlas = ExtResource("victory_cheer_sheet")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_cheer_down_3"]
+atlas = ExtResource("victory_cheer_sheet")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_cheer_down_4"]
+atlas = ExtResource("victory_cheer_sheet")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_cheer_down_5"]
+atlas = ExtResource("victory_cheer_sheet")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_cheer_down_6"]
+atlas = ExtResource("victory_cheer_sheet")
+region = Rect2(288, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scold_right_0"]
+atlas = ExtResource("victory_scold_sheet")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scold_right_1"]
+atlas = ExtResource("victory_scold_sheet")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scold_right_2"]
+atlas = ExtResource("victory_scold_sheet")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scold_right_3"]
+atlas = ExtResource("victory_scold_sheet")
+region = Rect2(144, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scold_right_4"]
+atlas = ExtResource("victory_scold_sheet")
+region = Rect2(192, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scold_right_5"]
+atlas = ExtResource("victory_scold_sheet")
+region = Rect2(240, 0, 48, 48)
+filter_clip = true
+
 [resource]
 animations = [{
 "frames": [{
@@ -5498,4 +5565,53 @@ animations = [{
 "loop": false,
 "name": &"restore_down_left",
 "speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_victory_cheer_down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_cheer_down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_cheer_down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_cheer_down_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_cheer_down_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_cheer_down_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_cheer_down_6")
+}],
+"loop": false,
+"name": &"victory_cheer_down",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scold_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scold_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scold_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scold_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scold_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scold_right_5")
+}],
+"loop": true,
+"name": &"victory_scold_right",
+"speed": 6.0
 }]

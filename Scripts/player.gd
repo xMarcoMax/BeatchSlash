@@ -38,7 +38,8 @@ var has_continuous_fire = false
 # Melee weapon (Racchettone, bought in the shop): left click swings it in a half circle towards the mouse, which it follows during the swing.
 const MELEE_CONTACT = preload("res://Assets/Characters/Player/racket_contact_frames.tres")
 const MELEE_HURTBOX_MASK = 2
-const MELEE_PUSH = 1.0
+const MELEE_PUSH_BASE = 0.25
+const DAMAGE_PUSH_FACTOR = 0.25
 # A melee click during a throw whose ball has not left yet is kept this long (seconds)
 const MELEE_QUEUE_TIME = 0.4
 # The whoosh starts a little before the sweep (the sound swells for about a tenth of a second before its peak)
@@ -253,10 +254,11 @@ func _tick_melee():
 		return
 	for hit in get_world_2d().direct_space_state.intersect_shape(_melee_query, max_hits):
 		var enemy = hit["collider"].get_parent()
-		if not enemy.is_in_group("enemy") or enemy.hp <= 0 or _melee_hit.has(enemy):
+		if not enemy.is_in_group("enemy") or enemy.hp <= 0 or _melee_hit.has(enemy) or not enemy.is_sprite_on_screen():
 			continue
 		_melee_hit[enemy] = true
-		enemy.take_damage(melee_damage, enemy.global_position - global_position, MELEE_PUSH, "melee")
+		var push := MELEE_PUSH_BASE + DAMAGE_PUSH_FACTOR * maxf(0.0, float(melee_damage) / maxf(float(melee_damage_base), 1.0) - 1.0)
+		enemy.take_damage(melee_damage, enemy.global_position - global_position, push, "melee")
 
 func _aim_at(mouse: Vector2):
 	var aim := mouse - global_position
@@ -462,6 +464,7 @@ func get_input():
 func shoot_sand(mouse_position):
 	var b: Area2D = ball.instantiate()
 	b.damage = damage
+	b.push_strength = _ball_push_strength()
 	ray_cast.look_at(mouse_position)
 	_launch_projectile(b, ray_cast.global_transform)
 	throw_sound.play()
@@ -474,9 +477,13 @@ func launch_sand_burst(damage_percent: int, count: int, aim: Vector2):
 	for index in count:
 		var angle := center + (index - (count - 1) * 0.5) * spread_step
 		var projectile: Area2D = ball.instantiate()
+		projectile.push_strength = _ball_push_strength()
 		projectile.configure_burst(damage_percent, SAND_BURST_SPEED_FACTOR, SAND_BURST_RANGE_FACTOR)
 		_launch_projectile(projectile, Transform2D(angle, origin.get_scale(), origin.get_skew(), origin.origin))
 	throw_sound.play()
+
+func _ball_push_strength() -> float:
+	return DAMAGE_PUSH_FACTOR * maxf(0.0, float(damage) / maxf(float(damage_base), 1.0) - 1.0)
 
 # Where the burst starts and how far its balls fly: the aim preview of BeachAbilities draws both
 func burst_origin() -> Vector2:

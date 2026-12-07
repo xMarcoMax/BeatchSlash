@@ -21,9 +21,6 @@ const SPAWN_STAGGER_ABOVE = 4
 # A boss is born as the second enemy of every EnemyClasses.BOSS_EVERY-th wave (two bosses, the second and third enemies, from EnemyClasses.DOUBLE_BOSS_FROM; counted in the wave's enemies, not in the on-screen limit); when she falls the boyfriend's bars
 # and the player's Fatigue are refilled by this share
 const BOSS_RESTORE = 0.25
-# Seconds between the last fallen enemy of the final wave and the victory panel (the time of the bonus popup)
-const VICTORY_DELAY = 3.4
-
 var enemy = preload("res://Characters/enemy.tscn")
 var bonus_popup = preload("res://Objects/wave_bonus_popup.tscn").instantiate()
 var boss_banner := BossBanner.new()
@@ -44,9 +41,8 @@ var point_multiplier
 var currency_multiplier
 var _last_countdown_second := 0   # ultimo numero mostrato dal conto alla rovescia, per dare un tic solo al cambio
 var wave_currency = 0       # monete accreditate dalle nemiche nell'ondata in corso (gli acquisti non contano)
-var wave_start_hp = 0.0     # fedeltà e moralità del ragazzo all'inizio dell'ondata: se a fine ondata sono uguali, non è mai stato colpito
-var wave_start_shield = 0.0
-var wave_boss_defeated = false   # la boss dell'ondata è caduta: con moralità a zero a fine ondata dà comunque un bonus
+var wave_was_hit := false    # resta vero anche se il Frullato ripristina le barre durante l'ondata
+var wave_boss_defeated = false   # la boss dell'ondata è caduta: aggiunge il bonus regina a fine ondata
 # Telo dell'ombrellone del Player: punto di partenza della partita e meta nella scenetta di game over
 var player_home: Vector2
 
@@ -116,24 +112,27 @@ func check_all_eliminated():
 func wave_bonus_rate() -> float:
 	return WaveBonus.rate(target.hp, target.max_hp, target.shield, target.max_shield)
 
-# Quota in più se il ragazzo non è mai stato colpito: le barre sono uguali a quelle dell'inizio dell'ondata (il negozio si apre
-# solo tra un'ondata e l'altra, quindi nessun ripristino può nascondere un colpo)
+# Quota in più se il ragazzo non è mai stato colpito durante l'ondata.
 func wave_clean_bonus_rate() -> float:
-	var was_clean = target.hp == wave_start_hp and target.shield == wave_start_shield
-	return WaveBonus.clean_rate(wave_bonus_rate(), was_clean)
+	return WaveBonus.clean_rate(wave_bonus_rate(), not wave_was_hit)
 
 func _remember_wave_start():
-	wave_start_hp = target.hp
-	wave_start_shield = target.shield
+	wave_was_hit = false
+
+func _on_wave_attack(damage, _attacker):
+	if damage > 0 and not Global.game_over_sequence:
+		wave_was_hit = true
 
 func _award_wave_bonus():
 	var rate = wave_bonus_rate()
 	var clean_rate = wave_clean_bonus_rate()
-	var boss_rate = WaveBonus.BOSS if rate == 0.0 and wave_boss_defeated else 0.0
+	var boss_rate = WaveBonus.BOSS if wave_boss_defeated else 0.0
 	var bonus = roundi(wave_currency * (rate + boss_rate + clean_rate))
 	if bonus <= 0:
 		return
 	Global.currency += bonus
+	if wave >= Formulas.FINAL_WAVE:
+		return
 	# Una riga per ogni quota che si applica; se ce n'è una sola sta sul titolo
 	var lines = []
 	if rate > 0.0:
@@ -142,14 +141,17 @@ func _award_wave_bonus():
 		lines.append(tr("wave_boss_bonus") % roundi(boss_rate * 100))
 	if clean_rate > 0.0:
 		lines.append(tr("wave_no_hit_bonus") % roundi(clean_rate * 100))
-	bonus_popup.play(lines[0], tr("wave_bonus_coins") % bonus, lines[1] if lines.size() > 1 else "")
+	bonus_popup.play(lines[0], tr("wave_bonus_coins") % bonus, "\n".join(lines.slice(1)))
 
-#Last wave won: the bonus popup plays, then the victory panel (placeholder: the game over panel with a victory title)
+# The celebration starts after the final bonus is credited without a popup.
 func _win():
 	Global.game_over_sequence = true   # stops spawns, end-of-wave checks and the pause menu, as in the game over
 	SignalManager.wave_purchase_item.emit(wave)   # for the PlaytestLog WAVE_END line
 	SignalManager.victory.emit()
-	await get_tree().create_timer(VICTORY_DELAY).timeout
+	var sequence = preload("res://Scripts/victory_sequence.gd").new()
+	add_child(sequence)
+	sequence.play_victory(player, target, _play_area(), pathfinder)
+	await sequence.finished
 	game_over.set_victory(points)
 	game_over.visible = true
 	get_tree().paused = true
@@ -187,8 +189,8 @@ func _spawn_one(enemy_class: Dictionary, first_of_wave: bool):
 	var spawn_point = spawn_area.calculate_spawn_point()
 	var spawn = enemy.instantiate()
 	spawn.position = to_local(spawn_point)
-	if first_of_wave and enemy_class.id == EnemyClasses.BASE_ID:
-		spawn.look = EnemyPalette.original()
+	var selected_look := _choose_wave_look(enemy_class, first_of_wave, _occupied_looks(enemy_class))
+	spawn.look = selected_look
 	add_child(spawn)
 	spawn.pathfinder = pathfinder
 	spawn.set_spawn_values(target,
@@ -197,7 +199,40 @@ func _spawn_one(enemy_class: Dictionary, first_of_wave: bool):
 		enemy_class,
 		wave
 	)
+	spawn.look = selected_look
+	EnemyPalette.apply(spawn.hit_material, spawn.look, EnemyClasses.atlas_look(enemy_class))
 	spawn_number -= 1
+
+func _look_family(enemy_class: Dictionary) -> String:
+	var id: String = enemy_class.id
+	return "boss" if enemy_class.boss > 0 else ("lifeguard" if id.begins_with("lifeguard_") else id)
+
+func _occupied_looks(enemy_class: Dictionary) -> Array:
+	var used := []
+	var family := _look_family(enemy_class)
+	for other in get_tree().get_nodes_in_group("enemy"):
+		if other.hp > 0 and _look_family(other.enemy_class) == family:
+			used.append(_look_key(other.look))
+	return used
+
+func _choose_wave_look(enemy_class: Dictionary, first_of_wave: bool, used: Array) -> Dictionary:
+	var id: String = enemy_class.id
+	var atlas := EnemyClasses.atlas_look(enemy_class)
+	var variants: Array
+	if enemy_class.boss > 0:
+		variants = EnemyPalette.boss_variants(atlas)
+	elif id == EnemyClasses.BASE_ID:
+		variants = EnemyPalette.base_variants()
+	else:
+		variants = EnemyPalette.variants(atlas, enemy_class.hair_variants, enemy_class.costume_variants)
+	var available := variants.filter(func(look): return not used.has(_look_key(look)))
+	if available.is_empty():
+		push_warning("Palette esaurita per %s nell'ondata %d" % [_look_family(enemy_class), wave])
+		available = variants
+	return EnemyPalette.original() if first_of_wave and id == EnemyClasses.BASE_ID else available.pick_random()
+
+func _look_key(look: Dictionary) -> Array:
+	return [look.hair.tones, look.costume.tones]
 
 #Living enemies in the field that count for the on-screen limit (Formulas.max_alive): the bosses do not
 func _alive_count() -> int:
@@ -286,6 +321,7 @@ func set_next_wave():
 func set_signals():
 	SignalManager.game_over.connect(_on_game_over)
 	SignalManager.defeated.connect(_on_defeated)
+	SignalManager.attack_target.connect(_on_wave_attack)
 	SignalManager.item_bonus_purchased.connect(_on_bonus_purchased)
 	SignalManager.item_expired.connect(_on_item_expired)
 

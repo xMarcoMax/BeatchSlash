@@ -240,7 +240,7 @@ func _wave_started() -> void:
 	_last_src.clear()
 	_in_wave = true
 	_melee_on = false
-	_w = {"coins0": Global.currency, "t0": _now(), "kills": 0, "first_kill": -1.0, "last_kill": -1.0,
+	_w = {"coins0": Global.currency, "spent": 0, "t0": _now(), "kills": 0, "first_kill": -1.0, "last_kill": -1.0,
 		"attacks": 0, "raw": 0, "morale_lost": 0, "loyalty_lost": 0, "morale_back": 0, "loyalty_back": 0,
 		"throws": 0, "burst_balls": 0, "swings": 0, "hits": 0, "dealt": 0, "raw_dealt": 0,
 		"src": {}, "kill_src": {}, "kill_cls": {}, "att_cls": {}, "att_raw": {}, "uses": {}, "ready": {},
@@ -363,7 +363,10 @@ func _on_currency(value: int) -> void:
 	_last_delta = value - _coins
 	_coins = value
 	if _last_delta < 0:
-		_pause_spent += -_last_delta
+		if _in_wave and not _w.is_empty():
+			_w["spent"] += -_last_delta
+		else:
+			_pause_spent += -_last_delta
 
 
 func _on_purchase(data: Dictionary) -> void:
@@ -387,12 +390,12 @@ func _on_wave_end(wave: int) -> void:
 	_in_wave = false
 	_pause_t0 = _now()
 	var earned: int = _level.wave_currency
-	var bonus: int = Global.currency - _w["coins0"] - earned   # nessun acquisto durante l'ondata
+	var bonus: int = Global.currency - _w["coins0"] + _w["spent"] - earned
 	var duration: float = _now() - _w["t0"]
 	var ball: Array = _w["src"].get("ball", [0, 0, 0])
-	_log("WAVE_END wave=%d enemies=%d kills=%d duration=%.1f active=%.1f paused=%.1f first_kill=%.1f last_kill=%.1f earned_kills=%d bonus_rate=%.2f clean_rate=%.2f bonus=%d income=%d coins_start=%d coins_now=%d coin_mult=%.2f attacks=%d raw_damage=%d morale_lost=%.2f loyalty_lost=%.2f throws=%d ball_hits=%d accuracy=%d%% hits=%d damage_dealt=%d %s" % [
+	_log("WAVE_END wave=%d enemies=%d kills=%d duration=%.1f active=%.1f paused=%.1f first_kill=%.1f last_kill=%.1f earned_kills=%d bonus_rate=%.2f clean_rate=%.2f bonus=%d income=%d spent=%d coins_start=%d coins_now=%d coin_mult=%.2f attacks=%d raw_damage=%d morale_lost=%.2f loyalty_lost=%.2f throws=%d ball_hits=%d accuracy=%d%% hits=%d damage_dealt=%d %s" % [
 		wave, _level.total_enemies, _w["kills"], duration, duration - _w["paused_s"], _w["paused_s"], _w["first_kill"], _w["last_kill"], earned,
-		_level.wave_bonus_rate(), _level.wave_clean_bonus_rate(), bonus, earned + bonus, _w["coins0"], Global.currency, _level.currency_multiplier,
+		_level.wave_bonus_rate(), _level.wave_clean_bonus_rate(), bonus, earned + bonus, _w["spent"], _w["coins0"], Global.currency, _level.currency_multiplier,
 		_w["attacks"], int(_w["raw"]), _w["morale_lost"], _w["loyalty_lost"],
 		_w["throws"], ball[0], roundi(100.0 * ball[0] / maxi(_w["throws"], 1)), _w["hits"], int(_w["dealt"]), _state()])
 	var src_text := []

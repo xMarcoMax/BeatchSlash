@@ -14,7 +14,7 @@ coin_bonus;item_crab_bank;item_coins_10;0.1;0;Bonus;Coins;crab_piggy_bank.png;15
 ombrellone;item_umbrella;item_shield_half_3;0.5;4;Target;Shield;beach_umbrella.png;120;0;guard;3;0;0;0;0;;;;;
 crosswords;item_puzzle_book;item_loyalty_half_3;0.5;4;Target;Health;crosswords.png;120;0;guard;3;0;0;0;0;;;;;
 melting_ice_cream;item_ice_cream;item_coins_double;1;1;Bonus;Coins;melting_ice_cream.png;50;0;coin_bonus;1;5;0;1;0;;;;;
-large_both;item_duet;item_restore_both_50;0.5;2;Target;Both;restore_cup.png;0;0;restore;0;5;0;0;5;reward;;;;
+large_both;item_duet;item_restore_both_full;1.0;2;Target;Both;restore_cup.png;0;0;restore;0;5;0;0;5;reward;;;;
 ball_damage;item_damp_bag;item_sand_damage_20;0.2;1;Player;Throw;wet_sand_bag.png;100;5;ball_damage;0;4;0;0;0;;;;;
 continuous_fire;item_bottomless_bucket;item_auto_throw;1;2;Player;Throw;bottomless_bucket.png;250;1;continuous_fire;0;6;0;0;0;;;;;
 melee_unlock;item_paddle;item_unlock_paddle;1;0;Player;Melee;beach_paddle.png;350;1;melee_unlock;0;10;0;0;0;;;;;

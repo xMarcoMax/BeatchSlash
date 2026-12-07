@@ -1,5 +1,7 @@
 # Blender per Beatch Slash! — guida operativa
 
+- **Scenetta di vittoria:** `Tools/blender/vittoria_brief.md` descrive i gesti; con `personaggio.blend` aperto, caricare `blender_pipeline.py`, `abilita_animazione.py` e `vittoria_animazione.py`, poi chiamare `build_victory_gestures()` per i due atlanti statici. L'esultanza e il rimprovero ricevono ritocchi in Pixelorama: i sorgenti definitivi sono `Tools/pixelorama/player_victory_cheer.pxo` e `player_victory_scold.pxo`, da riesportare dopo il render. Il ragazzo usa `ragazzo_vittoria.py` dopo le pipeline e `ragazzo_riposo.py`, con `ragazzo.blend` aperto e `pose_keys.py` condiviso caricato: `build_victory_scratch()` rende l'atlante laterale.
+
 Tutto ciò che serve per lavorare sui personaggi in Blender via MCP: installazione, regole, file, procedure, comandi, parametri ed errori già incontrati. Si aggiorna **ogni volta che si impara qualcosa** (nuova procedura, nuovo errore, parametro cambiato). Le lezioni valide in ogni progetto vanno (in forma generale) anche nella guida generica `C:\Users\stefa\.agent-knowledge\game-tools\references\blender.md`, da leggere prima di questa. Le specifiche di gioco dei personaggi (animazioni, layout degli atlanti, palette approvate) stanno in `Docs/PROJECT_CONTEXT.md`; il codice di gioco in `Docs/CODE_MAP.md`.
 
 ## 1. Strumenti e collegamento

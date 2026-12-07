@@ -2,6 +2,7 @@ extends Node2D
 class_name BeachAbilities
 
 signal cooldown_blocked(id: String, seconds: int)
+signal ability_notice(text: String)
 
 const TOWEL_MAX_RADIUS := 210.0
 # The towel deals its damage while it stays fully open (from the key frame until it starts to fold), to each enemy once
@@ -10,6 +11,8 @@ const BASE_MAX_FATIGUE := 100.0
 const BASE_RECOVERY := 3.0
 # Seconds after the Fatica is spent before it starts to recover
 const FATIGUE_RECOVERY_DELAY := 3.0
+const RESTORE_PAID_WAIT := 5.0
+const WHISTLE_FIRST_MIN_ENEMIES := 5
 # The abilities aimed with a preview and thrown at the second click (the others start at once)
 const AIMED := ["sand_burst"]
 const PREVIEW_COLOR := Color(0.23, 0.08, 0.09, 0.58)
@@ -33,6 +36,8 @@ var throw_blocked := false
 # Ability chosen and waiting for its gesture to reach the key frame (the player calls apply_pending then): id, aim, target
 var _pending := {}
 var _recovery_pause := 0.0
+var _restore_paid_wait := 0.0
+var _whistle_used_wave := -1
 var _towel_left := 0.0
 var _towel_radius := 0.0
 var _towel_damage := 0
@@ -63,6 +68,7 @@ func _physics_process(delta: float):
 		fatigue = minf(fatigue + recovery * delta, max_fatigue)
 	for id in _cooldowns:
 		_cooldowns[id] = maxf(_cooldowns[id] - delta, 0.0)
+	_restore_paid_wait = maxf(_restore_paid_wait - delta, 0.0)
 	Global.whistle_left = maxf(Global.whistle_left - delta, 0.0)
 	if _towel_left > 0.0:
 		_towel_left -= delta
@@ -109,11 +115,46 @@ func restore_price() -> int:
 	var coins := AbilityCatalog.restore_coin_cost(level)
 	return coins + (2 * fatigue_cost("restore") if cooldown_left("restore") > 0.0 else 0)
 
+func restore_fatigue_cost() -> float:
+	return fatigue_cost("restore") * (0.5 if cooldown_left("restore") > 0.0 else 1.0)
+
+func restore_paid_wait() -> float:
+	return _restore_paid_wait
+
+func _wave_active() -> bool:
+	var level = get_parent().get_parent()
+	return level.next_wave_timer.is_stopped() and level.defeated_level < level.total_enemies
+
+func _restore_useful() -> bool:
+	var boy = get_parent().get_parent().get_node("Boyfriend")
+	return boy.hp < boy.max_hp or boy.shield < boy.max_shield or fatigue < max_fatigue
+
+func _first_whistle_needs_enemies() -> bool:
+	var level = get_parent().get_parent()
+	if not _wave_active() or _whistle_used_wave == level.wave:
+		return false
+	return not _enough_visible_enemies(get_tree().get_nodes_in_group("enemy"))
+
+static func _enough_visible_enemies(enemies: Array) -> bool:
+	var visible_count := 0
+	for enemy in enemies:
+		if enemy.hp > 0 and enemy.is_sprite_on_screen():
+			visible_count += 1
+			if visible_count >= WHISTLE_FIRST_MIN_ENEMIES:
+				return true
+	return false
+
 func is_ready(id: String) -> bool:
 	if not is_owned(id) or Global.is_in_purchase or Global.game_over_sequence or get_tree().paused or not _pending.is_empty():
 		return false
 	if id == "restore":
-		return Global.currency >= restore_price() and (cooldown_left(id) > 0.0 or fatigue >= fatigue_cost(id))
+		return _wave_active() and _restore_useful() and Global.currency >= restore_price() \
+			and fatigue >= restore_fatigue_cost() and (cooldown_left(id) <= 0.0 or _restore_paid_wait <= 0.0)
+	if id == "whistle":
+		if not _wave_active():
+			return false
+		if cooldown_left(id) <= 0.0 and fatigue >= fatigue_cost(id) and _first_whistle_needs_enemies():
+			return false
 	return cooldown_left(id) <= 0.0 and fatigue >= fatigue_cost(id)
 
 func cooldown_progress(id: String) -> float:
@@ -126,8 +167,21 @@ func activate(id: String) -> bool:
 		cancel_aim()
 		if was_same:
 			return false
+	if id == "restore" and is_owned(id) and not Global.is_in_purchase and not Global.game_over_sequence and not get_tree().paused:
+		if not _wave_active():
+			ability_notice.emit(tr("skill_restore_wave_only"))
+		elif not _restore_useful():
+			ability_notice.emit(tr("skill_restore_full"))
+		elif cooldown_left(id) > 0.0:
+			var remaining := ceili(cooldown_left(id))
+			var paid := ceili(_restore_paid_wait)
+			ability_notice.emit(tr("skill_restore_wait") % [remaining, paid] if paid > 0 else tr("skill_restore_wait_paid_ready") % remaining)
 	if not is_ready(id):
-		if id != "restore" and is_owned(id) and not Global.is_in_purchase and not Global.game_over_sequence and not get_tree().paused and cooldown_left(id) > 0.0:
+		if id == "whistle" and is_owned(id) and not Global.is_in_purchase and not Global.game_over_sequence and not get_tree().paused and not _wave_active():
+			ability_notice.emit(tr("skill_whistle_wave_only"))
+		elif id == "whistle" and is_owned(id) and not Global.is_in_purchase and not Global.game_over_sequence and not get_tree().paused and _first_whistle_needs_enemies():
+			ability_notice.emit(tr("skill_whistle_min_enemies") % WHISTLE_FIRST_MIN_ENEMIES)
+		elif id != "restore" and is_owned(id) and not Global.is_in_purchase and not Global.game_over_sequence and not get_tree().paused and cooldown_left(id) > 0.0:
 			cooldown_blocked.emit(id, ceili(cooldown_left(id)))
 		return false
 	if id in AIMED:
@@ -178,7 +232,7 @@ func towel_radius(level: int) -> float:
 func _request(id: String, aim: Vector2, target: Vector2):
 	_pending = {"id": id, "aim": aim, "target": target}
 	if id == "restore":
-		_pending["coins_only"] = cooldown_left(id) > 0.0
+		_pending["fatigue_cost"] = restore_fatigue_cost()
 		_pending["price"] = restore_price()
 	get_parent().begin_ability(id, aim)
 	if id == "towel":
@@ -193,16 +247,18 @@ func apply_pending():
 		return
 	var id: String = _pending["id"]
 	var aim: Vector2 = _pending["aim"]
-	var pay_coins_only: bool = _pending.get("coins_only", false)
+	var cost: float = _pending.get("fatigue_cost", fatigue_cost(id))
 	var coin_price: int = _pending.get("price", 0)
 	_pending = {}
+	if id == "restore" and (not _wave_active() or not _restore_useful()):
+		return
 	var definition: Dictionary = definitions[id]
 	var rank := AbilityCatalog.level_at(definition, _levels[id])
 	if id == "restore":
 		Global.currency -= coin_price
-	if not pay_coins_only:
-		fatigue = maxf(fatigue - fatigue_cost(id), 0.0)
-		_recovery_pause = FATIGUE_RECOVERY_DELAY
+	if id != "restore":
+		fatigue = maxf(fatigue - cost, 0.0)
+	_recovery_pause = FATIGUE_RECOVERY_DELAY
 	_cooldowns[id] = cooldown_duration(id)
 	match id:
 		"towel":
@@ -216,15 +272,20 @@ func apply_pending():
 			get_parent().launch_sand_burst(rank["damage_percent"], rank["projectile_count"], aim)
 			Sfx.play(Sfx.SAND_BUCKET_TOSS)
 		"whistle":
+			_whistle_used_wave = get_parent().get_parent().wave
 			Global.whistle_left = rank["duration"]
 			Sfx.play(Sfx.WHISTLE_BLOW)
 		"restore":
+			_restore_paid_wait = RESTORE_PAID_WAIT
 			var fraction: float = rank["damage_percent"] / 100.0
 			var boyfriend: Node2D = get_parent().get_parent().get_node("Boyfriend")
 			boyfriend.restore_bars(fraction)
 			restore_fatigue(fraction)
+			fatigue = maxf(fatigue - cost, 0.0)
 			RestoreEffect.show_on(get_parent(), true)
 			RestoreEffect.show_on(boyfriend, false)
+			Sfx.play(Sfx.RESTORE_WAVE)
+			Sfx.play(Sfx.RESTORE_SPARKLE)
 	SignalManager.ability_used.emit(id, _levels[id], fatigue)
 
 # Each enemy inside the open towel is hit once while the damage window lasts

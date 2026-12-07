@@ -3,9 +3,9 @@ extends Area2D
 @export var speed = 400
 #At the end of its flight the ball slows down by this much per second while it drops onto the sand
 const LAND_DECEL = 1500.0
-#A ball pushes the enemy back less than the melee weapon (a sand ball is lighter)
-const PUSH = 0.5
 var damage
+var push_strength := 0.0
+var _check_ignored_contacts := false
 var is_impacting := false
 var is_landing := false
 var _burst_damage_percent := 0
@@ -34,6 +34,14 @@ func _face_upright():
 func _physics_process(delta):
 	if is_impacting:
 		return
+	# A contact started off screen may still overlap when its sprite enters view.
+	if _check_ignored_contacts and not is_landing:
+		for body in get_overlapping_bodies():
+			_on_body_entered(body)
+		for area in get_overlapping_areas():
+			_on_area_entered(area)
+		if is_impacting:
+			return
 	if is_landing:
 		if _burst_damage_percent > 0:
 			return
@@ -54,12 +62,15 @@ func _on_body_entered(body):
 		_impact()
 	# During the game over scene balls pass through the girls without any effect
 	elif body.is_in_group("enemy") and body.hp > 0 and not Global.game_over_sequence:
+		if not body.is_sprite_on_screen():
+			_check_ignored_contacts = true
+			return
 		_impact()
 		var hit_damage = damage
 		if _burst_damage_percent > 0:
 			hit_damage = body.percent_damage(_burst_damage_percent)
 		if hit_damage > 0:
-			body.take_damage(hit_damage, transform.x, PUSH, "burst" if _burst_damage_percent > 0 else "ball")
+			body.take_damage(hit_damage, transform.x, push_strength, "burst" if _burst_damage_percent > 0 else "ball")
 
 # Lock the hit before damage/death signals can trigger another contact.
 func _impact():

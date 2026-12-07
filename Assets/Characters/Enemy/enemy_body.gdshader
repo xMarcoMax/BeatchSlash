@@ -11,7 +11,10 @@ uniform vec3 costume_to[3] : source_color;
 // Tolleranza: i PNG hanno toni sbagliati di ±1/255.
 uniform vec3 hair_from[3] : source_color;
 uniform vec3 costume_from[3] : source_color;
-const float TOLERANCE = 0.05;
+uniform bool wetsuit_enabled = false;
+uniform vec3 wetsuit_from[3] : source_color;
+uniform vec3 wetsuit_to[3] : source_color;
+const float TOLERANCE = 0.01;
 
 // Colore del vertice, che contiene il modulate del nodo (tinta dei segnaposto delle classi); bianco per la nemica base.
 varying vec4 tint;
@@ -32,6 +35,10 @@ void fragment() {
 		}
 		if (distance(c.rgb, costume_from[i]) < TOLERANCE) {
 			c.rgb = costume_to[i];
+			break;
+		}
+		if (wetsuit_enabled && distance(c.rgb, wetsuit_from[i]) < TOLERANCE) {
+			c.rgb = wetsuit_to[i];
 			break;
 		}
 	}

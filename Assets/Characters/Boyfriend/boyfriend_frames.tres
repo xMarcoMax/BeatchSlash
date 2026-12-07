@@ -1,6 +1,7 @@
 [gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" path="res://Assets/Characters/Boyfriend/boyfriend_spritesheet.png" id="1"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Boyfriend/boyfriend_victory_scratch.png" id="victory_scratch_sheet"]
 
 [sub_resource type="AtlasTexture" id="Atlas_idle_up_0"]
 atlas = ExtResource("1")
@@ -4277,6 +4278,146 @@ atlas = ExtResource("1")
 region = Rect2(1408, 6208, 64, 64)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_0"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(0, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_1"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(64, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_2"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(128, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_3"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(192, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_4"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(256, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_5"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(320, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_6"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(384, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_7"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(448, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_8"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(512, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_9"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(576, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_10"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(640, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_11"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(704, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_12"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(768, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_13"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(832, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_14"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(896, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_15"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(960, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_16"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(1024, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_17"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(1088, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_18"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(1152, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_19"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(1216, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_20"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(1280, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_21"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(1344, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_22"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(1408, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_23"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(1472, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_24"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(1536, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_25"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(1600, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_26"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(1664, 0, 64, 64)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reg_victory_scratch_left_27"]
+atlas = ExtResource("victory_scratch_sheet")
+region = Rect2(1728, 0, 64, 64)
+filter_clip = true
+
 [resource]
 animations = [{
 "frames": [{
@@ -7258,4 +7399,93 @@ animations = [{
 "loop": false,
 "name": &"rest_look_down",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_17")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_18")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_19")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_20")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_21")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_22")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_23")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_24")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_25")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_26")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reg_victory_scratch_left_27")
+}],
+"loop": false,
+"name": &"victory_scratch_left",
+"speed": 10.0
 }]

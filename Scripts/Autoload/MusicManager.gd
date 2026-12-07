@@ -6,7 +6,6 @@ func _ready():
 	music_player = AudioStreamPlayer.new()
 	add_child(music_player)
 	music_player.autoplay = true
-	
 	SignalManager.game_started.connect(_on_game_started)
 
 func load_menu_music():

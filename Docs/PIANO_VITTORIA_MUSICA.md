@@ -1,4 +1,4 @@
-# Scena di vittoria e musica adattiva
+# Scena di vittoria e musica
 
 ## Scena di vittoria: proposta
 
@@ -11,19 +11,31 @@ La sequenza conclude l'ondata 30, dopo la sconfitta dell'ultima nemica. Il tono 
 
 Da decidere insieme: durata del rimprovero, modo in cui la coppia esce (affiancata, tenendosi per mano o altro), eventuali suoni e aspetto della schermata finale. La pausa di mezzo secondo è intesa dopo la fine del gesto di esultanza. La proposta non modifica ancora il gioco.
 
-## Musica: proposta
+## Nuova musica per le ondate
 
-La musica deve dare l'impressione di un unico brano che si trasforma senza stacchi tra ondata, fine ondata, pausa, inizio della successiva e nuova ondata. È musica **adattiva o interattiva**; si possono usare anche strati separati che entrano ed escono, ma non è obbligatorio per ogni transizione.
+Le canzoni saranno progettate da zero, senza usare i jingle come riferimento musicale. Prima di comporre si definisce con l'utente un brief completo; le risposte possono essere raccolte in più momenti e le scelte ancora aperte restano da decidere.
 
-- Conservare il carattere estivo e ironico del game over: ottone «wah», ukulele, basso, batteria e pad; la musica resta sotto gli effetti di gioco.
-- Comporre un primo insieme coordinato: musica in loop per l'ondata, passaggio di fine ondata, loop della pausa e passaggio di inizio. Stesso tempo e armonia compatibile; mettere i punti di transizione sul battito o sulla battuta e usare code e brevi dissolvenze per evitare tagli.
-- La logica di gioco e il conto alla rovescia restano puntuali: sincronizzare l'audio senza ritardare la fine o la partenza di un'ondata. Decidere in fase di progettazione come accompagnare esattamente il jingle di inizio, che deve coincidere con l'avvio.
-- Per l'ondata con boss, conservare il carattere più cupo del jingle attuale e studiare una variante compatibile con il tema e il tempo comune.
-- Per il game over, la musica si trasforma naturalmente nello stinger discendente. Per la vittoria, proporre una trasformazione opposta, ascendente e allegra, che accompagni esultanza e rimprovero prima della schermata finale.
-- Prima realizzare e far ascoltare un solo ciclo completo con i passaggi; soltanto quando il risultato convince aggiungere altre musiche d'ondata o variazioni della pausa. Volume musica ed effetti regolabili separatamente nelle Opzioni.
+### Domande per il brief
 
-Da decidere: tempo preciso, lunghezza dei loop, numero di varianti, punti musicali di transizione, eventuali strati per la boss e trattamento della pausa di gioco. I jingle attuali non hanno tutti lo stesso tempo, quindi la continuità richiede un adattamento o una nuova composizione.
+1. Quali generi, sottogeneri e atmosfere devono caratterizzare la musica? Quanto deve essere estiva, ironica, energica o tesa?
+2. Quali brani, artisti o colonne sonore prendere come ispirazione? Di ciascuno, cosa piace: melodia, arrangiamento, ritmo, strumenti, suono o atmosfera? Cosa invece evitare?
+3. Quali strumenti e timbri preferire o escludere? Meglio un suono elettronico, acustico, orchestrale, retro o una combinazione?
+4. Che ritmo, velocità ed energia desidera? Il brano deve restare omogeneo o crescere e cambiare tra sezioni?
+5. Quanto devono durare le canzoni e quante ne servono inizialmente? Quanto devono essere diverse fra loro? Devono ripetersi in loop durante le ondate lunghe?
+6. Le tracce devono essere strumentali o includere voce? Se con voce, quale lingua, stile e presenza di parole?
+7. Le ondate boss devono avere canzoni proprie o usare le stesse delle ondate normali? Servono differenze nelle ondate più avanzate?
+8. Quale ruolo deve avere la musica rispetto agli effetti sonori? Quali elementi non devono coprire i suoni importanti?
+9. Quale struttura desidera: introduzione breve, strofa e ritornello strumentali, variazioni, sezioni contrastanti? Quanto deve essere riconoscibile la melodia?
+10. Ci sono altri vincoli su tono, sonorità, strumenti, licenze o utilizzo delle tracce nel gioco?
+11. Il suono deve ricordare una registrazione con strumenti reali oppure essere deliberatamente sintetico, retro o tipico dei videogiochi? Quali strumenti devono sembrare particolarmente realistici?
+12. Come devono interagire melodia, accompagnamento e ritmo? Quali strumenti devono guidare e quali restare sullo sfondo? Quanto spazio lasciare alle pause e alle variazioni dinamiche?
+13. Come deve evolvere ogni brano, evitando la ripetizione continua della stessa frase? Preferisci temi riconoscibili, sezioni contrastanti, variazioni graduali o un equilibrio fra questi?
+14. Quali caratteristiche di produzione preferisci: suono intimo o ampio, pulito o ruvido, asciutto o con riverbero, moderno o vintage? Ci sono suoni che coprono troppo il gioco?
+15. Quali strumenti, librerie, risorse o metodi di produzione sono disponibili e accettabili? Servono sorgenti modificabili, tracce separate, formati o licenze specifiche?
+16. Come preferisci ascoltare e correggere la prima proposta prima di realizzare gli altri brani? Ci sono priorità o limiti di tempo da considerare?
 
-## Stato attuale
+La guida LMMS condivisa contiene il questionario generale e le verifiche di fattibilità; qui restano le risposte e le decisioni specifiche del gioco. Il realismo dipende dagli strumenti e dai suoni disponibili e va giudicato all'ascolto, non solo dai parametri del brano.
 
-La schermata di vittoria è provvisoria e compare dopo la fine dell'ultima ondata. In partita non c'è ancora musica di sottofondo: i jingle di ondata sono suoni separati. La musica adattiva e la nuova scenetta non sono ancora implementate.
+### Flusso di gioco desiderato
+
+Durante l'ondata suona una canzone scelta a caso. A fine ondata si interrompe e parte il jingle di fine; l'intervallo resta silenzioso. Parte poi il jingle di inizio, normale o boss, e mezzo secondo dopo la sua conclusione si avvia una canzone scelta a caso. Questo comportamento sarà realizzato insieme alle nuove tracce.

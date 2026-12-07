@@ -194,7 +194,8 @@ func _spawn_one(enemy_class: Dictionary, first_of_wave: bool):
 	spawn.set_spawn_values(target,
 		Formulas.calculate("health", wave, base_enemy_health),
 		Formulas.calculate("damage", wave, base_enemy_damage),
-		enemy_class
+		enemy_class,
+		wave
 	)
 	spawn_number -= 1
 
@@ -230,8 +231,7 @@ func _on_defeated(defeated_enemy):
 		var fatigue_before: float = player.abilities.fatigue
 		target.restore_bars(BOSS_RESTORE)
 		player.abilities.restore_fatigue(BOSS_RESTORE)
-		var rewards := "Monete +%d\nMoralità +%d\nFedeltà +%d\nFatica +%d" % [earned, roundi(target.shield - shield_before), roundi(target.hp - hp_before), roundi(player.abilities.fatigue - fatigue_before)]
-		FloatingText.spawn(defeated_enemy.get_parent(), defeated_enemy.position + FloatingText.HEAD_OFFSET, rewards, Color.WHITE, 650.0, 45, 2.5)
+		hud.show_boss_bonus(target.shield - shield_before, target.hp - hp_before, player.abilities.fatigue - fatigue_before)
 	hud.set_defeated(defeated_total)
 	hud.set_remain(remain)
 
@@ -255,7 +255,7 @@ func _on_game_over(last_attacker):
 	sequence.play(player, target, last_attacker, player_home, _play_area(), pathfinder)
 
 func _show_game_over():
-	MusicManager.stop_music() # la musica di sottofondo (quando ci sarà) si interrompe e parte lo stinger
+	MusicManager.stop_music()
 	Sfx.play(Sfx.GAME_OVER)
 	game_over.set_points(points)
 	game_over.visible = true

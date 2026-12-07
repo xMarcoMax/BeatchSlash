@@ -24,7 +24,7 @@ melee_speed_2;Lezioni di Rovescio Avanzate;Aumenta ancora del 100% la velocità 
 towel;Telo Schioccante;;0;0;Player;Active;snapping_towel.png;300;3;ability;0;10;0;0;0;;;;;
 sand_burst;Secchiata di Sabbia;;0;1;Player;Active;sand_burst.png;350;3;ability;0;10;0;0;0;;;;;
 whistle;Fischietto da Bagnino;;0;2;Player;Active;lifeguard_whistle.png;250;3;ability;0;10;0;0;0;;;;;
-restore;Frullato d'Amore;;0;3;Player;Active;love_smoothie.png;250;3;ability;0;10;0;0;0;;;;;
+restore;Frullato d'Amore;;0;3;Player;Active;love_smoothie.png;450;3;ability;0;10;0;0;0;;;;;
 fatigue_max;Circuito da Spiaggia;Aumenta del 25% la Fatica massima di base;0.25;0;Player;Fatigue;energy_bar.png;200;4;fatigue_max;0;10;0;0;0;;;;towel|sand_burst|whistle|restore;
 fatigue_recovery;Lezioni di Respirazione;Aumenta del 50% la velocità base di recupero della Fatica;0.5;1;Player;Fatigue;smash_course.png;200;3;fatigue_recovery;0;10;0;0;0;;;;towel|sand_burst|whistle|restore;
 coin_reward;Mancia dei Bagnanti;Aumenta del 5% le monete guadagnate;0.05;4;Bonus;Coins;tip_jar.png;0;0;coin_bonus;0;5;0;0;5;reward;;;;

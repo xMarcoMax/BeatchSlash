@@ -18,6 +18,12 @@ Come si usa LMMS via MCP in questo progetto: collegamento, file, metodo, errori 
 
 ## 3. Metodo
 
+- **Brief prima di comporre:** consultare il questionario generale nella guida condivisa `game-tools/references/lmms.md` e raccogliere solo le risposte non già definite. Nel piano `Docs/PIANO_VITTORIA_MUSICA.md` conservare le risposte e le scelte specifiche del gioco. Non dedurre strumenti, stile o struttura dai jingle: le nuove canzoni delle ondate partono da zero.
+- **Direzione da definire con l'utente:** generi e atmosfera; riferimenti precisi e caratteristiche apprezzate o da evitare; strumenti e grado di realismo; ritmo ed energia; melodia, arrangiamento, dinamica e struttura; numero, durata e differenze fra brani, anche per le boss; eventuali voci e lingua; loop e svolgimento durante la partita; priorità rispetto agli effetti; vincoli di licenza e consegna.
+- **Prima della produzione:** confrontare il realismo desiderato con gli strumenti, le librerie e i suoni disponibili; chiarire eventuali limiti invece di promettere una resa che non si può verificare. Definire con l'utente come ascoltare e correggere una prima proposta, prima di completare tutte le canzoni. Il giudizio su naturalezza e gusto richiede ascolto umano.
+- Il server LMMS usa la cartella specificata da `LMMS_WORKSPACE` alla partenza e accetta nomi semplici per le uscite; per scrivere nel progetto senza modificare il workspace abituale, usare un'istanza del server con quella cartella come workspace.
+- Con `prepare_loop`, se il file contiene esattamente la regione del loop, non c'è audio esterno da usare nella dissolvenza: il server segnala un taglio semplice e un punteggio di giunzione basso anche quando il salto di ampiezza misurato è piccolo. Il risultato richiede ascolto.
+
 - Un progetto per brano, in `LMMS Workspace`; i loop del gioco si esportano con `export_game_audio` (loop, intro, layer adattivi, stinger, manifest) a circa −16 LUFS.
 - Il progetto `.mmp` resta modificabile a mano in LMMS; se l'utente lo ritocca, rileggerlo con `inspect_project` prima di continuare.
 - File finali per il gioco: copiati in `Assets/Music/<contesto>/` (già presente `Assets/Music/Menu/`); i sorgenti `.mmp` restano in `LMMS Workspace` finché l'utente non decide dove versionarli.

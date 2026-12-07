@@ -99,6 +99,28 @@ func _show_cooldown_notice(id: String, seconds: int):
 	tween.tween_property(label, "modulate:a", 0.0, 0.8).set_delay(1.0)
 	tween.chain().tween_callback(label.queue_free)
 
+func show_boss_bonus(shield_gain: float, health_gain: float, fatigue_gain: float):
+	_boss_bonus_popup(shield_bar, shield_gain)
+	_boss_bonus_popup(health_bar, health_gain)
+	if fatigue_bar.get_parent().visible:
+		_boss_bonus_popup(fatigue_bar, fatigue_gain)
+
+func _boss_bonus_popup(bar: ProgressBar, gain: float):
+	var label := Label.new()
+	label.text = "Bonus Boss: +%d%%" % roundi(100.0 * gain / bar.max_value)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 3)
+	bottom_band.add_child(label)
+	label.size = Vector2(bar.size.x + 60.0, 32.0)
+	label.position = bar.global_position - bottom_band.global_position + Vector2(-30.0, -48.0)
+	var tween := label.create_tween().set_parallel(true)
+	tween.tween_property(label, "position:y", label.position.y - 36.0, 2.5).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "modulate:a", 0.0, 1.25).set_delay(1.25)
+	tween.chain().tween_callback(label.queue_free)
+
 # Fatigue bar and ability beam appear with the first ability bought; before that the bottom band shows only morale and loyalty
 func _show_fatigue_ui(controller: BeachAbilities):
 	fatigue_bar.get_parent().visible = controller.has_any()

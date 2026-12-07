@@ -8,6 +8,12 @@ const HEALTH_LINEAR = 0.06      # salute: crescita lineare
 const HEALTH_QUADRATIC = 0.003  # salute: termine che accelera la crescita nelle ondate avanzate
 const DAMAGE_LINEAR = 0.05      # danno: cresce più piano della salute
 
+func enemy_speed_multiplier(wave: int, enemy_class: Dictionary) -> float:
+	if enemy_class.boss > 0:
+		return 1.0
+	var end_wave := 15 if enemy_class.id == "base" else (FINAL_WAVE if enemy_class.min_wave >= 16 else 22)
+	return 1.0 + 0.5 * clampf(float(wave - enemy_class.min_wave) / float(end_wave - enemy_class.min_wave), 0.0, 1.0)
+
 func calculate(type, wave_real, base):
 	var n = wave_real - 1
 	match type:

@@ -480,15 +480,15 @@ func update_animation(delta):
 		animations.speed_scale = 1.0
 		animations.play("idle_" + Formulas.direction_name(to_target))
 	else:
-		animations.speed_scale = _walk_speed() / speed
+		animations.speed_scale = _walk_speed() / enemy_class.speed
 		animations.play("walk_" + Formulas.direction_name(facing))
 
 #Set useful values for the enemy: health and damage of the base enemy at this wave, scaled by her class (EnemyClasses row; the base class when empty)
-func set_spawn_values(target_body, hp_value, damage_value, class_data := {}):
+func set_spawn_values(target_body, hp_value, damage_value, class_data := {}, wave := 1):
 	target = target_body
 	if not class_data.is_empty():
 		enemy_class = class_data
-	speed = enemy_class.speed
+	speed = enemy_class.speed * Formulas.enemy_speed_multiplier(wave, enemy_class)
 	if enemy_class.boss > 0:
 		add_to_group("boss")
 	hp = roundi(hp_value * enemy_class.health_mult)

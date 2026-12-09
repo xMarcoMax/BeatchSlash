@@ -172,22 +172,35 @@ static func _family(column: String, wave: int) -> Array:
 
 #Draws the class of the next enemy from `counts` (the columns still to be born, see wave_counts) and takes it out of them. Columns with
 #every class of the family at its max_alive (`alive_counts` maps a class id to its living enemies) are skipped, as the draw is weighted
-#by what is left of each column; with a family the class is random among the ones under their limit. Empty if nobody can be born now
-static func draw(counts: Dictionary, alive_counts: Dictionary, wave: int, allow_ranged := true) -> Dictionary:
+#by what is left of each column; with a family the class is random among the ones under their limit. Empty if nobody can be born now.
+#`born_share` is the share of the wave already born: a column faster than the base waits for it (see `_release_share`), so the fast
+#enemies come last. When only held-back columns are left the wait is dropped, unless a released one is just waiting for its limit
+static func draw(counts: Dictionary, alive_counts: Dictionary, wave: int, allow_ranged := true, born_share := 1.0) -> Dictionary:
 	var options = {}
 	var total = 0
 	var melee_remaining := false
+	var held_back := false
+	var limited := false
+	var release := _release_shares(counts, wave)
 	for column in counts:
 		if counts[column] <= 0:
 			continue
 		var family := _family(column, wave)
 		if family.any(func(entry): return entry.attack == "melee"):
 			melee_remaining = true
-		var open = family.filter(func(entry): return (allow_ranged or entry.attack == "melee") and (entry.max_alive == 0 or alive_counts.get(entry.id, 0) < entry.max_alive))
+		if release.get(column, 0.0) > born_share:
+			held_back = true
+			continue
+		var allowed = family.filter(func(entry): return allow_ranged or entry.attack == "melee")
+		var open = allowed.filter(func(entry): return entry.max_alive == 0 or alive_counts.get(entry.id, 0) < entry.max_alive)
 		if not open.is_empty():
 			options[column] = open
 			total += counts[column]
+		elif not allowed.is_empty():
+			limited = true
 	if options.is_empty():
+		if held_back and not limited:
+			return draw(counts, alive_counts, wave, allow_ranged)
 		if not allow_ranged and not melee_remaining:
 			for column in counts:
 				if counts[column] > 0:
@@ -201,6 +214,29 @@ static func draw(counts: Dictionary, alive_counts: Dictionary, wave: int, allow_
 			counts[column] -= 1
 			return options[column][randi() % options[column].size()]
 	return {}
+
+#Share of the wave that must be born before the fastest class of the wave may be drawn; a class faster than the base is released
+#in proportion to how much faster it is (the base and the slower ones are free from the start)
+const FASTEST_RELEASE_SHARE = 0.6
+
+#The base speed is the reference while a class as slow as the base is left; otherwise the slowest left class is, so one is always free
+static func _release_shares(counts: Dictionary, wave: int) -> Dictionary:
+	var speeds := {}
+	var slowest := INF
+	for column in counts:
+		var family := _family(column, wave)
+		if counts[column] > 0 and not family.is_empty():
+			speeds[column] = family[0].speed
+			slowest = minf(slowest, speeds[column])
+	var reference: float = base().speed if slowest <= base().speed else slowest
+	var fastest := reference
+	for entry in all():
+		if entry.boss == 0 and entry.min_wave <= wave:
+			fastest = maxf(fastest, entry.speed)
+	var shares := {}
+	for column in speeds:
+		shares[column] = 0.0 if fastest <= reference else FASTEST_RELEASE_SHARE * clampf((speeds[column] - reference) / (fastest - reference), 0.0, 1.0)
+	return shares
 
 #A boss every BOSS_EVERY waves from the first one; from DOUBLE_BOSS_FROM on the wave has two, each of a random type (two of the same or one each)
 const BOSS_EVERY = 5

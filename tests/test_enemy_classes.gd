@@ -178,6 +178,21 @@ func test_draw_respects_max_alive_and_waits() -> void:
 	assert_eq(EnemyClasses.draw(counts, {"heavy": 2}, 20).id, "base", "Se una classe è bloccata nasce un'altra")
 
 
+func test_draw_holds_back_the_fast_classes_until_the_wave_is_underway() -> void:
+	var counts = {"base": 3, "heavy": 2, "fast": 3}
+	for i in 40:
+		assert_true(EnemyClasses.draw(counts.duplicate(), {}, 10, true, 0.0).id != "fast", "La Veloce non apre l'ondata")
+	var seen := {}
+	for i in 80:
+		seen[EnemyClasses.draw(counts.duplicate(), {}, 10, true, 0.7).id] = true
+	assert_true(seen.has("fast"), "Con l'ondata avviata la Veloce può nascere")
+	assert_eq(EnemyClasses.draw({"fast": 2}, {}, 10, true, 0.0).id, "fast", "Se resta solo lei nasce lo stesso")
+	assert_true(EnemyClasses.draw({"heavy": 2, "fast": 1}, {"heavy": 2}, 10, true, 0.0).is_empty(), "Se una più lenta aspetta il suo limite, la Veloce aspetta")
+	var late := {"surfer": 1, "lifeguard": 1, "milf": 1}
+	for i in 30:
+		assert_eq(EnemyClasses.draw(late.duplicate(), {}, 25, true, 0.0).id, "milf", "Nelle ondate alte la più lenta nasce per prima")
+
+
 func test_boss_classes_and_aura_bonuses() -> void:
 	for id in ["boss_melee", "boss_ranged"]:
 		var entry = EnemyClasses.by_id(id)

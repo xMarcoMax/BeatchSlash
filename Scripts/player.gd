@@ -35,11 +35,15 @@ var throw_speed_level = 0
 # Secchiello Senza Fondo: holding the throw button keeps throwing at the normal rate
 var has_continuous_fire = false
 
-# Melee weapon (Racchettone, bought in the shop): left click swings it in a half circle towards the mouse, which it follows during the swing.
+# Melee weapon (Racchettone, bought in the shop): left click swings it in a half circle towards the mouse; if her movement direction
+# changes during the swing, the swing turns to the new movement direction.
 const MELEE_CONTACT = preload("res://Assets/Characters/Player/racket_contact_frames.tres")
 const MELEE_HURTBOX_MASK = 2
-const MELEE_PUSH_BASE = 0.25
-const DAMAGE_PUSH_FACTOR = 0.25
+# Push of a hit (share of Enemy.HIT_KNOCKBACK) by purchases of the damage item of the weapon (ball_damage, melee_damage; the reward
+# item that raises both does not count): none without it, barely visible with the first, the full push with the last of its 5.
+const PUSH_BY_LEVEL = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+var ball_damage_level := 0
+var melee_damage_level := 0
 # A melee click during a throw whose ball has not left yet is kept this long (seconds)
 const MELEE_QUEUE_TIME = 0.4
 # The whoosh starts a little before the sweep (the sound swells for about a tenth of a second before its peak)
@@ -60,6 +64,8 @@ var _previous_blade_direction := -1
 var _previous_blade_frame := -1
 var _melee_sound_played = false
 var _melee_queued = 0.0
+# Movement direction name the swing last followed ("" while standing): a different one turns the swing
+var _melee_heading := ""
 
 # Walking speed (the run key doubles it)
 const WALK_SPEED = 350.0
@@ -72,8 +78,8 @@ const GAIT_FRAMES = 8
 const ATTACK_FRAMES = 8
 const FACINGS = ["up", "down", "right", "left", "up_right", "up_left", "down_right", "down_left"]
 const ATLAS_DIRECTIONS = 4
-# After an attack ends while she walks, she keeps facing the aim (arm in its last pose) for this long, so attacking fast while
-# walking the other way does not flash the walk of the movement direction between two attacks
+# After a throw ends while she walks, she keeps facing the aim (arm in its last pose) for this long, so throwing fast while
+# walking the other way does not flash the walk of the movement direction between two throws
 const AIM_HOLD_TIME := 0.4
 const MOVING_THROW_DIAGONAL = preload("res://Assets/Characters/Player/player_diagonals_moving_throw.png")
 const MOVING_MELEE_CARDINAL = preload("res://Assets/Characters/Player/player_moving_melee.png")
@@ -154,8 +160,10 @@ func _on_item_purchased(data: Dictionary):
 	match data["effect"]:
 		"ball_damage":
 			damage += roundi(damage_base * data["bonus"])
+			ball_damage_level += 1
 		"melee_damage":
 			melee_damage += roundi(melee_damage_base * data["bonus"])
+			melee_damage_level += 1
 		"all_damage":
 			damage += roundi(damage_base * data["bonus"])
 			melee_damage += roundi(melee_damage_base * data["bonus"])
@@ -209,9 +217,12 @@ func _tick_attack(delta: float):
 		if not _melee_sound_played and _attack_progress >= MELEE_SOUND_AT:
 			_melee_sound_played = true
 			melee_sound.play()
-		# Keep the swing's frame while following the player's movement.
-		if not velocity.is_zero_approx():
-			_aim_at(global_position + velocity)
+		# Keep the swing's frame while following a change of the player's movement.
+		var heading := _movement_heading()
+		if heading != _melee_heading:
+			_melee_heading = heading
+			if heading != "":
+				_aim_at(global_position + velocity)
 		_tick_melee()
 	elif attack_kind == "throw":
 		_release_throw()
@@ -222,7 +233,8 @@ func _tick_attack(delta: float):
 		is_attacking = false
 		if ABILITY_GESTURES.has(attack_kind):
 			ability_id = ""
-		elif not velocity.is_zero_approx():
+		# The swing ends with the racket lowered: back to the walk at once
+		elif attack_kind == "throw" and not velocity.is_zero_approx():
 			aim_hold = AIM_HOLD_TIME
 
 # Query the projected blade at its current pose. Checking every physics tick also catches enemies moving into a held frame.
@@ -257,14 +269,16 @@ func _tick_melee():
 		if not enemy.is_in_group("enemy") or enemy.hp <= 0 or _melee_hit.has(enemy) or not enemy.is_sprite_on_screen():
 			continue
 		_melee_hit[enemy] = true
-		var push := MELEE_PUSH_BASE + DAMAGE_PUSH_FACTOR * maxf(0.0, float(melee_damage) / maxf(float(melee_damage_base), 1.0) - 1.0)
-		enemy.take_damage(melee_damage, enemy.global_position - global_position, push, "melee")
+		enemy.take_damage(melee_damage, enemy.global_position - global_position, _push_at(melee_damage_level), "melee")
 
 func _aim_at(mouse: Vector2):
 	var aim := mouse - global_position
 	if not aim.is_zero_approx():
 		_aim_direction = aim.normalized()
 		last_animation = Formulas.direction_name(aim)
+
+func _movement_heading() -> String:
+	return "" if velocity.is_zero_approx() else Formulas.direction_name(velocity)
 
 func _advance_gait(delta: float):
 	if velocity.is_zero_approx():
@@ -360,10 +374,8 @@ func start_melee(mouse_position: Vector2, queue := true):
 
 # Attack and gait keep their own phase when the mouse selects a different view.
 func _begin_attack(kind: String, mouse_position: Vector2, fps: float):
-	if kind != "melee":
-		_aim_at(mouse_position)
-	elif not velocity.is_zero_approx():
-		_aim_at(global_position + velocity)
+	_aim_at(mouse_position)
+	_melee_heading = _movement_heading()
 	_attack_target = mouse_position
 	aim_hold = 0.0
 	_attack_progress = 0.0
@@ -483,7 +495,10 @@ func launch_sand_burst(damage_percent: int, count: int, aim: Vector2):
 	throw_sound.play()
 
 func _ball_push_strength() -> float:
-	return DAMAGE_PUSH_FACTOR * maxf(0.0, float(damage) / maxf(float(damage_base), 1.0) - 1.0)
+	return _push_at(ball_damage_level)
+
+func _push_at(level: int) -> float:
+	return PUSH_BY_LEVEL[mini(level, PUSH_BY_LEVEL.size() - 1)]
 
 # Where the burst starts and how far its balls fly: the aim preview of BeachAbilities draws both
 func burst_origin() -> Vector2:

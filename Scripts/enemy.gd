@@ -670,8 +670,8 @@ static func _placeholder_frames_from(source: SpriteFrames) -> SpriteFrames:
 			frames.add_frame(anim, PLACEHOLDER_TEXTURE, source.get_frame_duration(anim, i))
 	return frames
 
-#Damage with a white flash, a small push away from the hit and a short stun (no stun while flirting, so the attack is not cancelled; a boss is never stunned).
-#`push` scales the push of the weapon: 1 = the full HIT_KNOCKBACK (melee), less for the light sand ball
+#Damage with a white flash, a push away from the hit and a short stun (no push and no stun while she attacks, so she stays on her place and the attack is not cancelled; a boss is never stunned).
+#`push` scales the push of the weapon: 1 = the full HIT_KNOCKBACK, 0 = none (Player.PUSH_BY_LEVEL)
 func take_damage(amount, from_direction = Vector2.ZERO, push := 1.0, source := ""):
 	if hp <= 0:
 		return
@@ -682,7 +682,7 @@ func take_damage(amount, from_direction = Vector2.ZERO, push := 1.0, source := "
 	Sfx.play(Sfx.ENEMY_DEFEAT if hp <= 0 else Sfx.ENEMY_HIT)
 	FloatingText.spawn(get_parent(), position + FloatingText.HEAD_OFFSET, "-%d" % amount, SHIELD_TEXT_COLOR if absorbed > 0 else DAMAGE_TEXT_COLOR)
 	flash_left = HIT_FLASH_TIME
-	knockback = from_direction.normalized() * HIT_KNOCKBACK * enemy_class.knockback_mult * push
+	knockback = Vector2.ZERO if is_attacking else from_direction.normalized() * HIT_KNOCKBACK * enemy_class.knockback_mult * push
 	if hp <= 0:
 		dead()
 	elif not is_attacking and not is_boss():

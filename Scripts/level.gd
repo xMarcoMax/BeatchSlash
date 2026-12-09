@@ -176,7 +176,7 @@ func spawn_enemy():
 	else:
 		if _alive_count() >= Formulas.max_alive(wave):
 			return
-		enemy_class = EnemyClasses.draw(wave_counts, _alive_by_class(), wave, allow_ranged)
+		enemy_class = EnemyClasses.draw(wave_counts, _alive_by_class(), wave, allow_ranged, float(total_enemies - spawn_number) / total_enemies)
 		if enemy_class.is_empty():
 			return
 	_spawn_one(enemy_class, spawn_number == total_enemies)

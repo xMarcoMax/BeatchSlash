@@ -1,0 +1,259 @@
+{
+  "source": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/beatch_slash_menu_scene.xcf",
+  "directory": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Assets/Images/Menu",
+  "groups": [
+    {
+      "name": "sky",
+      "include": [
+        "sky_gradient"
+      ]
+    },
+    {
+      "name": "clouds",
+      "include": [
+        "sky_cloud_wisps",
+        "sky_cloud_light",
+        "sky_cloud_base",
+        "sky_cloud_shade"
+      ],
+      "box": [
+        700,
+        86,
+        2062,
+        420
+      ]
+    },
+    {
+      "name": "foam",
+      "include": [
+        "sea_foam_highlight",
+        "sea_foam_gaps",
+        "sea_foam_base",
+        "sea_foam_shade"
+      ],
+      "box": [
+        0,
+        565,
+        2172,
+        835
+      ]
+    },
+    {
+      "name": "rock_foam_near",
+      "include": [
+        "rock_rival_foam",
+        "rock_rival_foam_shade"
+      ],
+      "box": [1215, 720, 1395, 765]
+    },
+    {
+      "name": "rock_foam_sea_left",
+      "include": [
+        "rock_sea_foam",
+        "rock_sea_foam_shade"
+      ],
+      "box": [1610, 640, 1785, 683]
+    },
+    {
+      "name": "rock_foam_sea_right",
+      "include": [
+        "rock_sea_foam",
+        "rock_sea_foam_shade"
+      ],
+      "box": [1753, 683, 1970, 715]
+    },
+    {
+      "name": "water",
+      "include": [
+        "sea_wave_lines",
+        "sea_flecks_near",
+        "sea_reflect_near",
+        "sea_flecks_far",
+        "sea_reflect_far"
+      ],
+      "box": [
+        0,
+        552,
+        2172,
+        723
+      ]
+    },
+    {
+      "name": "palm_a",
+      "include": [
+        "palm_fronds_front",
+        "palm_fronds_back"
+      ],
+      "box": [
+        537,
+        0,
+        963,
+        271
+      ]
+    },
+    {
+      "name": "palm_b",
+      "include": [
+        "palm2_fronds_front",
+        "palm2_fronds_back"
+      ],
+      "box": [
+        192,
+        0,
+        623,
+        223
+      ]
+    },
+    {
+      "name": "bush_left",
+      "include": [
+        "plant_left_over",
+        "plant_pistil_light",
+        "plant_pistil_base",
+        "plant_pistil_outline",
+        "plant_hib_petal_fore_left",
+        "plant_hib_petal_lower_right",
+        "plant_hib_petal_upper_right",
+        "plant_hib_petal_upright",
+        "plant_hib_petal_rear_left",
+        "plant_left_flowershade",
+        "plant_left_front",
+        "plant_left_mid",
+        "plant_left_back"
+      ],
+      "box": [
+        65,
+        763,
+        452,
+        1130
+      ]
+    },
+    {
+      "name": "bush_right",
+      "include": [
+        "plant_r2_front",
+        "plant_r2_mid",
+        "plant_r2_back"
+      ],
+      "box": [
+        1769,
+        885,
+        2172,
+        1214
+      ]
+    },
+    {
+      "name": "bush_small",
+      "include": [
+        "plant_r1_front",
+        "plant_r1_back"
+      ],
+      "box": [
+        1664,
+        831,
+        1783,
+        909
+      ]
+    },
+    {
+      "name": "ocean",
+      "range": [
+        "sea_wash",
+        "isl_far_hill"
+      ],
+      "exclude": [
+        "sky_gradient",
+        "sky_cloud_wisps",
+        "sky_cloud_light",
+        "sky_cloud_base",
+        "sky_cloud_shade",
+        "sea_foam_highlight",
+        "sea_foam_gaps",
+        "sea_foam_base",
+        "sea_foam_shade",
+        "sea_wave_lines",
+        "sea_flecks_near",
+        "sea_reflect_near",
+        "sea_flecks_far",
+        "sea_reflect_far",
+        "palm_fronds_front",
+        "palm_fronds_back",
+        "palm2_fronds_front",
+        "palm2_fronds_back",
+        "plant_left_over",
+        "plant_pistil_light",
+        "plant_pistil_base",
+        "plant_pistil_outline",
+        "plant_hib_petal_fore_left",
+        "plant_hib_petal_lower_right",
+        "plant_hib_petal_upper_right",
+        "plant_hib_petal_upright",
+        "plant_hib_petal_rear_left",
+        "plant_left_flowershade",
+        "plant_left_front",
+        "plant_left_mid",
+        "plant_left_back",
+        "plant_r2_front",
+        "plant_r2_mid",
+        "plant_r2_back",
+        "plant_r1_front",
+        "plant_r1_back"
+      ],
+      "box": [
+        0,
+        353,
+        2172,
+        912
+      ]
+    },
+    {
+      "name": "foreground",
+      "range": [
+        "hut_lantern_redrawn",
+        "sand_base"
+      ],
+      "exclude": [
+        "rock_rival_foam",
+        "rock_rival_foam_shade",
+        "rock_sea_foam",
+        "rock_sea_foam_shade",
+        "sky_gradient",
+        "sky_cloud_wisps",
+        "sky_cloud_light",
+        "sky_cloud_base",
+        "sky_cloud_shade",
+        "sea_foam_highlight",
+        "sea_foam_gaps",
+        "sea_foam_base",
+        "sea_foam_shade",
+        "sea_wave_lines",
+        "sea_flecks_near",
+        "sea_reflect_near",
+        "sea_flecks_far",
+        "sea_reflect_far",
+        "palm_fronds_front",
+        "palm_fronds_back",
+        "palm2_fronds_front",
+        "palm2_fronds_back",
+        "plant_left_over",
+        "plant_pistil_light",
+        "plant_pistil_base",
+        "plant_pistil_outline",
+        "plant_hib_petal_fore_left",
+        "plant_hib_petal_lower_right",
+        "plant_hib_petal_upper_right",
+        "plant_hib_petal_upright",
+        "plant_hib_petal_rear_left",
+        "plant_left_flowershade",
+        "plant_left_front",
+        "plant_left_mid",
+        "plant_left_back",
+        "plant_r2_front",
+        "plant_r2_mid",
+        "plant_r2_back",
+        "plant_r1_front",
+        "plant_r1_back"
+      ]
+    }
+  ]
+}

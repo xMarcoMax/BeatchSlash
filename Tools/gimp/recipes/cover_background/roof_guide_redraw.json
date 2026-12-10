@@ -1,0 +1,67 @@
+{
+    "xcf":  "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/beatch_slash_menu_scene.xcf",
+    "replace_layers":  true,
+    "reference_layer":  "reference",
+    "path_prefix":  "roof_guide_",
+    "draw":  [
+                 {
+                     "name":  "roof_guide_redrawn",
+                     "ops":  [
+                                 {
+                                     "shape":  {
+                                                   "part":  "_roof",
+                                                   "grow":  0.5
+                                               },
+                                     "fill":  {
+                                                  "color":  "#fba530"
+                                              }
+                                 },
+                                 {
+                                     "shape":  {
+                                                   "part":  "roof_6",
+                                                   "grow":  0.5
+                                               },
+                                     "fill":  {
+                                                  "color":  "#fed958"
+                                              }
+                                 },
+                                 {
+                                     "shape":  {
+                                                   "part":  "roof_0",
+                                                   "grow":  0.5
+                                               },
+                                     "fill":  {
+                                                  "color":  "#fece4b"
+                                              }
+                                 },
+                                 {
+                                     "shape":  {
+                                                   "part":  "roof_1",
+                                                   "grow":  0.5
+                                               },
+                                     "fill":  {
+                                                  "color":  "#fba530"
+                                              }
+                                 },
+                                 {
+                                     "shape":  {
+                                                   "part":  "roof_4",
+                                                   "grow":  0.5
+                                               },
+                                     "fill":  {
+                                                  "color":  "#d66d16"
+                                              }
+                                 },
+                                 {
+                                     "shape":  {
+                                                   "part":  "roof_3",
+                                                   "grow":  0.5
+                                               },
+                                     "fill":  {
+                                                  "color":  "#783918"
+                                              }
+                                 }
+                             ]
+                 }
+             ]
+}

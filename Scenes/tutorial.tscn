@@ -1,6 +1,13 @@
-[gd_scene load_steps=2 format=3 uid="uid://bofspd8868uqo"]
+[gd_scene load_steps=6 format=3 uid="uid://bofspd8868uqo"]
 
 [ext_resource type="Script" uid="uid://b0ky8u02igoj2" path="res://Scripts/tutorial.gd" id="1_feyax"]
+[ext_resource type="Script" path="res://Scripts/menu_hanging_boards.gd" id="2_hanging"]
+[ext_resource type="Theme" path="res://Assets/UI/menu_wood_theme.tres" id="3_wood"]
+[ext_resource type="Texture2D" path="res://Assets/UI/ability_beam.png" id="4_board"]
+
+[sub_resource type="StyleBoxTexture" id="Board"]
+texture = ExtResource("4_board")
+region_rect = Rect2(35, 517, 1184, 220)
 
 [node name="Tutorial" type="Control"]
 layout_mode = 3
@@ -14,24 +21,46 @@ script = ExtResource("1_feyax")
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 8
-anchor_left = 0.5
+anchor_left = 0.75
 anchor_top = 0.5
-anchor_right = 0.5
+anchor_right = 0.75
 anchor_bottom = 0.5
-offset_left = -340.0
+offset_left = -250.0
 offset_top = -115.0
-offset_right = 340.0
+offset_right = 250.0
 offset_bottom = 115.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 20
+theme = ExtResource("3_wood")
+texture_repeat = 2
+script = ExtResource("2_hanging")
 
 [node name="Label" type="Label" parent="VBoxContainer"]
 theme_type_variation = "BodyLabel"
 layout_mode = 2
+custom_minimum_size = Vector2(0, 110)
+theme_override_colors/font_color = Color(0.23, 0.105, 0.055, 1)
+theme_override_colors/font_shadow_color = Color(1, 0.72, 0.33, 0.8)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 text = "tutorial_controls"
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Board" type="Panel" parent="VBoxContainer/Label"]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Board")
 
 [node name="Back" type="Button" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 text = "menu_back"
 

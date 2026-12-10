@@ -1,0 +1,172 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/UI/ability_beam.png" id="1_board"]
+[ext_resource type="Texture2D" path="res://Assets/UI/menu_slider_knob.png" id="2_knob"]
+
+[sub_resource type="StyleBoxTexture" id="Board"]
+content_margin_left = 48.0
+content_margin_top = 8.0
+content_margin_right = 48.0
+content_margin_bottom = 8.0
+texture = ExtResource("1_board")
+region_rect = Rect2(35, 517, 1184, 220)
+
+[sub_resource type="StyleBoxTexture" id="BoardHover"]
+content_margin_left = 48.0
+content_margin_top = 8.0
+content_margin_right = 48.0
+content_margin_bottom = 8.0
+texture = ExtResource("1_board")
+region_rect = Rect2(35, 517, 1184, 220)
+modulate_color = Color(1.12, 1.08, 0.94, 1)
+
+[sub_resource type="StyleBoxTexture" id="BoardPressed"]
+content_margin_left = 48.0
+content_margin_top = 8.0
+content_margin_right = 48.0
+content_margin_bottom = 8.0
+texture = ExtResource("1_board")
+region_rect = Rect2(35, 517, 1184, 220)
+modulate_color = Color(0.82, 0.75, 0.65, 1)
+
+[sub_resource type="StyleBoxTexture" id="BoardDisabled"]
+content_margin_left = 48.0
+content_margin_top = 8.0
+content_margin_right = 48.0
+content_margin_bottom = 8.0
+texture = ExtResource("1_board")
+region_rect = Rect2(35, 517, 1184, 220)
+modulate_color = Color(0.65, 0.62, 0.58, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.55, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Field"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.36, 0.15, 0.055, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.22, 0.085, 0.025, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="FieldHover"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.47, 0.22, 0.075, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.25, 0.095, 0.03, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxEmpty" id="CheckboxEmpty"]
+
+[sub_resource type="StyleBoxFlat" id="SliderGroove"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.24, 0.085, 0.025, 1)
+border_width_top = 1
+border_width_bottom = 2
+border_color = Color(0.65, 0.32, 0.10, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="SliderFill"]
+bg_color = Color(0.68, 0.34, 0.10, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="PopupWood"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.43, 0.20, 0.075, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.23, 0.09, 0.025, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="PopupHover"]
+bg_color = Color(0.64, 0.33, 0.12, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[resource]
+Button/colors/font_color = Color(0.23, 0.105, 0.055, 1)
+Button/colors/font_hover_color = Color(0.17, 0.07, 0.03, 1)
+Button/colors/font_pressed_color = Color(0.13, 0.055, 0.025, 1)
+Button/colors/font_focus_color = Color(0.23, 0.105, 0.055, 1)
+Button/colors/font_disabled_color = Color(0.24, 0.17, 0.13, 0.65)
+Button/colors/font_outline_color = Color(1, 0.72, 0.33, 0.8)
+Button/constants/outline_size = 1
+Button/styles/normal = SubResource("Board")
+Button/styles/hover = SubResource("BoardHover")
+Button/styles/pressed = SubResource("BoardPressed")
+Button/styles/disabled = SubResource("BoardDisabled")
+Button/styles/focus = SubResource("Focus")
+OptionButton/colors/font_color = Color(1, 0.89, 0.66, 1)
+OptionButton/colors/font_hover_color = Color(1, 0.94, 0.78, 1)
+OptionButton/colors/font_pressed_color = Color(1, 0.91, 0.70, 1)
+OptionButton/colors/font_outline_color = Color(0.18, 0.065, 0.02, 0.9)
+OptionButton/constants/outline_size = 1
+OptionButton/font_sizes/font_size = 18
+OptionButton/styles/normal = SubResource("Field")
+OptionButton/styles/hover = SubResource("FieldHover")
+OptionButton/styles/pressed = SubResource("FieldHover")
+OptionButton/styles/hover_pressed = SubResource("FieldHover")
+OptionButton/styles/focus = SubResource("Focus")
+CheckBox/styles/normal = SubResource("CheckboxEmpty")
+CheckBox/styles/hover = SubResource("CheckboxEmpty")
+CheckBox/styles/pressed = SubResource("CheckboxEmpty")
+CheckBox/styles/hover_pressed = SubResource("CheckboxEmpty")
+CheckBox/styles/disabled = SubResource("CheckboxEmpty")
+CheckBox/styles/focus = SubResource("Focus")
+HSlider/styles/slider = SubResource("SliderGroove")
+HSlider/styles/grabber_area = SubResource("SliderFill")
+HSlider/styles/grabber_area_highlight = SubResource("SliderFill")
+HSlider/icons/grabber = ExtResource("2_knob")
+HSlider/icons/grabber_highlight = ExtResource("2_knob")
+HSlider/icons/grabber_disabled = ExtResource("2_knob")
+PopupMenu/styles/panel = SubResource("PopupWood")
+PopupMenu/styles/hover = SubResource("PopupHover")
+PopupMenu/colors/font_color = Color(1, 0.89, 0.66, 1)
+PopupMenu/colors/font_hover_color = Color(1, 0.96, 0.82, 1)
+PopupMenu/colors/font_pressed_color = Color(1, 0.96, 0.82, 1)
+PopupMenu/font_sizes/font_size = 18
+PopupMenu/constants/h_separation = 6
+PopupMenu/constants/v_separation = 2

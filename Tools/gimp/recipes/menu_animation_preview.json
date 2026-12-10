@@ -1,0 +1,17 @@
+{
+  "source": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/beatch_slash_cover_background.xcf",
+  "output": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Assets/ConceptArt/MenuBackground/menu_animation_preview.gif",
+  "width": 720,
+  "height": 405,
+  "frames": 120,
+  "delay_ms": 400,
+  "hide": ["characters", "logos"],
+  "clouds": ["sky_cloud_base", "sky_cloud_light", "sky_cloud_shade", "sky_cloud_wisps"],
+  "waves": ["sea_flecks_far", "sea_reflect_far", "sea_wave_lines", "sea_flecks_near", "sea_reflect_near", "sea_foam_shade"],
+  "plants": [
+    {"layers": ["palm_fronds_front", "palm_fronds_back"], "pivot": [400, 70], "degrees": 1.1, "phase": 0},
+    {"layers": ["palm2_fronds_front", "palm2_fronds_back"], "pivot": [715, 115], "degrees": 1.3, "phase": 0.8},
+    {"layers": ["plant_left_front", "plant_left_mid", "plant_left_back"], "pivot": [250, 1115], "degrees": 0.5, "phase": 1.2},
+    {"layers": ["plant_r2_front", "plant_r2_mid", "plant_r2_back"], "pivot": [2015, 1160], "degrees": 0.6, "phase": 1.9}
+  ]
+}

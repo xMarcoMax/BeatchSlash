@@ -1,0 +1,15 @@
+{
+  "xcf": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/menu_slider_knob.xcf",
+  "source_reference": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Assets/UI/ability_beam.png",
+  "reference_layer": "reference",
+  "canvas": [32, 32],
+  "replace_layers": true,
+  "path_prefix": "knob_",
+  "draw": [
+    {"name": "knob_body", "ops": [
+      {"shape": {"circle": [16, 16, 15]}, "fill": {"color": "#542b16"}},
+      {"shape": {"circle": [16, 16, 13]}, "fill": {"radial": ["#ffe5a0", "#995019", [11, 10], [28, 27]]}},
+      {"shape": {"ellipse": [11, 10, 4, 2]}, "fill": {"color": "#fff0c1"}}
+    ]}
+  ]
+}

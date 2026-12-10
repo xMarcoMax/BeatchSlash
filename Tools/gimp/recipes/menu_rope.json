@@ -1,0 +1,19 @@
+{
+  "xcf": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/menu_rope.xcf",
+  "source_reference": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Assets/UI/ability_beam.png",
+  "reference_layer": "reference",
+  "canvas": [32, 128],
+  "replace_layers": true,
+  "path_prefix": "rope_",
+  "draw": [
+    {
+      "name": "rope_body",
+      "ops": [
+        {"shape": {"rect": [6, 0, 20, 128]}, "fill": {"color": "#63351c"}},
+        {"shape": {"rect": [9, 0, 14, 128]}, "fill": {"linear": ["#ffe1a0", "#b67a3e", [9, 0], [23, 0]]}},
+        {"shape": {"rect": [9, 0, 14, 128]}, "stroke": {"lines": [[7, 7, 25, -2], [7, 23, 25, 14], [7, 39, 25, 30], [7, 55, 25, 46], [7, 71, 25, 62], [7, 87, 25, 78], [7, 103, 25, 94], [7, 119, 25, 110], [7, 135, 25, 126]], "size": 3, "color": "#a36c38", "hardness": 0.9}},
+        {"shape": {"rect": [9, 0, 14, 128]}, "stroke": {"lines": [[8, 3, 25, -5], [8, 19, 25, 11], [8, 35, 25, 27], [8, 51, 25, 43], [8, 67, 25, 59], [8, 83, 25, 75], [8, 99, 25, 91], [8, 115, 25, 107], [8, 131, 25, 123]], "size": 2, "color": "#ffe2a3", "hardness": 0.8}}
+      ]
+    }
+  ]
+}

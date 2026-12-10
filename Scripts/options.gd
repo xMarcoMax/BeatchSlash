@@ -1,5 +1,7 @@
 extends Control
 
+signal back_requested
+
 @onready var main_volume = $VBoxContainer/VolumeOptions/HSlider
 @onready var language_select: OptionButton = $VBoxContainer/LanguageOptions/LanguageSelect
 
@@ -21,4 +23,7 @@ func _on_mute_volume_toggled(toggled_on):
 	AudioServer.set_bus_mute(0, toggled_on)
 
 func _on_back_pressed():
-	get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
+	if back_requested.get_connections().is_empty():
+		get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
+	else:
+		back_requested.emit()

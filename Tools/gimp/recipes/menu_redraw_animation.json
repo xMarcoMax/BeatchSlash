@@ -1,0 +1,22 @@
+{
+  "source": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/beatch_slash_menu_scene.xcf",
+  "output": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Assets/ConceptArt/MenuBackground/menu_redraw_animation_preview.gif",
+  "width": 720,
+  "height": 405,
+  "frames": 360,
+  "delay_ms": 100,
+  "hide": ["characters", "logos"],
+  "clouds": ["sky_cloud_base", "sky_cloud_light", "sky_cloud_shade", "sky_cloud_wisps"],
+  "waves": [
+    {"layers": ["sea_foam_highlight", "sea_foam_gaps", "sea_foam_base", "sea_foam_shade"], "dx": 2, "dy": 5, "cycles": 6, "phase": 0},
+    {"layers": ["sea_wave_lines", "sea_reflect_near", "sea_flecks_near"], "dx": 6, "dy": 1, "cycles": 6, "phase": 1},
+    {"layers": ["sea_reflect_far", "sea_flecks_far"], "dx": 5, "dy": 0, "cycles": 5, "phase": 2}
+  ],
+  "plants": [
+    {"layers": ["palm_fronds_front", "palm_fronds_back"], "pivot": [400, 70], "degrees": 3.0, "cycles": 6, "phase": 0},
+    {"layers": ["palm2_fronds_front", "palm2_fronds_back"], "pivot": [715, 115], "degrees": 3.5, "cycles": 6, "phase": 0.8},
+    {"layers": ["plant_left_over", "plant_pistil_light", "plant_pistil_base", "plant_pistil_outline", "plant_hib_petal_fore_left", "plant_hib_petal_lower_right", "plant_hib_petal_upper_right", "plant_hib_petal_upright", "plant_hib_petal_rear_left", "plant_left_flowershade", "plant_left_front", "plant_left_mid", "plant_left_back"], "pivot": [250, 1115], "degrees": 2.0, "cycles": 6, "phase": 1.2},
+    {"layers": ["plant_r2_front", "plant_r2_mid", "plant_r2_back"], "pivot": [2015, 1160], "degrees": 2.2, "cycles": 5, "phase": 1.9},
+    {"layers": ["plant_r1_front", "plant_r1_back"], "pivot": [1680, 900], "degrees": 2.0, "cycles": 6, "phase": 2.5}
+  ]
+}

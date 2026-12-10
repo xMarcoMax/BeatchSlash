@@ -1,0 +1,72 @@
+{
+    "reference":  "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/recipes/cover_background/roof_guide.png",
+    "box":  [
+                0,
+                0,
+                640,
+                340
+            ],
+    "subject_part":  "_roof",
+    "clip":  [
+                 [
+                     0,
+                     20,
+                     245,
+                     82,
+                     393,
+                     128,
+                     505,
+                     191,
+                     632,
+                     301,
+                     630,
+                     325,
+                     510,
+                     271,
+                     395,
+                     235,
+                     250,
+                     205,
+                     0,
+                     185
+                 ]
+             ],
+    "background":  [
+                       "#0b84f4",
+                       "#49792c",
+                       "#1e4017",
+                       "#48241a"
+                   ],
+    "sigma":  2.3,
+    "min_area":  120,
+    "tolerance":  0.8,
+    "tones":  [
+                  {
+                      "name":  "roof_0",
+                      "sample":  "#fece4b",
+                      "paint":  "#fece4b"
+                  },
+                  {
+                      "name":  "roof_1",
+                      "sample":  "#fba530",
+                      "paint":  "#fba530"
+                  },
+                  {
+                      "name":  "roof_3",
+                      "sample":  "#783918",
+                      "paint":  "#783918",
+                      "sigma":  2.5,
+                      "min_area":  145
+                  },
+                  {
+                      "name":  "roof_4",
+                      "sample":  "#d66d16",
+                      "paint":  "#d66d16"
+                  },
+                  {
+                      "name":  "roof_6",
+                      "sample":  "#fed958",
+                      "paint":  "#fed958"
+                  }
+              ]
+}

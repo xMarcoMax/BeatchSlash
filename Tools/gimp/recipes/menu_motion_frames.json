@@ -1,0 +1,15 @@
+{
+  "root": ".",
+  "board_source": "Tools/gimp/menu_board.xcf",
+  "board_box": [35, 517, 1184, 220],
+  "knot_source": "Tools/gimp/menu_rope_knot.xcf",
+  "knot_size": [20, 23],
+  "projection": "Tools/blender/menu_motion_projection.json",
+  "output_directory": "Tools/gimp/menu_motion_frames",
+  "rope_outline": "#63351c",
+  "rope_mid": "#b67a3e",
+  "rope_highlight": "#ffe1a0",
+  "rope_fiber": "#a36c38",
+  "rope_width": 14,
+  "rope_fiber_spacing": 12
+}

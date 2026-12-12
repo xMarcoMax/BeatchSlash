@@ -43,7 +43,7 @@ func _open_page(page: String) -> void:
 		return
 	if current_page == "menu":
 		$Title.hide()
-		$VBoxContainer.hide()
+		$MotionPreview.hide()
 	else:
 		pages[current_page].hide()
 	travel_from = view
@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 		travelling = false
 		if current_page == "menu":
 			$Title.show()
-			$VBoxContainer.show()
+			$MotionPreview.show()
 		else:
 			pages[current_page].show()
 
@@ -89,3 +89,11 @@ func _on_options_pressed():
 
 func _on_tutorial_pressed():
 	_open_page("tutorial")
+
+
+func _on_motion_selected(index: int) -> void:
+	match index:
+		0: _on_new_game_pressed()
+		1: _on_options_pressed()
+		2: _on_tutorial_pressed()
+		3: _on_exit_pressed()

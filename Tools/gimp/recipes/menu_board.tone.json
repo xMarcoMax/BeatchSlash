@@ -1,0 +1,28 @@
+{
+  "reference": "Assets/UI/ability_beam.png",
+  "box": [35, 517, 1219, 737],
+  "background": [],
+  "subject_part": "board_subject",
+  "sigma": 0.6,
+  "min_area": 3,
+  "tolerance": 0.35,
+  "tones": [
+    {"name": "board_outline", "sample": "#551f07", "paint": "#551f07"},
+    {"name": "board_dark", "sample": "#873607", "paint": "#873607"},
+    {"name": "board_shadow", "sample": "#ae5010", "paint": "#ae5010"},
+    {"name": "board_mid", "sample": "#d06f1b", "paint": "#d06f1b"},
+    {"name": "wood_amber_1", "sample": "#bf5d11", "paint": "#bf5d11", "min_area": 12},
+    {"name": "wood_amber_2", "sample": "#c76614", "paint": "#c76614", "min_area": 12},
+    {"name": "wood_amber_3", "sample": "#cb6b17", "paint": "#cb6b17", "min_area": 12},
+    {"name": "wood_amber_4", "sample": "#d37119", "paint": "#d37119", "min_area": 12},
+    {"name": "wood_amber_5", "sample": "#d5751b", "paint": "#d5751b", "min_area": 12},
+    {"name": "wood_amber_6", "sample": "#d8791d", "paint": "#d8791d", "min_area": 12},
+    {"name": "board_light", "sample": "#e48b2f", "paint": "#e48b2f"},
+    {"name": "board_gold", "sample": "#f4b253", "paint": "#f4b253"},
+    {"name": "board_highlight", "sample": "#facd73", "paint": "#facd73"},
+    {"name": "nail_outline", "sample": "#241412", "paint": "#241412"},
+    {"name": "nail_dark", "sample": "#5a5759", "paint": "#5a5759"},
+    {"name": "nail_mid", "sample": "#999698", "paint": "#999698"},
+    {"name": "nail_highlight", "sample": "#f0eef0", "paint": "#f0eef0"}
+  ]
+}

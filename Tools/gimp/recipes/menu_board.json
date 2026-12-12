@@ -1,0 +1,36 @@
+{
+  "xcf": "Tools/gimp/menu_board.xcf",
+  "source_reference": "Assets/UI/ability_beam.png",
+  "reference_layer": "reference",
+  "canvas": [1254, 1254],
+  "reference_offset": [0, 0],
+  "replace_layers": true,
+  "path_prefix": "menu_board_",
+  "export_png": "Tools/gimp/menu_board_preview.png",
+  "draw": [
+    {"name": "menu_board_base", "ops": [
+      {"shape": {"part": "board_subject"}, "fill": {"color": "#d06f1b"}}
+    ]},
+    {"name": "menu_board_wood", "ops": [
+      {"shape": {"part": "board_mid", "grow": 0.3}, "fill": {"color": "#d06f1b"}},
+      {"shape": {"part": "wood_amber_1", "grow": 0.3}, "fill": {"color": "#bf5d11"}},
+      {"shape": {"part": "wood_amber_2", "grow": 0.3}, "fill": {"color": "#c76614"}},
+      {"shape": {"part": "wood_amber_3", "grow": 0.3}, "fill": {"color": "#cb6b17"}},
+      {"shape": {"part": "wood_amber_4", "grow": 0.3}, "fill": {"color": "#d37119"}},
+      {"shape": {"part": "wood_amber_5", "grow": 0.3}, "fill": {"color": "#d5751b"}},
+      {"shape": {"part": "wood_amber_6", "grow": 0.3}, "fill": {"color": "#d8791d"}},
+      {"shape": {"part": "board_shadow", "grow": 0.3}, "fill": {"color": "#ae5010"}},
+      {"shape": {"part": "board_dark", "grow": 0.3}, "fill": {"color": "#873607"}},
+      {"shape": {"part": "board_light", "grow": 0.3}, "fill": {"color": "#e48b2f"}},
+      {"shape": {"part": "board_gold", "grow": 0.3}, "fill": {"color": "#f4b253"}},
+      {"shape": {"part": "board_highlight", "grow": 0.3}, "fill": {"color": "#facd73"}},
+      {"shape": {"part": "board_outline", "grow": 0.2}, "fill": {"color": "#551f07"}}
+    ]},
+    {"name": "menu_board_nails", "ops": [
+      {"shape": {"part": "nail_outline", "grow": 0.3}, "fill": {"color": "#241412"}},
+      {"shape": {"part": "nail_dark", "grow": 0.3}, "fill": {"color": "#5a5759"}},
+      {"shape": {"part": "nail_mid", "grow": 0.3}, "fill": {"color": "#999698"}},
+      {"shape": {"part": "nail_highlight", "grow": 0.3}, "fill": {"color": "#f0eef0"}}
+    ]}
+  ]
+}

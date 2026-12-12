@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://cwwo0tn1cydle"]
+[gd_scene load_steps=5 format=3 uid="uid://cwwo0tn1cydle"]
 
 [ext_resource type="Script" uid="uid://bmfx0l8kwsby" path="res://Scripts/main_menu.gd" id="1_48xlc"]
 [ext_resource type="Script" path="res://Scripts/menu_hanging_boards.gd" id="2_hanging"]
 [ext_resource type="Theme" path="res://Assets/UI/menu_wood_theme.tres" id="3_wood"]
+[ext_resource type="Script" path="res://Scripts/menu_motion.gd" id="4_motion"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -28,6 +29,7 @@ text = "Beatch Slash!"
 horizontal_alignment = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -64,6 +66,18 @@ text = "menu_tutorial"
 layout_mode = 2
 size_flags_vertical = 3
 text = "menu_quit"
+
+[node name="MotionPreview" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_motion")
+labels = Array[String](["menu_new_game", "menu_options", "menu_tutorial", "menu_quit"])
+
+[connection signal="selected" from="MotionPreview" to="." method="_on_motion_selected"]
 
 [connection signal="pressed" from="VBoxContainer/NewGame" to="." method="_on_new_game_pressed"]
 [connection signal="pressed" from="VBoxContainer/Options" to="." method="_on_options_pressed"]

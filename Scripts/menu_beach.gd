@@ -2,6 +2,7 @@ extends Node2D
 
 const ART_SIZE := Vector2(2172, 1222)
 const IMAGE_DIR := "res://Assets/Images/Menu/"
+const SEA_MOTION := preload("res://Assets/Shaders/menu_sea_motion.gdshader")
 const ORIGINS := {
 	"bush_left": Vector2(65, 763), "bush_right": Vector2(1769, 885),
 	"bush_small": Vector2(1664, 831), "clouds": Vector2(700, 86),
@@ -27,6 +28,11 @@ func _ready() -> void:
 	_image("ocean")
 	water = _image("water")
 	foam = _image("foam")
+	for layer in [water, foam]:
+		var sea_material := ShaderMaterial.new()
+		sea_material.shader = SEA_MOTION
+		sea_material.set_shader_parameter("shimmer", 0.2 if layer == water else 0.0)
+		layer.material = sea_material
 	_plant("palm_a", Vector2(715, 115), 3.5, 6.0, 0.8)
 	_plant("palm_b", Vector2(400, 70), 3.0, 6.0, 0.0)
 	_image("foreground")
@@ -67,8 +73,11 @@ func _process(delta: float) -> void:
 	var cloud_x := fposmod(elapsed * ART_SIZE.x / 36.0, ART_SIZE.x)
 	clouds[0].position.x = ORIGINS.clouds.x + cloud_x
 	clouds[1].position.x = ORIGINS.clouds.x + cloud_x - ART_SIZE.x
-	var wave := sin(TAU * elapsed / 6.0)
-	water.position = ORIGINS.water + Vector2(18.0 * sin(TAU * elapsed / 6.0 + 1.0), 3.0 * wave)
+	var cycle := TAU * elapsed / 6.0
+	water.material.set_shader_parameter("cycle", cycle)
+	foam.material.set_shader_parameter("cycle", cycle)
+	var wave := sin(cycle)
+	water.position = ORIGINS.water + Vector2(18.0 * sin(cycle + 1.0), 3.0 * wave)
 	foam.position = ORIGINS.foam + Vector2(6.0 * wave, 15.0 * wave)
 	var rise := (1.0 - wave) * 0.5
 	for entry in rock_foams:

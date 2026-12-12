@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://dd51jmeu0l6pl"]
+
+[ext_resource type="Script" uid="uid://ci8hkirchf0bo" path="res://Scripts/menu_adaptive_board.gd" id="1_board"]
+[ext_resource type="Theme" path="res://Assets/UI/menu_wood_theme.tres" id="2_theme"]
+
+[node name="AdaptiveBoardPreview" type="Control" unique_id=1459859332]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Background" type="ColorRect" parent="." unique_id=2126440804]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.44, 0.72, 0.76, 1)
+
+[node name="Rows" type="VBoxContainer" parent="." unique_id=2136964780]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -270.0
+offset_right = 290.0
+offset_bottom = 270.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="Short" type="PanelContainer" parent="Rows" unique_id=1087690655]
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("1_board")
+
+[node name="Text" type="Label" parent="Rows/Short" unique_id=830553537]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.23, 0.105, 0.055, 1)
+text = "menu_back"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Wide" type="PanelContainer" parent="Rows" unique_id=1925064872]
+custom_minimum_size = Vector2(570, 84)
+layout_mode = 2
+script = ExtResource("1_board")
+
+[node name="Text" type="Label" parent="Rows/Wide" unique_id=151974965]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.23, 0.105, 0.055, 1)
+text = "menu_new_game"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tall" type="PanelContainer" parent="Rows" unique_id=2140555076]
+custom_minimum_size = Vector2(570, 0)
+layout_mode = 2
+script = ExtResource("1_board")
+
+[node name="Text" type="Label" parent="Rows/Tall" unique_id=235569353]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.23, 0.105, 0.055, 1)
+theme_override_font_sizes/font_size = 32
+text = "tutorial_controls"
+horizontal_alignment = 1
+vertical_alignment = 1

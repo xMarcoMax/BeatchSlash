@@ -1,0 +1,7 @@
+{
+  "source": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/menu_board_adaptive.xcf",
+  "directory": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Assets/UI",
+  "groups": [
+    {"name": "menu_board_wood", "include": ["adaptive_repair_left", "adaptive_repair_right", "menu_board_wood", "menu_board_base"], "box": [35, 517, 1219, 737]}
+  ]
+}

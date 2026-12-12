@@ -1,11 +1,12 @@
-[gd_scene load_steps=5 format=3 uid="uid://bi3ujrsgqsinc"]
+[gd_scene format=3 uid="uid://bi3ujrsgqsinc"]
 
 [ext_resource type="Script" uid="uid://6pr5uivui05e" path="res://Scripts/options.gd" id="1_4tmxy"]
-[ext_resource type="Script" path="res://Scripts/menu_hanging_boards.gd" id="2_hanging"]
-[ext_resource type="Script" path="res://Scripts/menu_wood_row.gd" id="3_row"]
-[ext_resource type="Theme" path="res://Assets/UI/menu_wood_theme.tres" id="4_wood"]
+[ext_resource type="Script" uid="uid://bjjrs6l80onnt" path="res://Scripts/menu_hanging_boards.gd" id="2_hanging"]
+[ext_resource type="Script" uid="uid://bj76g57y0w0xq" path="res://Scripts/menu_title.gd" id="2_kftxf"]
+[ext_resource type="Script" uid="uid://cghwyup16ao6g" path="res://Scripts/menu_wood_row.gd" id="3_row"]
+[ext_resource type="Theme" uid="uid://dpwkfva07kpp" path="res://Assets/UI/menu_wood_theme.tres" id="4_wood"]
 
-[node name="Options" type="Control"]
+[node name="Options" type="Control" unique_id=57593228]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,23 +15,25 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_4tmxy")
 
-[node name="Title" type="Label" parent="."]
-theme_type_variation = "TitleLabel"
+[node name="Title" type="Label" parent="." unique_id=930917582]
 layout_mode = 1
-anchors_preset = 5
+anchors_preset = -1
 anchor_left = 0.26
 anchor_right = 0.26
 offset_left = -250.0
-offset_right = 250.0
 offset_top = 28.0
+offset_right = 250.0
 offset_bottom = 128.0
 grow_horizontal = 2
+theme_type_variation = &"TitleLabel"
 text = "menu_options"
 horizontal_alignment = 1
+script = ExtResource("2_kftxf")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1876776365]
+texture_repeat = 2
 layout_mode = 1
-anchors_preset = 8
+anchors_preset = -1
 anchor_left = 0.26
 anchor_top = 0.5
 anchor_right = 0.26
@@ -41,26 +44,25 @@ offset_right = 250.0
 offset_bottom = 167.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 9
 theme = ExtResource("4_wood")
-texture_repeat = 2
+theme_override_constants/separation = 9
 script = ExtResource("2_hanging")
 
-[node name="VolumeOptions" type="HBoxContainer" parent="VBoxContainer"]
+[node name="VolumeOptions" type="HBoxContainer" parent="VBoxContainer" unique_id=1434033605]
 custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 theme_override_constants/separation = 8
 script = ExtResource("3_row")
 
-[node name="LeftPadding" type="Control" parent="VBoxContainer/VolumeOptions"]
+[node name="LeftPadding" type="Control" parent="VBoxContainer/VolumeOptions" unique_id=1727456093]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Volume" type="Label" parent="VBoxContainer/VolumeOptions"]
-theme_type_variation = "BodyLabel"
+[node name="Volume" type="Label" parent="VBoxContainer/VolumeOptions" unique_id=38281575]
 layout_mode = 2
 size_flags_vertical = 1
+theme_type_variation = &"BodyLabel"
 theme_override_colors/font_color = Color(0.23, 0.105, 0.055, 1)
 theme_override_colors/font_shadow_color = Color(1, 0.72, 0.33, 0.8)
 theme_override_constants/shadow_offset_x = 1
@@ -68,21 +70,21 @@ theme_override_constants/shadow_offset_y = 1
 text = "Volume"
 vertical_alignment = 1
 
-[node name="HSlider" type="HSlider" parent="VBoxContainer/VolumeOptions"]
+[node name="HSlider" type="HSlider" parent="VBoxContainer/VolumeOptions" unique_id=715275136]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 max_value = 1.0
 step = 0.01
 
-[node name="MuteOption" type="VBoxContainer" parent="VBoxContainer/VolumeOptions"]
+[node name="MuteOption" type="VBoxContainer" parent="VBoxContainer/VolumeOptions" unique_id=591355144]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 0
 
-[node name="Mute" type="Label" parent="VBoxContainer/VolumeOptions/MuteOption"]
-theme_type_variation = "BodyLabel"
+[node name="Mute" type="Label" parent="VBoxContainer/VolumeOptions/MuteOption" unique_id=1392076654]
 layout_mode = 2
+theme_type_variation = &"BodyLabel"
 theme_override_colors/font_color = Color(0.23, 0.105, 0.055, 1)
 theme_override_colors/font_shadow_color = Color(1, 0.72, 0.33, 0.8)
 theme_override_constants/shadow_offset_x = 1
@@ -90,36 +92,36 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 16
 text = "settings_mute"
 
-[node name="MuteVolume" type="CheckBox" parent="VBoxContainer/VolumeOptions/MuteOption"]
+[node name="MuteVolume" type="CheckBox" parent="VBoxContainer/VolumeOptions/MuteOption" unique_id=1229726249]
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="RightPadding" type="Control" parent="VBoxContainer/VolumeOptions"]
+[node name="RightPadding" type="Control" parent="VBoxContainer/VolumeOptions" unique_id=2025951707]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Resolution" type="Button" parent="VBoxContainer"]
+[node name="Resolution" type="Button" parent="VBoxContainer" unique_id=527778434]
 layout_mode = 2
 size_flags_vertical = 3
 disabled = true
 text = "settings_resolutions"
 
-[node name="LanguageOptions" type="HBoxContainer" parent="VBoxContainer"]
+[node name="LanguageOptions" type="HBoxContainer" parent="VBoxContainer" unique_id=35181425]
 custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 theme_override_constants/separation = 8
 script = ExtResource("3_row")
 
-[node name="LeftPadding" type="Control" parent="VBoxContainer/LanguageOptions"]
+[node name="LeftPadding" type="Control" parent="VBoxContainer/LanguageOptions" unique_id=1064391801]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Language" type="Label" parent="VBoxContainer/LanguageOptions"]
-theme_type_variation = "BodyLabel"
+[node name="Language" type="Label" parent="VBoxContainer/LanguageOptions" unique_id=1305048137]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"BodyLabel"
 theme_override_colors/font_color = Color(0.23, 0.105, 0.055, 1)
 theme_override_colors/font_shadow_color = Color(1, 0.72, 0.33, 0.8)
 theme_override_constants/shadow_offset_x = 1
@@ -127,18 +129,18 @@ theme_override_constants/shadow_offset_y = 1
 text = "settings_language"
 vertical_alignment = 1
 
-[node name="LanguageSelect" type="OptionButton" parent="VBoxContainer/LanguageOptions"]
+[node name="LanguageSelect" type="OptionButton" parent="VBoxContainer/LanguageOptions" unique_id=1610523692]
 custom_minimum_size = Vector2(155, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
 
-[node name="RightPadding" type="Control" parent="VBoxContainer/LanguageOptions"]
+[node name="RightPadding" type="Control" parent="VBoxContainer/LanguageOptions" unique_id=1352182326]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Back" type="Button" parent="VBoxContainer"]
+[node name="Back" type="Button" parent="VBoxContainer" unique_id=238670684]
 layout_mode = 2
 size_flags_vertical = 3
 text = "menu_back"

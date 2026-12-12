@@ -1,0 +1,9 @@
+{
+  "source": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/menu_board.xcf",
+  "output": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/menu_board_adaptive.xcf",
+  "hide": ["menu_board_nails"],
+  "patches": [
+    {"name": "adaptive_repair_left", "ellipse": [77, 575, 110, 110], "shift": [-300, 0], "feather": 9},
+    {"name": "adaptive_repair_right", "ellipse": [1063, 575, 110, 110], "shift": [300, 0], "feather": 9}
+  ]
+}

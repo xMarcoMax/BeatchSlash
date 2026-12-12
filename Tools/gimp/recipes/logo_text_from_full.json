@@ -1,0 +1,7 @@
+{
+  "source": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/beatch_slash_logo.xcf",
+  "directory": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Assets/Images",
+  "groups": [
+    {"name": "beatch-slash-logo-text-only", "include": ["text"]}
+  ]
+}

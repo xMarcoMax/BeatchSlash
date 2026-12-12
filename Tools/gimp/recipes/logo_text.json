@@ -1,7 +1,7 @@
 {
   "xcf": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/beatch_slash_logo_text.xcf",
   "reference_layer": "reference",
-  "export_png": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Assets/Images/beatch-slash-logo-text-only.png",
+  "export_png": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/logo_text_source.png",
   "font": "Luckiest Guy Regular",
   "glyph_size": 400,
   "analysis": {"dark_max": 110, "alpha_min": 128, "min_area": 300},

@@ -7,7 +7,7 @@
   "parts": ["old_text", "sun", "palm_left", "palm_right", "leaves", "splash", "wave_left", "wave_right", "sand", "rays", "hibiscus", "shell", "starfish"],
   "outline_px": 10,
   "outline_max_px": 12,
-  "replace": {"part": "old_text", "name": "text", "image": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Assets/Images/beatch-slash-logo-text-only.png", "fit_step": 6, "angle_step": 5},
+  "replace": {"part": "old_text", "name": "text", "image": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/logo_text_source.png", "fit_step": 6, "angle_step": 5},
   "front": ["hibiscus", "shell", "starfish"],
   "rules": [
     {"layer": "old_text", "seeds": [[435, 364], [633, 355], [818, 367], [981, 311], [1108, 330], [1333, 329], [473, 650], [651, 646], [852, 640], [1042, 606], [1242, 592], [1428, 530], [1378, 710], [789, 508], [953, 502]]},

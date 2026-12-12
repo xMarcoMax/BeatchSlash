@@ -4,6 +4,9 @@ const BEACH = preload("res://Scripts/menu_beach.gd")
 const OPTIONS = preload("res://Scenes/options.tscn")
 const TUTORIAL = preload("res://Scenes/tutorial.tscn")
 const TRAVEL_TIME := 1.25
+const LOGO := preload("res://Assets/Images/beatch-slash-logo.png")
+
+var menu_logo: TextureRect
 
 var beach: Node2D
 var pages: Dictionary = {}
@@ -26,8 +29,30 @@ func _ready():
 		add_child(page)
 		page.back_requested.connect(_show_menu)
 		pages[entry[0]] = page
+		_add_logo(page, 0.75 if entry[0] == "options" else 0.25, 0.27 if entry[0] == "options" else 0.28, Vector2(460, 230))
+	$Title.hide()
+	menu_logo = _add_logo(self, 0.5, 0.0, Vector2(300, 150))
 	view = _destination("menu")
 	beach.position = -view
+
+
+func _add_logo(parent: Control, anchor_x: float, anchor_y: float, logo_size: Vector2) -> TextureRect:
+	var logo := TextureRect.new()
+	logo.texture = LOGO
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(logo)
+	logo.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	logo.anchor_left = anchor_x
+	logo.anchor_right = anchor_x
+	logo.anchor_top = anchor_y
+	logo.anchor_bottom = anchor_y
+	logo.offset_left = -logo_size.x * 0.5
+	logo.offset_right = logo_size.x * 0.5
+	logo.offset_top = 0.0 if anchor_y == 0.0 else -logo_size.y * 0.5
+	logo.offset_bottom = logo.offset_top + logo_size.y
+	return logo
 
 
 func _destination(page: String) -> Vector2:
@@ -42,7 +67,7 @@ func _open_page(page: String) -> void:
 	if travelling:
 		return
 	if current_page == "menu":
-		$Title.hide()
+		menu_logo.hide()
 		$MotionPreview.hide()
 	else:
 		pages[current_page].hide()
@@ -71,7 +96,7 @@ func _process(delta: float) -> void:
 	if t >= 1.0:
 		travelling = false
 		if current_page == "menu":
-			$Title.show()
+			menu_logo.show()
 			$MotionPreview.show()
 		else:
 			pages[current_page].show()

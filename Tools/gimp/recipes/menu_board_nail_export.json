@@ -1,0 +1,7 @@
+{
+  "source": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Tools/gimp/menu_board.xcf",
+  "directory": "C:/Users/stefa/Documents/Progetti/GodotProjects/beatch-slash!/Assets/UI",
+  "groups": [
+    {"name": "menu_board_nail", "include": ["menu_board_nails"], "box": [88, 580, 180, 680]}
+  ]
+}

@@ -2,7 +2,7 @@
 
 ## Stato
 
-Lo sfondo della spiaggia è animato, con spostamenti di inquadratura tra menu principale, Opzioni e Tutorial. Il menu principale, Opzioni e Tutorial hanno tavole animate e interattive; pausa, game over e vittoria hanno tavole statiche coordinate. I titoli sono coordinati al logo completo, presente nel menu principale e negli spazi liberi delle due schermate. La tavola rettangolare adattabile è approvata. Le nuove disposizioni e animazioni sono da valutare.
+Lo sfondo della spiaggia è animato, con spostamenti di inquadratura tra menu principale, Opzioni e Tutorial. Il menu principale, Opzioni e Tutorial hanno tavole animate e interattive; pausa, game over e vittoria hanno tavole statiche coordinate. I titoli sono coordinati al logo completo, presente nel menu principale e negli spazi liberi delle due schermate. La tavola rettangolare adattabile e i colori delle scritte e delle tavole per pulsanti e testo informativo sono approvati. Le nuove disposizioni e animazioni sono da valutare.
 
 ## Lavori da fare
 

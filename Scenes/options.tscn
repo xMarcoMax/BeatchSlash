@@ -4,7 +4,8 @@
 [ext_resource type="Script" path="res://Scripts/menu_page_motion.gd" id="2_hanging"]
 [ext_resource type="Script" uid="uid://bj76g57y0w0xq" path="res://Scripts/menu_title.gd" id="2_kftxf"]
 [ext_resource type="Script" uid="uid://cghwyup16ao6g" path="res://Scripts/menu_wood_row.gd" id="3_row"]
-[ext_resource type="Theme" uid="uid://dpwkfva07kpp" path="res://Assets/UI/menu_wood_theme.tres" id="4_wood"]
+[ext_resource type="Theme" path="res://Assets/UI/menu_wood_theme.tres" id="4_wood"]
+[ext_resource type="Script" path="res://Scripts/menu_engraved_button.gd" id="5_engraved"]
 
 [node name="Options" type="Control" unique_id=57593228]
 layout_mode = 3
@@ -106,6 +107,7 @@ layout_mode = 2
 size_flags_vertical = 3
 disabled = true
 text = "settings_resolutions"
+script = ExtResource("5_engraved")
 
 [node name="LanguageOptions" type="HBoxContainer" parent="VBoxContainer" unique_id=35181425]
 custom_minimum_size = Vector2(0, 70)
@@ -144,6 +146,7 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_vertical = 3
 text = "menu_back"
+script = ExtResource("5_engraved")
 
 [connection signal="value_changed" from="VBoxContainer/VolumeOptions/HSlider" to="." method="_on_h_slider_value_changed"]
 [connection signal="toggled" from="VBoxContainer/VolumeOptions/MuteOption/MuteVolume" to="." method="_on_mute_volume_toggled"]

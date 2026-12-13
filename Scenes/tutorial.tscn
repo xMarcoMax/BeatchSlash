@@ -2,13 +2,10 @@
 
 [ext_resource type="Script" uid="uid://b0ky8u02igoj2" path="res://Scripts/tutorial.gd" id="1_feyax"]
 [ext_resource type="Script" path="res://Scripts/menu_page_motion.gd" id="2_hanging"]
-[ext_resource type="Theme" uid="uid://dpwkfva07kpp" path="res://Assets/UI/menu_wood_theme.tres" id="3_wood"]
-[ext_resource type="Texture2D" uid="uid://mum2npvrrmd6" path="res://Assets/UI/ability_beam.png" id="4_board"]
+[ext_resource type="Theme" path="res://Assets/UI/menu_wood_theme.tres" id="3_wood"]
+[ext_resource type="Script" path="res://Scripts/menu_adaptive_board.gd" id="4_board"]
 [ext_resource type="Script" uid="uid://bj76g57y0w0xq" path="res://Scripts/menu_title.gd" id="5_p8jf4"]
-
-[sub_resource type="StyleBoxTexture" id="Board"]
-texture = ExtResource("4_board")
-region_rect = Rect2(35, 517, 1184, 220)
+[ext_resource type="Script" path="res://Scripts/menu_engraved_button.gd" id="6_engraved"]
 
 [node name="Tutorial" type="Control" unique_id=1711734291]
 layout_mode = 3
@@ -37,33 +34,27 @@ theme = ExtResource("3_wood")
 theme_override_constants/separation = 20
 script = ExtResource("2_hanging")
 
-[node name="Label" type="Label" parent="VBoxContainer" unique_id=881076778]
-custom_minimum_size = Vector2(0, 110)
+[node name="Board" type="PanelContainer" parent="VBoxContainer"]
 layout_mode = 2
+script = ExtResource("4_board")
+
+[node name="Label" type="Label" parent="VBoxContainer/Board" unique_id=881076778]
+layout_mode = 2
+mouse_filter = 2
 theme_type_variation = &"BodyLabel"
-theme_override_colors/font_color = Color(0.23, 0.105, 0.055, 1)
-theme_override_colors/font_shadow_color = Color(1, 0.72, 0.33, 0.8)
+theme_override_colors/font_color = Color(0.961, 0.651, 0.173, 1)
+theme_override_colors/font_shadow_color = Color(0.55, 0.28, 0.055, 1)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 text = "tutorial_controls"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Board" type="Panel" parent="VBoxContainer/Label" unique_id=2131213462]
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("Board")
-
 [node name="Back" type="Button" parent="VBoxContainer" unique_id=94195649]
 custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 text = "menu_back"
+script = ExtResource("6_engraved")
 
 [node name="Title" type="Label" parent="." unique_id=367023426]
 layout_mode = 1

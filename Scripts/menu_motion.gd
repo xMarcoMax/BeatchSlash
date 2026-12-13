@@ -8,6 +8,7 @@ signal selected(index: int)
 const BOARD := preload("res://Assets/UI/menu_animated_board.png")
 const KNOT := preload("res://Assets/UI/menu_rope_knot.png")
 const WOOD_THEME := preload("res://Assets/UI/menu_wood_theme.tres")
+const ENGRAVED_BUTTON := preload("res://Scripts/menu_engraved_button.gd")
 const BOARD_REGION := Rect2(35, 517, 1184, 220)
 const REFERENCE_BOARD_WIDTH := 406.0
 const MENU_BOARD_WIDTH := 520.0
@@ -34,7 +35,7 @@ func _ready() -> void:
 		var pivot := Node2D.new()
 		add_child(pivot)
 		pivots.append(pivot)
-		var button := Button.new()
+		var button := ENGRAVED_BUTTON.new()
 		button.theme = WOOD_THEME
 		button.text = labels[i]
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

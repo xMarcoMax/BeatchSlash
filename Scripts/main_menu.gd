@@ -16,6 +16,7 @@ var travel_from := Vector2.ZERO
 var travel_to := Vector2.ZERO
 var travel_elapsed := 0.0
 var travelling := false
+var keyboard_navigation := false
 
 func _ready():
 	if !MusicManager.is_music_playing():
@@ -34,7 +35,31 @@ func _ready():
 	menu_logo = _add_logo(self, 0.5, 0.0, Vector2(390, 195))
 	view = _destination("menu")
 	beach.position = -view
-	$MotionPreview.buttons[0].grab_focus()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or (event is InputEventMouseMotion and event.relative != Vector2.ZERO):
+		if keyboard_navigation:
+			keyboard_navigation = false
+			var focused := get_viewport().gui_get_focus_owner()
+			if focused:
+				focused.release_focus()
+	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		for action in ["ui_up", "ui_down", "ui_left", "ui_right", "ui_focus_next", "ui_focus_prev", "ui_accept"]:
+			if event.is_action_pressed(action):
+				keyboard_navigation = true
+				if not travelling and get_viewport().gui_get_focus_owner() == null:
+					_focus_current_page()
+					get_viewport().set_input_as_handled()
+				break
+
+
+func _focus_current_page() -> void:
+	if current_page == "menu":
+		$MotionPreview.buttons[0].grab_focus()
+	else:
+		var first_control: Control = pages[current_page].get_node("VBoxContainer/VolumeOptions/HSlider" if current_page == "options" else "VBoxContainer/Back")
+		first_control.grab_focus()
 
 
 func _add_logo(parent: Control, anchor_x: float, anchor_y: float, logo_size: Vector2) -> TextureRect:
@@ -99,11 +124,10 @@ func _process(delta: float) -> void:
 		if current_page == "menu":
 			menu_logo.show()
 			$MotionPreview.show()
-			$MotionPreview.buttons[0].grab_focus()
 		else:
 			pages[current_page].show()
-			var first_control: Control = pages[current_page].get_node("VBoxContainer/VolumeOptions/HSlider" if current_page == "options" else "VBoxContainer/Back")
-			first_control.grab_focus()
+		if keyboard_navigation:
+			_focus_current_page()
 
 func _on_exit_pressed():
 	get_tree().quit()

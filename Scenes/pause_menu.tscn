@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://Scripts/menu_hanging_boards.gd" id="hanging"]
 [ext_resource type="Theme" path="res://Assets/UI/menu_wood_theme.tres" id="wood"]
 [ext_resource type="Script" path="res://Scripts/menu_title.gd" id="title"]
+[ext_resource type="Script" path="res://Scripts/menu_engraved_button.gd" id="engraved"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8fo1c"]
 bg_color = Color(0.16, 0.16, 0.16, 0.905882)
@@ -54,19 +55,25 @@ theme_override_constants/separation = 10
 script = ExtResource("hanging")
 
 [node name="Resume" type="Button" parent="VBoxContainer"]
+mouse_default_cursor_shape = 2
 layout_mode = 2
 size_flags_vertical = 3
 text = "menu_resume"
+script = ExtResource("engraved")
 
 [node name="Restart" type="Button" parent="VBoxContainer"]
+mouse_default_cursor_shape = 2
 layout_mode = 2
 size_flags_vertical = 3
 text = "menu_restart"
+script = ExtResource("engraved")
 
 [node name="BackMenu" type="Button" parent="VBoxContainer"]
+mouse_default_cursor_shape = 2
 layout_mode = 2
 size_flags_vertical = 3
 text = "menu_return"
+script = ExtResource("engraved")
 
 [connection signal="pressed" from="VBoxContainer/Resume" to="." method="_on_resume_pressed"]
 [connection signal="pressed" from="VBoxContainer/Restart" to="." method="_on_restart_pressed"]

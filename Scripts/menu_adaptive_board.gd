@@ -1,6 +1,6 @@
 extends PanelContainer
 
-const WOOD := preload("res://Assets/UI/menu_board_wood.png")
+const WOOD := preload("res://Assets/UI/menu_text_board_wood.png")
 const NAIL := preload("res://Assets/UI/menu_board_nail.png")
 const BOARD_SHADER := preload("res://Assets/Shaders/menu_adaptive_board.gdshader")
 const ART_SCALE := 0.38

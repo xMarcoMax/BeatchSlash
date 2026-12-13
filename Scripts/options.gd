@@ -6,6 +6,9 @@ signal back_requested
 @onready var language_select: OptionButton = $VBoxContainer/LanguageOptions/LanguageSelect
 
 func _ready():
+	$VBoxContainer/Back.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	$VBoxContainer/LanguageOptions/LanguageSelect.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	$VBoxContainer/VolumeOptions/MuteOption/MuteVolume.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	main_volume.value = db_to_linear(AudioServer.get_bus_volume_db(0))
 	language_select.add_item("settings_auto_language")
 	language_select.add_item("settings_italian")

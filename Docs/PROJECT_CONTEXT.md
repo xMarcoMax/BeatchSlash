@@ -383,6 +383,7 @@ Sviluppi in corso, in test o in attesa di valutazione e approvazione.
 
 Sviluppi decisi, da avviare. La priorità è la musica.
 
+- **Prossima implementazione dei menu:** prima realizzare pausa, game over e vittoria con gli stessi asset e lo stesso stile dei menu principale, Opzioni e Tutorial, senza animazioni e mantenendo comandi e contenuti; solo dopo animare tavole, corde e chiodi di Opzioni e Tutorial replicando esattamente il movimento approvato del menu principale.
 - **Sguardo del ragazzo durante il riposo:** valutare la modifica dell'animazione in cui, da fermo, si guarda intorno: aprire gli occhi mentre si guarda intorno, poi richiuderli tornando a rilassarsi. Non riguarda la reazione agli attacchi.
 - **Musica delle ondate (priorità):** canzoni progettate da zero con l'utente, senza vincoli musicali derivati dai jingle. Il brief e il comportamento desiderato sono in `Docs/PIANO_MUSICA.md`.
 - **Restyling estetico delle altre schermate:** stile del negozio; Opzioni con volumi separati per musica ed effetti.

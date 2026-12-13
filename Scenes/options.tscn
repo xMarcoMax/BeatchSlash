@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bi3ujrsgqsinc"]
 
 [ext_resource type="Script" uid="uid://6pr5uivui05e" path="res://Scripts/options.gd" id="1_4tmxy"]
-[ext_resource type="Script" uid="uid://bjjrs6l80onnt" path="res://Scripts/menu_hanging_boards.gd" id="2_hanging"]
+[ext_resource type="Script" path="res://Scripts/menu_page_motion.gd" id="2_hanging"]
 [ext_resource type="Script" uid="uid://bj76g57y0w0xq" path="res://Scripts/menu_title.gd" id="2_kftxf"]
 [ext_resource type="Script" uid="uid://cghwyup16ao6g" path="res://Scripts/menu_wood_row.gd" id="3_row"]
 [ext_resource type="Theme" uid="uid://dpwkfva07kpp" path="res://Assets/UI/menu_wood_theme.tres" id="4_wood"]

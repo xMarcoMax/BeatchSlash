@@ -31,9 +31,10 @@ func _ready():
 		pages[entry[0]] = page
 		_add_logo(page, 0.75 if entry[0] == "options" else 0.25, 0.27 if entry[0] == "options" else 0.28, Vector2(460, 230))
 	$Title.hide()
-	menu_logo = _add_logo(self, 0.5, 0.0, Vector2(300, 150))
+	menu_logo = _add_logo(self, 0.5, 0.0, Vector2(390, 195))
 	view = _destination("menu")
 	beach.position = -view
+	$MotionPreview.buttons[0].grab_focus()
 
 
 func _add_logo(parent: Control, anchor_x: float, anchor_y: float, logo_size: Vector2) -> TextureRect:
@@ -98,8 +99,11 @@ func _process(delta: float) -> void:
 		if current_page == "menu":
 			menu_logo.show()
 			$MotionPreview.show()
+			$MotionPreview.buttons[0].grab_focus()
 		else:
 			pages[current_page].show()
+			var first_control: Control = pages[current_page].get_node("VBoxContainer/VolumeOptions/HSlider" if current_page == "options" else "VBoxContainer/Back")
+			first_control.grab_focus()
 
 func _on_exit_pressed():
 	get_tree().quit()

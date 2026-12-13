@@ -1,20 +1,104 @@
 {
-  "canvas": [1800, 360],
-  "font": "Luckiest Guy Regular",
-  "font_size": 240,
-  "origin": [40, 35],
-  "outline": {"dark": "#2d0600", "light": "#f6f2e9", "grow": 15, "light_grow": 7, "shift": [3, 5]},
-  "yellow": {"top": "#fdd726", "middle": "#fdbd15", "lower": "#fd9e02", "bottom": "#fd8c01", "rim": "#fff3a6"},
-  "red": {"top": "#fc6444", "middle": "#fd4836", "lower": "#fb3832", "bottom": "#ec1a2c", "rim": "#ffb3ad"},
-  "split": 0.43,
-  "blend": 0.035,
-  "rim_shift": [4, 5],
-  "rim_opacity": 75.0,
-  "highlight": {"color": "#ffffff", "width_fraction": 0.24, "height_fraction": 0.065, "x_fraction": 0.28, "y_fraction": 0.16, "indexes": [0]},
-  "titles": [
-    {"left": "OPZI", "right": "ONI", "xcf": "Tools/gimp/menu_title_options_it.xcf", "png": "Assets/UI/menu_title_options_it.png"},
-    {"left": "OPTI", "right": "ONS", "xcf": "Tools/gimp/menu_title_options_en.xcf", "png": "Assets/UI/menu_title_options_en.png"},
-    {"left": "TUTO", "right": "RIAL", "xcf": "Tools/gimp/menu_title_tutorial.xcf", "png": "Assets/UI/menu_title_tutorial.png"}
-  ],
-  "padding": 5
+    "canvas":  [
+                   1800,
+                   360
+               ],
+    "font":  "Luckiest Guy Regular",
+    "font_size":  240,
+    "origin":  [
+                   40,
+                   35
+               ],
+    "outline":  {
+                    "dark":  "#2d0600",
+                    "light":  "#f6f2e9",
+                    "grow":  15,
+                    "light_grow":  7,
+                    "shift":  [
+                                  3,
+                                  5
+                              ]
+                },
+    "yellow":  {
+                   "top":  "#fdd726",
+                   "middle":  "#fdbd15",
+                   "lower":  "#fd9e02",
+                   "bottom":  "#fd8c01",
+                   "rim":  "#fff3a6"
+               },
+    "red":  {
+                "top":  "#fc6444",
+                "middle":  "#fd4836",
+                "lower":  "#fb3832",
+                "bottom":  "#ec1a2c",
+                "rim":  "#ffb3ad"
+            },
+    "split":  0.43,
+    "blend":  0.035,
+    "rim_shift":  [
+                      4,
+                      5
+                  ],
+    "rim_opacity":  75.0,
+    "highlight":  {
+                      "color":  "#ffffff",
+                      "width_fraction":  0.24,
+                      "height_fraction":  0.065,
+                      "x_fraction":  0.28,
+                      "y_fraction":  0.16,
+                      "indexes":  [
+                                      0
+                                  ]
+                  },
+    "titles":  [
+                   {
+                       "left":  "OPZI",
+                       "right":  "ONI",
+                       "xcf":  "Tools/gimp/menu_title_options_it.xcf",
+                       "png":  "Assets/UI/menu_title_options_it.png"
+                   },
+                   {
+                       "left":  "OPTI",
+                       "right":  "ONS",
+                       "xcf":  "Tools/gimp/menu_title_options_en.xcf",
+                       "png":  "Assets/UI/menu_title_options_en.png"
+                   },
+                   {
+                       "left":  "TUTO",
+                       "right":  "RIAL",
+                       "xcf":  "Tools/gimp/menu_title_tutorial.xcf",
+                       "png":  "Assets/UI/menu_title_tutorial.png"
+                   },
+                   {
+                       "left":  "PA",
+                       "right":  "USA",
+                       "xcf":  "Tools/gimp/menu_title_pause_it.xcf",
+                       "png":  "Assets/UI/menu_title_pause_it.png"
+                   },
+                   {
+                       "left":  "PA",
+                       "right":  "USED",
+                       "xcf":  "Tools/gimp/menu_title_pause_en.xcf",
+                       "png":  "Assets/UI/menu_title_pause_en.png"
+                   },
+                   {
+                       "left":  "GAME",
+                       "right":  " OVER!",
+                       "xcf":  "Tools/gimp/menu_title_game_over.xcf",
+                       "png":  "Assets/UI/menu_title_game_over.png"
+                   },
+                   {
+                       "left":  "VIT",
+                       "right":  "TORIA!",
+                       "xcf":  "Tools/gimp/menu_title_victory_it.xcf",
+                       "png":  "Assets/UI/menu_title_victory_it.png"
+                   },
+                   {
+                       "left":  "VIC",
+                       "right":  "TORY!",
+                       "xcf":  "Tools/gimp/menu_title_victory_en.xcf",
+                       "png":  "Assets/UI/menu_title_victory_en.png"
+                   }
+               ],
+    "padding":  5
 }

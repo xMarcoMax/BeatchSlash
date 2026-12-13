@@ -25,7 +25,10 @@ func _notification(what: int) -> void:
 
 func _update_artwork() -> void:
 	var path := "res://Assets/UI/menu_title_tutorial.png"
-	if text == "menu_options":
-		var language := "it" if TranslationServer.get_locale().begins_with("it") else "en"
-		path = "res://Assets/UI/menu_title_options_%s.png" % language
+	var language := "it" if TranslationServer.get_locale().begins_with("it") else "en"
+	match text:
+		"menu_options": path = "res://Assets/UI/menu_title_options_%s.png" % language
+		"menu_pause": path = "res://Assets/UI/menu_title_pause_%s.png" % language
+		"menu_victory": path = "res://Assets/UI/menu_title_victory_%s.png" % language
+		"Game Over!": path = "res://Assets/UI/menu_title_game_over.png"
 	artwork.texture = load(path)

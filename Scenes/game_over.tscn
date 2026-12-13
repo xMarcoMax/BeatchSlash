@@ -1,12 +1,15 @@
-[gd_scene load_steps=5 format=3 uid="uid://bvn7wqfspf5nw"]
+[gd_scene load_steps=6 format=3 uid="uid://bvn7wqfspf5nw"]
 
 [ext_resource type="Script" uid="uid://dnh3jd50rkbf6" path="res://Scripts/game_over.gd" id="1_8fo1c"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/starfish.png" id="2_starfish"]
 
+[ext_resource type="Script" path="res://Scripts/menu_hanging_boards.gd" id="hanging"]
+[ext_resource type="Theme" path="res://Assets/UI/menu_wood_theme.tres" id="wood"]
+[ext_resource type="Script" path="res://Scripts/menu_title.gd" id="title"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8fo1c"]
 bg_color = Color(0.16, 0.16, 0.16, 0.905882)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ojehl"]
 
 [node name="GameOver" type="CanvasLayer"]
 process_mode = 3
@@ -32,6 +35,7 @@ offset_bottom = 133.504
 grow_horizontal = 2
 text = "Game Over!"
 horizontal_alignment = 1
+script = ExtResource("title")
 
 [node name="Score" type="HBoxContainer" parent="."]
 anchors_preset = 10
@@ -65,30 +69,30 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -206.0
-offset_top = -118.0
-offset_right = 206.0
-offset_bottom = 220.0
+offset_left = -250.0
+offset_top = -88.0
+offset_right = 250.0
+offset_bottom = 160.0
 grow_horizontal = 2
 grow_vertical = 2
+texture_repeat = 2
+theme = ExtResource("wood")
 theme_override_constants/separation = 10
+script = ExtResource("hanging")
 
 [node name="Restart" type="Button" parent="VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/focus = SubResource("StyleBoxEmpty_ojehl")
 text = "menu_restart"
 
 [node name="BackMenu" type="Button" parent="VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/focus = SubResource("StyleBoxEmpty_ojehl")
 text = "menu_return"
 
 [node name="Exit" type="Button" parent="VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/focus = SubResource("StyleBoxEmpty_ojehl")
 text = "menu_quit"
 
 [connection signal="pressed" from="VBoxContainer/Restart" to="." method="_on_restart_pressed"]

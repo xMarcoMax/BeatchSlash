@@ -10,8 +10,10 @@ const KNOT := preload("res://Assets/UI/menu_rope_knot.png")
 const WOOD_THEME := preload("res://Assets/UI/menu_wood_theme.tres")
 const BOARD_REGION := Rect2(35, 517, 1184, 220)
 const REFERENCE_BOARD_WIDTH := 406.0
-const MENU_BOARD_WIDTH := 458.0
-const BUTTON_SIZE := Vector2(458, 78)
+const MENU_BOARD_WIDTH := 520.0
+const VERTICAL_SCALE := 458.0 / REFERENCE_BOARD_WIDTH
+const MENU_OFFSET_Y := 53.0
+const BUTTON_SIZE := Vector2(520, 78)
 
 var frames: Array = []
 var reference_size := Vector2(800, 800)
@@ -72,7 +74,8 @@ func _frame_blend() -> float:
 
 
 func _point(value: Array) -> Vector2:
-	return (Vector2(value[0], value[1]) - reference_size * 0.5) * (MENU_BOARD_WIDTH / REFERENCE_BOARD_WIDTH) + size * 0.5
+	var point := Vector2(value[0], value[1]) - reference_size * 0.5
+	return point * Vector2(MENU_BOARD_WIDTH / REFERENCE_BOARD_WIDTH, VERTICAL_SCALE) + size * 0.5 + Vector2(0, MENU_OFFSET_Y)
 
 
 func _point_between(value_a: Array, value_b: Array, weight: float) -> Vector2:
@@ -105,7 +108,7 @@ func _draw() -> void:
 	var frame := _frame()
 	var next_frame := _next_frame()
 	var weight := _frame_blend()
-	var scale_factor := MENU_BOARD_WIDTH / REFERENCE_BOARD_WIDTH
+	var scale_factor := VERTICAL_SCALE
 	for i in frame["ropes"].size():
 		var rope: Array = frame["ropes"][i]
 		var next_rope: Array = next_frame["ropes"][i]

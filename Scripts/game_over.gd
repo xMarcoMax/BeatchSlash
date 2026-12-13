@@ -8,6 +8,7 @@ func set_points(value: int) -> void:
 #Victory (placeholder): same panel, victory title
 func set_victory(value: int) -> void:
 	$GameOver.text = "menu_victory"
+	$GameOver._update_artwork()
 	set_points(value)
 
 func _on_restart_pressed():

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bofspd8868uqo"]
 
 [ext_resource type="Script" uid="uid://b0ky8u02igoj2" path="res://Scripts/tutorial.gd" id="1_feyax"]
-[ext_resource type="Script" uid="uid://bjjrs6l80onnt" path="res://Scripts/menu_hanging_boards.gd" id="2_hanging"]
+[ext_resource type="Script" path="res://Scripts/menu_page_motion.gd" id="2_hanging"]
 [ext_resource type="Theme" uid="uid://dpwkfva07kpp" path="res://Assets/UI/menu_wood_theme.tres" id="3_wood"]
 [ext_resource type="Texture2D" uid="uid://mum2npvrrmd6" path="res://Assets/UI/ability_beam.png" id="4_board"]
 [ext_resource type="Script" uid="uid://bj76g57y0w0xq" path="res://Scripts/menu_title.gd" id="5_p8jf4"]

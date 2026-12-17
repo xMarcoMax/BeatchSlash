@@ -5,6 +5,7 @@ key,it,en
 "common_waves","ondate","waves"
 "hud_health","Salute: ","Health: "
 "hud_score","Punteggio %d","Score %d"
+"intro_skip","Salta","Skip"
 "item_advanced_backhand","Lezioni di Rovescio Avanzate","Advanced Backhand Lessons"
 "item_advanced_smash","Corso di Schiacciata Avanzato","Advanced Smash Course"
 "item_all_damage_10","Aumenta del 10% il danno di palla e Racchettone e ne aumenta la spinta","Increases sandball and Beach Paddle damage by 10% and boosts their knockback"

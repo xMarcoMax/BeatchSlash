@@ -56,6 +56,9 @@ func _process(_delta: float):
 		queue_redraw()
 
 func _physics_process(delta: float):
+	if Global.intro_sequence:
+		cancel_aim()
+		return
 	if Global.game_over_sequence:
 		cancel_aim()
 		return
@@ -92,6 +95,8 @@ func slot_number(id: String) -> int:
 
 # Keys 1-4 do the same as a click on the slot
 func _unhandled_input(event: InputEvent):
+	if Global.intro_sequence:
+		return
 	for id in definitions:
 		if event.is_action_pressed("ability_%d" % slot_number(id)):
 			activate(id)
@@ -145,7 +150,7 @@ static func _enough_visible_enemies(enemies: Array) -> bool:
 	return false
 
 func is_ready(id: String) -> bool:
-	if not is_owned(id) or Global.is_in_purchase or Global.game_over_sequence or get_tree().paused or not _pending.is_empty():
+	if not is_owned(id) or Global.is_in_purchase or Global.game_over_sequence or Global.intro_sequence or get_tree().paused or not _pending.is_empty():
 		return false
 	if id == "restore":
 		return _wave_active() and _restore_useful() and Global.currency >= restore_price() \
@@ -162,6 +167,8 @@ func cooldown_progress(id: String) -> float:
 
 # Slot click. A fan ability enters aiming (nothing is spent yet); clicking its slot again, or another slot, or the throw button cancels the aiming.
 func activate(id: String) -> bool:
+	if Global.intro_sequence:
+		return false
 	if aiming != "":
 		var was_same := aiming == id
 		cancel_aim()

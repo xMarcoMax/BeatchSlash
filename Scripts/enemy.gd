@@ -284,7 +284,7 @@ func set_healthbar_color():
 #With `attack_frame` the attack animation jumps to its key gesture (blown kiss...) at every attack: one cycle lasts attack_time.
 #A burst class (`attack_frames`) plays its group from frame 0 and throws one heart at each of those frames (see _on_frame_changed)
 func attack():
-	if (Global.whistle_left > 0.0 and not is_boss()) or Global.game_over_sequence:
+	if (Global.whistle_left > 0.0 and not is_boss()) or Global.game_over_sequence or Global.intro_sequence:
 		return
 	if is_burst():
 		burst_pending = range(enemy_class.attack_frames.size())
@@ -391,6 +391,9 @@ func attacks_from_ring() -> bool:
 
 #Follow the path to the target, going around obstacles and other enemies
 func _physics_process(delta):
+	if Global.intro_sequence:
+		velocity = Vector2.ZERO
+		return
 	var frozen := hp > 0 and Global.whistle_left > 0.0 and not Global.game_over_sequence and not is_boss()
 	attack_cooldown.paused = frozen
 	if Global.game_over_sequence:
@@ -673,7 +676,7 @@ static func _placeholder_frames_from(source: SpriteFrames) -> SpriteFrames:
 #Damage with a white flash, a push away from the hit and a short stun (no push and no stun while she attacks, so she stays on her place and the attack is not cancelled; a boss is never stunned).
 #`push` scales the push of the weapon: 1 = the full HIT_KNOCKBACK, 0 = none (Player.PUSH_BY_LEVEL)
 func take_damage(amount, from_direction = Vector2.ZERO, push := 1.0, source := ""):
-	if hp <= 0:
+	if hp <= 0 or Global.intro_sequence:
 		return
 	var absorbed := mini(int(amount), shield)
 	shield -= absorbed
@@ -726,7 +729,7 @@ func _add_shield_bar():
 
 #Hit zone of the target: melee attacks only (a ring attacker pushed inside keeps her own state)
 func _on_enemy_attacking(attacker):
-	if attacker == self and not Global.game_over_sequence and not attacks_from_ring():
+	if attacker == self and not Global.game_over_sequence and not Global.intro_sequence and not attacks_from_ring():
 		is_attacking = true
 
 func _on_enemy_left_target(enemy):

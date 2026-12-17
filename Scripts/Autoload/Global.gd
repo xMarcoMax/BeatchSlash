@@ -7,6 +7,10 @@ var is_in_purchase
 var purchase_just_closed
 # Scenetta di game over in corso: il gioco è fermo e i personaggi li muove GameOverSequence (lo azzera il livello in _ready)
 var game_over_sequence := false
+# Scenetta introduttiva in corso: il livello è fermo e i personaggi li muove IntroSequence
+var intro_sequence := false
+# La prossima scena livello deve avviare la scenetta introduttiva (solo Nuova partita)
+var play_intro := false
 var whistle_left := 0.0
 
 const LANGUAGE_SETTINGS := "user://language.cfg"

@@ -19,6 +19,12 @@ const WHISTLE_BLOW = preload("res://Assets/Sfx/whistle_blow.wav")
 const SAND_BUCKET_TOSS = preload("res://Assets/Sfx/sand_bucket_toss.wav")
 const TOWEL_SPIN = preload("res://Assets/Sfx/towel_spin.wav")
 const TOWEL_SNAP = preload("res://Assets/Sfx/towel_snap.wav")
+const BOSS_DEFEAT = preload("res://Assets/Sfx/boss_defeat.wav")
+const VICTORY = preload("res://Assets/Sfx/victory.wav")
+# Scenetta introduttiva
+const INTRO_ALERT = preload("res://Assets/Sfx/intro_alert.wav")
+const INTRO_TOSS_UP = preload("res://Assets/Sfx/intro_toss_up.wav")
+const SAND_THROW = preload("res://Assets/Sfx/sand_throw_randomizer.tres")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS

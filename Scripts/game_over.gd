@@ -13,12 +13,12 @@ func set_victory(value: int) -> void:
 
 func _on_restart_pressed():
 	get_tree().paused = false
+	Global.play_intro = false
 	get_tree().change_scene_to_file("res://Scenes/level.tscn")
 
 func _on_back_menu_pressed():
-	get_tree().paused = false
-	MusicManager.load_menu_music()
-	get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
+	MusicManager.stop_music()
+	ScreenFade.change_scene(get_tree(), "res://Scenes/main_menu.tscn")
 
 func _on_exit_pressed():
 	get_tree().paused = false

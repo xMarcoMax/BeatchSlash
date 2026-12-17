@@ -45,7 +45,7 @@ func _init():
 	z_index = EFFECT_Z
 
 func _process(_delta):
-	if Global.game_over_sequence:
+	if Global.game_over_sequence or Global.intro_sequence:
 		queue_free()
 
 func _fly(from: Vector2, to_target: Node2D) -> void:
@@ -58,7 +58,7 @@ func _fly(from: Vector2, to_target: Node2D) -> void:
 
 #Hits and pops; with no living enemy left on the beach (she was the last and fell meanwhile) it just fades on him, harmless
 func _land() -> void:
-	if Global.game_over_sequence:
+	if Global.game_over_sequence or Global.intro_sequence:
 		queue_free()
 		return
 	var pop = create_tween().set_parallel(true)

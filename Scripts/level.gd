@@ -49,6 +49,7 @@ var player_home: Vector2
 #Set essential variables
 func _ready():
 	Global.game_over_sequence = false
+	Global.intro_sequence = false
 	player_home = player.global_position
 	player.play_area = _play_area()
 	hud.add_child(bonus_popup)
@@ -63,6 +64,29 @@ func _ready():
 	set_signals()
 	add_child(pathfinder)
 	pathfinder.build(_world_bounds())
+	if Global.play_intro:
+		Global.play_intro = false
+		_start_intro()
+	else:
+		MusicManager.play_group("wave")
+
+# Scenetta introduttiva: il livello resta fermo finché non arriva gameplay_start (fine scenetta o Salta)
+func _start_intro():
+	Global.intro_sequence = true
+	var intro := IntroSequence.new()
+	add_child(intro)
+	intro.gameplay_start.connect(_begin_gameplay)
+	intro.finished.connect(_on_intro_finished)
+	intro.play(self, player, target, $Camera2D, hud, pathfinder)
+
+func _begin_gameplay():
+	Global.intro_sequence = false
+	player.play_area = _play_area()
+	Sfx.play(Sfx.WAVE_START)
+	MusicManager.after_jingle(Sfx.WAVE_START, "wave")
+
+func _on_intro_finished():
+	Global.intro_sequence = false
 
 #Part of the fixed camera view left free by the HUD bands, in global coordinates
 func _play_area() -> Rect2:
@@ -87,7 +111,7 @@ func _world_bounds() -> Rect2:
 #Enemis spawn and check of completed wave
 func _process(delta):
 	# Game over scene: no more spawns and no end of wave (the game over wins over a wave ending at the same time)
-	if Global.game_over_sequence:
+	if Global.game_over_sequence or Global.intro_sequence:
 		return
 	spawn_wait = maxf(spawn_wait - delta, 0.0)
 	spawn_enemy()
@@ -101,8 +125,10 @@ func check_all_eliminated():
 		Sfx.play(Sfx.WAVE_COMPLETE)
 		_award_wave_bonus()
 		if wave >= Formulas.FINAL_WAVE:
+			MusicManager.fade_out()
 			_win()
 			return
+		MusicManager.after_jingle(Sfx.WAVE_COMPLETE, "pause")
 		next_wave.visible = true
 		next_wave_timer.start()
 		SignalManager.wave_purchase_item.emit(wave)
@@ -152,6 +178,7 @@ func _win():
 	add_child(sequence)
 	sequence.play_victory(player, target, _play_area(), pathfinder)
 	await sequence.finished
+	Sfx.play(Sfx.VICTORY)
 	game_over.set_victory(points)
 	game_over.visible = true
 	get_tree().paused = true
@@ -261,6 +288,10 @@ func _on_defeated(defeated_enemy):
 	wave_currency += earned
 	if defeated_enemy.enemy_class.boss > 0:
 		wave_boss_defeated = true
+		if remain > 0:
+			# La boss cade con l'ondata ancora in corso: jingle di vittoria sulla boss e poi un brano d'ondata normale
+			Sfx.play(Sfx.BOSS_DEFEAT)
+			MusicManager.after_jingle(Sfx.BOSS_DEFEAT, "wave")
 		var shield_before: float = target.shield
 		var hp_before: float = target.hp
 		var fatigue_before: float = player.abilities.fatigue
@@ -274,14 +305,17 @@ func _on_next_wave_timer_timeout():
 	# Con una boss in arrivo il jingle di inizio ondata è la sua versione cupa e compare l'avviso
 	if EnemyClasses.boss_count(wave + 1) > 0:
 		Sfx.play(Sfx.WAVE_START_BOSS)
+		MusicManager.after_jingle(Sfx.WAVE_START_BOSS, "boss")
 		boss_banner.play()
 	else:
 		Sfx.play(Sfx.WAVE_START)
+		MusicManager.after_jingle(Sfx.WAVE_START, "wave")
 	next_wave.visible = false
 	set_next_wave()
 
 #The boyfriend leaves with the girl who made the last attack; the panel appears when the scene ends
 func _on_game_over(last_attacker):
+	MusicManager.fade_out()
 	next_wave_timer.stop()
 	next_wave.visible = false
 	var sequence := GameOverSequence.new()

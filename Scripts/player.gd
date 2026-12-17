@@ -138,6 +138,8 @@ func _physics_process(delta: float):
 	# Game over scene: GameOverSequence moves her and picks her animations
 	if Global.game_over_sequence:
 		return
+	if Global.intro_sequence:
+		return
 	if Global.is_in_purchase:
 		_finish_ability()
 		if is_attacking or not velocity.is_zero_approx():
@@ -182,6 +184,8 @@ func _on_item_purchased(data: Dictionary):
 func _input(event):
 	if Global.game_over_sequence:
 		return
+	if Global.intro_sequence:
+		return
 	if(event.is_action_pressed("shoot_sand")):
 		var mouse_position = get_global_mouse_position()
 		start_throw(mouse_position)
@@ -189,6 +193,8 @@ func _input(event):
 # The melee click goes through _unhandled_input: a left click on a button (shop, menus) never swings the weapon
 func _unhandled_input(event):
 	if Global.game_over_sequence:
+		return
+	if Global.intro_sequence:
 		return
 	if event.is_action_pressed("melee"):
 		_melee_held = true
@@ -311,7 +317,7 @@ func update_animation():
 
 # An ability may start when she is free, or while a throw has already left her hand
 func can_start_ability() -> bool:
-	return ability_id == "" and not Global.is_in_purchase and not Global.game_over_sequence 		and (not is_attacking or (attack_kind == "throw" and _throw_released))
+	return ability_id == "" and not Global.is_in_purchase and not Global.game_over_sequence and not Global.intro_sequence 		and (not is_attacking or (attack_kind == "throw" and _throw_released))
 
 func begin_ability(id: String, aim: Vector2):
 	is_attacking = false

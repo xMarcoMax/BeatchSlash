@@ -61,6 +61,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if Global.intro_sequence:
+		return
 	var scene = get_tree().current_scene
 	if _level != null and not is_instance_valid(_level):
 		_level = null

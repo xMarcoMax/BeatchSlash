@@ -17,6 +17,7 @@ var travel_to := Vector2.ZERO
 var travel_elapsed := 0.0
 var travelling := false
 var keyboard_navigation := false
+var _starting := false
 
 func _ready():
 	if !MusicManager.is_music_playing():
@@ -133,9 +134,15 @@ func _on_exit_pressed():
 	get_tree().quit()
 
 func _on_new_game_pressed():
+	if _starting:
+		return
+	_starting = true
 	MusicManager.stop_music()
 	SignalManager.game_started.emit()
-	get_tree().change_scene_to_file("res://Scenes/level.tscn")
+	Global.play_intro = true
+	if not await ScreenFade.change_scene(get_tree(), "res://Scenes/level.tscn", true, false):
+		Global.play_intro = false
+		_starting = false
 
 func _on_options_pressed():
 	_open_page("options")

@@ -127,7 +127,7 @@ func _nearest_attacker():
 
 #The attack that empties fidelity starts the game over, once, with the girl who made it
 func _on_enemy_attack(damage, attacker):
-	if Global.game_over_sequence:
+	if Global.game_over_sequence or Global.intro_sequence:
 		return
 	last_attacker = attacker
 	if attacker.is_in_group("boss"):

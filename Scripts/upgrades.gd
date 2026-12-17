@@ -61,7 +61,7 @@ func _process(_delta):
 
 
 func _can_purchase() -> bool:
-	return player_in_range and wave_timer != null and not wave_timer.is_stopped() and purchase != null
+	return player_in_range and wave_timer != null and not wave_timer.is_stopped() and purchase != null and not Global.intro_sequence
 
 
 func _update_purchase_state():

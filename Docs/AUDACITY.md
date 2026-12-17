@@ -5,6 +5,7 @@ Guida all'uso di Audacity per l'audio del gioco. Le procedure generiche sono nel
 ## 1. Ambiente e collegamento MCP
 
 - Il server `audacity` è disponibile in Codex. Il collegamento ad Audacity non è ancora operativo: `project_get_info` e `track_get_info` hanno restituito `PIPE_OPEN_FAILED (1001)`, con `\\.\pipe\FromSrvPipe` occupata.
+- Verificato il 16/12/2026: con Audacity aperto `project_get_info` risponde (`success: true`, progetto vuoto), quindi la pipe ora funziona. Non è ancora stato usato per modificare audio del gioco.
 - Audacity deve essere aperto con `mod-script-pipe` abilitato. Una volta risolta la causa della pipe occupata, ripetere una richiesta di sola lettura prima di lavorare sul progetto.
 
 ## 2. File e risorse

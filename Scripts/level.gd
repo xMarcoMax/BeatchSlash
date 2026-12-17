@@ -8,6 +8,9 @@ extends Node2D
 @onready var pause_menu: CanvasLayer = $UI/PauseMenu
 @onready var next_wave: RichTextLabel = $UI/HUD/NextWave
 @onready var next_wave_timer: Timer = $NextWaveTimer
+const SkipBoard = preload("res://Scripts/skip_board.gd")
+var wave_wait := 20.0   # durata della pausa tra le ondate, letta da NextWaveTimer (start(tempo) cambia la durata del timer: va sempre ripassata)
+var skip_wait_board: Control   # «Salta»: porta il conto alla rovescia della pausa direttamente a 5
 
 const base_enemy_health = 50
 const base_enemy_damage = 5
@@ -52,7 +55,22 @@ func _ready():
 	Global.intro_sequence = false
 	player_home = player.global_position
 	player.play_area = _play_area()
+	wave_wait = next_wave_timer.wait_time
 	hud.add_child(bonus_popup)
+	skip_wait_board = SkipBoard.new()
+	skip_wait_board.board_min = Vector2(176, 60)   # piccola, appena sotto il testo del conto alla rovescia
+	skip_wait_board.font_size = 21
+	skip_wait_board.text_drop = 5.0
+	skip_wait_board.visible = false
+	hud.add_child(skip_wait_board)
+	# In alto a destra, sotto la banda dell'HUD, lontano dal conto alla rovescia
+	skip_wait_board.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	skip_wait_board.offset_left = -196.0
+	skip_wait_board.offset_right = -20.0
+	skip_wait_board.offset_top = 58.0
+	skip_wait_board.offset_bottom = 118.0
+	skip_wait_board.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	skip_wait_board.pressed.connect(_on_skip_wait_pressed)
 	hud.add_child(boss_banner)
 	hud.set_values(target.hp, target.shield)
 	hud.set_wave(wave)
@@ -120,6 +138,8 @@ func _process(delta):
 	check_all_eliminated()
 	if next_wave_timer.time_left > 0:
 		update_timer_text()
+	else:
+		skip_wait_board.hide()
 
 #Check if all enemies defeated and set timer to next wave
 func check_all_eliminated():
@@ -132,7 +152,7 @@ func check_all_eliminated():
 			return
 		MusicManager.after_jingle(Sfx.WAVE_COMPLETE, "pause")
 		next_wave.visible = true
-		next_wave_timer.start()
+		next_wave_timer.start(wave_wait)
 		SignalManager.wave_purchase_item.emit(wave)
 		update_timer_text()
 
@@ -192,6 +212,13 @@ func update_timer_text():
 		Sfx.play(Sfx.COUNTDOWN_TICK)
 	_last_countdown_second = seconds
 	next_wave.text = tr("wave_countdown") % seconds
+	# Il pulsante serve solo finché manca più del conto alla rovescia finale
+	skip_wait_board.visible = next_wave.visible and next_wave_timer.time_left > COUNTDOWN_TICKS and not Global.is_in_purchase
+
+func _on_skip_wait_pressed() -> void:
+	if next_wave_timer.time_left > COUNTDOWN_TICKS:
+		next_wave_timer.start(COUNTDOWN_TICKS)
+	skip_wait_board.hide()
 
 func spawn_enemy():
 	if spawn_number <= 0 or spawn_wait > 0.0:
@@ -249,6 +276,9 @@ func _choose_wave_look(enemy_class: Dictionary, first_of_wave: bool, used: Array
 	var atlas := EnemyClasses.atlas_look(enemy_class)
 	var variants: Array
 	if enemy_class.boss > 0:
+		# Almeno una boss presente ha sempre la colorazione base: la prima che nasce, se nessuna in campo ce l'ha già
+		if not used.has(_look_key(atlas)):
+			return atlas
 		variants = EnemyPalette.boss_variants(atlas)
 	elif id == EnemyClasses.BASE_ID:
 		variants = EnemyPalette.base_variants()
@@ -320,6 +350,7 @@ func _on_game_over(last_attacker):
 	MusicManager.fade_out()
 	next_wave_timer.stop()
 	next_wave.visible = false
+	skip_wait_board.hide()
 	var sequence := GameOverSequence.new()
 	add_child(sequence)
 	sequence.finished.connect(_show_game_over)

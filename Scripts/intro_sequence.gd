@@ -36,9 +36,7 @@ const COUPLE_START_BOY := Vector2(-440, 90)
 const COUPLE_START_GIRL := Vector2(-360, 60)
 const FADE_TIME := 0.65
 const BEAT := 0.5
-const SKIP_TEXT := "intro_skip"
-const ADAPTIVE_BOARD := preload("res://Scripts/menu_adaptive_board.gd")
-const FONT := preload("res://Assets/Fonts/LuckiestGuy-Regular.ttf")
+const SKIP_BOARD := preload("res://Scripts/skip_board.gd")
 const SIGN_EXCLAMATION := preload("res://Assets/Effects/Signs/sign_exclamation.png")
 const SIGN_QUESTION := preload("res://Assets/Effects/Signs/sign_question.png")
 const SIGN_SCALE := 5.0
@@ -71,7 +69,6 @@ var _finished := false
 var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
 var _skip_layer: CanvasLayer
-var _skip_button: Button
 
 func play(level_node, player_body, boy_body, camera_node, hud_node, pathfinder_node) -> void:
 	level = level_node
@@ -111,10 +108,7 @@ func _create_overlays() -> void:
 	_skip_layer = CanvasLayer.new()
 	_skip_layer.layer = 10
 	add_child(_skip_layer)
-	# Tavola adattabile: i chiodi sono sprite separati, mai deformati dalla dimensione; sopra c'è un pulsante trasparente
-	var board := PanelContainer.new()
-	board.set_script(ADAPTIVE_BOARD)
-	board.custom_minimum_size = Vector2(224, 67)
+	var board := SKIP_BOARD.new()
 	_skip_layer.add_child(board)
 	board.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	board.offset_left = -244.0
@@ -123,30 +117,7 @@ func _create_overlays() -> void:
 	board.offset_bottom = -20.0
 	board.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	board.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var label := Label.new()
-	label.text = SKIP_TEXT
-	label.add_theme_font_override("font", FONT)
-	label.add_theme_font_size_override("font_size", 27)
-	label.add_theme_color_override("font_color", Color(0.98, 0.84, 0.55))
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Il font ha molto spazio sopra le lettere: il testo va abbassato per risultare centrato nella tavola
-	var slot := Control.new()
-	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	board.add_child(slot)
-	slot.add_child(label)
-	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	label.offset_top = 7.0
-	label.offset_bottom = 7.0
-	_skip_button = Button.new()
-	_skip_button.flat = true
-	_skip_button.focus_mode = Control.FOCUS_NONE
-	_skip_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_skip_button.pressed.connect(_on_skip_pressed)
-	_skip_button.mouse_entered.connect(func(): board.modulate = Color(1.15, 1.1, 1.0))
-	_skip_button.mouse_exited.connect(func(): board.modulate = Color.WHITE)
-	board.add_child(_skip_button)
+	board.pressed.connect(_on_skip_pressed)
 
 # Bande HUD fuori schermo durante l'intro; le posizioni originali sono salvate per il rientro
 func _hide_bands() -> void:

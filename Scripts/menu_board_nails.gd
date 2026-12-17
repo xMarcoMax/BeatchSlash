@@ -31,3 +31,29 @@ func _notification(what: int) -> void:
 
 func _draw() -> void:
 	draw_nails(self, size)
+
+
+# x della corda `path` (y crescente) alla quota `y`
+static func rope_x_at(path: PackedVector2Array, y: float) -> float:
+	for j in path.size() - 1:
+		if y <= path[j + 1].y:
+			var span := path[j + 1].y - path[j].y
+			return path[j].x if span < 0.001 else lerpf(path[j].x, path[j + 1].x, clampf((y - path[j].y) / span, 0.0, 1.0))
+	return path[path.size() - 1].x
+
+
+# Spostamento orizzontale (y, dx) che fa passare la corda `path` dal chiodo `nail`
+static func rope_shift(path: PackedVector2Array, nail: Vector2) -> Vector2:
+	return Vector2(nail.y, nail.x - rope_x_at(path, nail.y))
+
+
+# Spostamento della corda a quota `y`: interpolato tra i chiodi, costante sopra il primo e sotto l'ultimo
+static func shift_at(shifts: Array[Vector2], y: float) -> float:
+	if shifts.is_empty():
+		return 0.0
+	if y <= shifts[0].x:
+		return shifts[0].y
+	for k in shifts.size() - 1:
+		if y <= shifts[k + 1].x:
+			return lerpf(shifts[k].y, shifts[k + 1].y, (y - shifts[k].x) / (shifts[k + 1].x - shifts[k].x))
+	return shifts[shifts.size() - 1].y

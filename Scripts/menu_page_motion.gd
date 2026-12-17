@@ -1,6 +1,7 @@
 extends VBoxContainer
 
 const MOTION := "res://Files/menu_motion.json"
+const NAILS := preload("res://Scripts/menu_board_nails.gd")
 const KNOT := preload("res://Assets/UI/menu_rope_knot.png")
 const REFERENCE_WIDTH := 406.0
 
@@ -100,18 +101,27 @@ func _draw() -> void:
 	var next: Dictionary = frames[(int(elapsed * fps) + 1) % frames.size()]
 	var weight := fposmod(elapsed * fps, 1.0)
 	var factor := size.x / REFERENCE_WIDTH
+	var rope_shifts: Array = []
 	for i in frame["ropes"].size():
 		var rope: Array = frame["ropes"][i]
 		var next_rope: Array = next["ropes"][i]
 		var path := PackedVector2Array()
 		for j in rope.size():
 			path.append(_map_rope(_lerp_point(rope[j], next_rope[j], weight)))
+		var shifts: Array[Vector2] = []
+		for row in rows:
+			var inset: float = NAILS.INSET if i == 0 else row.size.x - NAILS.INSET
+			shifts.append(NAILS.rope_shift(path, row.get_transform() * Vector2(inset, row.size.y * 0.5)))
+		rope_shifts.append(shifts)
+		for j in path.size():
+			path[j].x += NAILS.shift_at(shifts, path[j].y)
 		draw_polyline(path, Color("#63351c"), 14.0 * factor, true)
 		draw_polyline(path, Color("#b67a3e"), 9.8 * factor, true)
 		draw_polyline(path, Color("#ffe1a0"), 4.76 * factor, true)
 		_draw_fibers(path, factor)
 	for i in frame["knots"].size():
 		var at := _map_rope(_lerp_point(frame["knots"][i], next["knots"][i], weight))
+		at.x += NAILS.shift_at(rope_shifts[i], at.y)
 		var knot_size := Vector2(33.6, 39.2) * factor
 		draw_texture_rect(KNOT, Rect2(at - Vector2(knot_size.x * 0.5, knot_size.y * 0.25), knot_size), false)
 

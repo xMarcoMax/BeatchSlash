@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://d0knuth3fquin"]
+[gd_scene load_steps=6 format=3 uid="uid://d0knuth3fquin"]
 
 [ext_resource type="Script" uid="uid://bivtg2pvvjdai" path="res://Scripts/pause_menu.gd" id="1_k0w1u"]
 
@@ -6,22 +6,27 @@
 [ext_resource type="Theme" path="res://Assets/UI/menu_wood_theme.tres" id="wood"]
 [ext_resource type="Script" path="res://Scripts/menu_title.gd" id="title"]
 [ext_resource type="Script" path="res://Scripts/menu_engraved_button.gd" id="engraved"]
+[ext_resource type="Shader" path="res://Assets/UI/menu_backdrop.gdshader" id="backdrop"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8fo1c"]
-bg_color = Color(0.16, 0.16, 0.16, 0.905882)
+[sub_resource type="ShaderMaterial" id="backdrop_material"]
+shader = ExtResource("backdrop")
+shader_parameter/blur_lod = 2.6
+shader_parameter/tint = Color(0.18, 0.08, 0.2, 0.38)
+shader_parameter/vignette_color = Color(0.07, 0.02, 0.1, 1)
+shader_parameter/vignette = 0.55
 
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
 script = ExtResource("1_k0w1u")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Backdrop" type="ColorRect" parent="."]
+material = SubResource("backdrop_material")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_8fo1c")
 
 [node name="Pause" type="Label" parent="."]
 theme_type_variation = "TitleLabel"

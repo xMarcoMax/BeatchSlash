@@ -8,6 +8,7 @@ signal selected(index: int)
 const BOARD := preload("res://Assets/UI/menu_board_wood.png")
 const KNOT := preload("res://Assets/UI/menu_rope_knot.png")
 const WOOD_THEME := preload("res://Assets/UI/menu_wood_theme.tres")
+const NAILS := preload("res://Scripts/menu_board_nails.gd")
 const ENGRAVED_BUTTON := preload("res://Scripts/menu_engraved_button.gd")
 const BOARD_REGION := Rect2(0, 0, 1184, 220)
 const REFERENCE_BOARD_WIDTH := 406.0
@@ -110,18 +111,24 @@ func _draw() -> void:
 	var next_frame := _next_frame()
 	var weight := _frame_blend()
 	var scale_factor := VERTICAL_SCALE
+	var rope_shifts: Array = []
 	for i in frame["ropes"].size():
 		var rope: Array = frame["ropes"][i]
 		var next_rope: Array = next_frame["ropes"][i]
 		var path := PackedVector2Array()
 		for j in rope.size():
 			path.append(_point_between(rope[j], next_rope[j], weight))
+		var shifts := _nail_shifts(path, i, weight)
+		rope_shifts.append(shifts)
+		for j in path.size():
+			path[j].x += NAILS.shift_at(shifts, path[j].y)
 		draw_polyline(path, Color("#63351c"), 14.0 * scale_factor, true)
 		draw_polyline(path, Color("#b67a3e"), 9.8 * scale_factor, true)
 		draw_polyline(path, Color("#ffe1a0"), 4.76 * scale_factor, true)
 		_draw_fibers(path, scale_factor)
 	for i in frame["knots"].size():
 		var at := _point_between(frame["knots"][i], next_frame["knots"][i], weight)
+		at.x += NAILS.shift_at(rope_shifts[i], at.y)
 		var knot_size := Vector2(33.6, 39.2) * scale_factor
 		draw_texture_rect(KNOT, Rect2(at - Vector2(knot_size.x * 0.5, knot_size.y * 0.25), knot_size), false)
 	var uv := PackedVector2Array([
@@ -142,6 +149,26 @@ func _draw() -> void:
 		elif i < buttons.size() and buttons[i].is_hovered():
 			tint = Color(1.12, 1.08, 0.94)
 		draw_polygon(points, PackedColorArray([tint, tint, tint, tint]), uv, BOARD)
+
+
+# Punto del chiodo `side` (0 sinistro, 1 destro) della tavola `board` nel fotogramma corrente
+func _nail_point(board: int, side: int, weight: float) -> Vector2:
+	var quad: Array = _frame()["boards"][board]
+	var next_quad: Array = _next_frame()["boards"][board]
+	var along := NAILS.INSET / BUTTON_SIZE.x
+	if side == 1:
+		along = 1.0 - along
+	var top := _point_between(quad[0], next_quad[0], weight).lerp(_point_between(quad[1], next_quad[1], weight), along)
+	var bottom := _point_between(quad[3], next_quad[3], weight).lerp(_point_between(quad[2], next_quad[2], weight), along)
+	return top.lerp(bottom, 0.5)
+
+
+# Spostamenti orizzontali (y, dx) che fanno passare la corda `rope` dai chiodi di ogni tavola
+func _nail_shifts(path: PackedVector2Array, rope: int, weight: float) -> Array[Vector2]:
+	var shifts: Array[Vector2] = []
+	for board in buttons.size():
+		shifts.append(NAILS.rope_shift(path, _nail_point(board, rope, weight)))
+	return shifts
 
 
 func _draw_fibers(path: PackedVector2Array, scale_factor: float) -> void:

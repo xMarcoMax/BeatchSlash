@@ -10,7 +10,7 @@ extends Node2D
 @onready var next_wave_timer: Timer = $NextWaveTimer
 const SkipBoard = preload("res://Scripts/skip_board.gd")
 var wave_wait := 20.0   # durata della pausa tra le ondate, letta da NextWaveTimer (start(tempo) cambia la durata del timer: va sempre ripassata)
-var skip_wait_board: Control   # «Salta»: porta il conto alla rovescia della pausa direttamente a 5
+var skip_wait_board: Control   # «Salta»: salta il conto alla rovescia della pausa e fa partire subito l'ondata
 
 const base_enemy_health = 50
 const base_enemy_damage = 5
@@ -212,13 +212,13 @@ func update_timer_text():
 		Sfx.play(Sfx.COUNTDOWN_TICK)
 	_last_countdown_second = seconds
 	next_wave.text = tr("wave_countdown") % seconds
-	# Il pulsante serve solo finché manca più del conto alla rovescia finale
-	skip_wait_board.visible = next_wave.visible and next_wave_timer.time_left > COUNTDOWN_TICKS and not Global.is_in_purchase
+	# Il pulsante salta tutto il conto alla rovescia e fa partire subito l'ondata
+	skip_wait_board.visible = next_wave.visible and not Global.is_in_purchase
 
 func _on_skip_wait_pressed() -> void:
-	if next_wave_timer.time_left > COUNTDOWN_TICKS:
-		next_wave_timer.start(COUNTDOWN_TICKS)
 	skip_wait_board.hide()
+	next_wave_timer.stop()
+	_on_next_wave_timer_timeout()
 
 func spawn_enemy():
 	if spawn_number <= 0 or spawn_wait > 0.0:

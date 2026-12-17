@@ -48,7 +48,9 @@ func _process(delta: float):
 	visible = controller.is_owned(ability_id)
 	if not visible:
 		return
-	var progress := controller.cooldown_progress(ability_id)
+	# Between waves the slot is fully dark; at the next wave it shows what is left of the cooldown (or is lit at once if already charged)
+	var active := controller.wave_active()
+	var progress := controller.cooldown_progress(ability_id) if active else 0.0
 	var ready := controller.is_ready(ability_id)
 	click_flash = maxf(click_flash - delta, 0.0)
 	var flashing := click_flash > 0.0
@@ -59,7 +61,7 @@ func _process(delta: float):
 		brightness = 1.2
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if ready else Control.CURSOR_ARROW
 	icon_material.set_shader_parameter("progress", 1.0 if flashing else progress)
-	icon_material.set_shader_parameter("affordable", flashing or ready or progress < 1.0)
+	icon_material.set_shader_parameter("affordable", active and (flashing or ready or progress < 1.0))
 	icon_material.set_shader_parameter("brightness", brightness)
 
 func _on_pressed():

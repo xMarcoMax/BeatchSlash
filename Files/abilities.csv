@@ -1,5 +1,5 @@
 id;group;cost;cooldown;upgrade_price;description
-towel;attack;50;12;150;skill_towel_desc
-sand_burst;attack;50;15;150;skill_sand_burst_desc
-whistle;support;30;20;120;skill_whistle_desc
-restore;support;20;30;400;skill_smoothie_desc
+towel;attack;50;9;150;skill_towel_desc
+sand_burst;attack;50;11;150;skill_sand_burst_desc
+whistle;support;30;15;120;skill_whistle_desc
+restore;support;20;22;400;skill_smoothie_desc

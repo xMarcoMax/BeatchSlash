@@ -4,8 +4,10 @@ var _options: Control
 
 func _input(event):
 	if _options != null and event.is_action_pressed("esc"):
-		_options.go_back()
+		# Esc da Opzioni o da una sua pagina (Audio, Video, Gioco) chiude tutta la pausa e torna in partita
 		get_viewport().set_input_as_handled()
+		_close_options()
+		_on_resume_pressed()
 		return
 	if event.is_action_pressed("esc") and not Global.game_over_sequence and not Global.intro_sequence and not ScreenFade.busy:
 		if !Global.purchase_just_closed:

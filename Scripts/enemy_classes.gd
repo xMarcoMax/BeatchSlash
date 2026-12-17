@@ -95,6 +95,10 @@ static func _load_mix() -> Dictionary:
 const BASE_FALLS_FROM_WAVE = 16
 const BASE_MAX_FROM_WAVE = 6
 const BASE_MAX_SHARE = 0.5
+#From this wave on the base is capped at BASE_LATE_MAX, and the cap falls to none at BASE_GONE_FROM_WAVE
+const BASE_LATE_FROM_WAVE = 20
+const BASE_LATE_MAX = 2
+const BASE_GONE_FROM_WAVE = 25
 
 #Enemies of each mix column for a wave of `total` non-boss enemies, as {column: count} (only the columns with some) with the base under
 #BASE_ID, given the counts of the previous wave (`previous`, {} for the first). Each share is rounded up for the ROUND_UP_IDS classes, which
@@ -150,6 +154,8 @@ static func wave_counts(wave: int, total: int, previous := {}) -> Dictionary:
 		base_cap = floori(total * BASE_MAX_SHARE)
 	if wave >= BASE_FALLS_FROM_WAVE and previous.has(BASE_ID):
 		base_cap = mini(base_cap, previous[BASE_ID])
+	if wave >= BASE_LATE_FROM_WAVE:
+		base_cap = mini(base_cap, ceili(BASE_LATE_MAX * float(BASE_GONE_FROM_WAVE - wave) / (BASE_GONE_FROM_WAVE - BASE_LATE_FROM_WAVE)) if wave < BASE_GONE_FROM_WAVE else 0)
 	if base_count > base_cap:
 		var may_grow = active.filter(func(column): return column in ROUND_UP_IDS or not strong_in)
 		if not may_grow.is_empty():

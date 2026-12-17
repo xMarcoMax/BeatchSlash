@@ -14,8 +14,8 @@ func test_catalog_has_the_decided_values() -> void:
 	var expected = {
 		"base": [100.0, 1.0, 1.0, 1.4, 18, 1],
 		"heavy": [60.0, 2.5, 2.5, 2.8, 36, 6],
-		"fast": [210.0, 0.55, 0.5, 0.7, 13, 6],
-		"influencer": [120.0, 0.6, 0.8, 2.0, 24, 10],
+		"fast": [220.0, 0.55, 0.5, 0.7, 13, 6],
+		"influencer": [120.0, 1.1, 0.8, 2.0, 24, 10],
 		"surfer": [190.0, 1.4, 2.6, 3.6, 34, 16],
 		"milf": [110.0, 0.9, 1.4, 2.4, 34, 16],
 		"lifeguard_melee": [205.0, 1.6, 1.3, 2.0, 40, 21],
@@ -92,6 +92,14 @@ func test_class_colour_variants_are_natural() -> void:
 func test_only_base_up_to_wave_5() -> void:
 	for wave in range(1, 6):
 		assert_eq(EnemyClasses.wave_counts(wave, 8), {"base": 8}, "Ondata %d" % wave)
+
+
+func test_base_is_capped_late_and_gone_from_wave_25() -> void:
+	for wave in range(20, 31):
+		var counts = EnemyClasses.wave_counts(wave, 20)
+		var cap = 0 if wave >= 25 else 2
+		assert_true(counts.get("base", 0) <= cap, "Ondata %d: al massimo %d base" % [wave, cap])
+	assert_eq(EnemyClasses.wave_counts(25, 20).get("base", 0), 0, "Nessuna base dalla 25")
 
 
 func test_counts_always_add_up_to_the_total() -> void:
@@ -198,7 +206,7 @@ func test_boss_classes_and_aura_bonuses() -> void:
 		var entry = EnemyClasses.by_id(id)
 		assert_eq(entry.boss, 1, id + " e' una boss")
 		assert_eq(entry.min_wave, 5, id + " compare dall'ondata 5")
-		assert_eq(entry.health_mult, 2.2, id + " health_mult")
+		assert_eq(entry.health_mult, 2.8, id + " health_mult")
 		assert_eq(entry.coins, 200, id + " coins")
 		assert_eq(entry.ability_percent_mult, 0.25, id + " subisce un quarto del danno percentuale delle abilita'")
 	assert_eq(EnemyClasses.by_id("boss_melee").attack, "melee", "Boss da vicino")

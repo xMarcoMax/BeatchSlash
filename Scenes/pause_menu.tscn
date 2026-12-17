@@ -11,9 +11,9 @@
 [sub_resource type="ShaderMaterial" id="backdrop_material"]
 shader = ExtResource("backdrop")
 shader_parameter/blur_lod = 2.6
-shader_parameter/tint = Color(0.18, 0.08, 0.2, 0.38)
-shader_parameter/vignette_color = Color(0.07, 0.02, 0.1, 1)
-shader_parameter/vignette = 0.55
+shader_parameter/tint = Color(0.86, 0.56, 0.26, 0.32)
+shader_parameter/vignette_color = Color(0.3, 0.13, 0.04, 1)
+shader_parameter/vignette = 0.45
 
 
 [node name="PauseMenu" type="CanvasLayer"]

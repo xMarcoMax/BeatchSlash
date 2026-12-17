@@ -8,7 +8,7 @@ const TOWEL_MAX_RADIUS := 210.0
 # The towel deals its damage while it stays fully open (from the key frame until it starts to fold), to each enemy once
 const TOWEL_DAMAGE_TIME := TowelWhip.FOLD_START - TowelWhip.UNFOLD_TIME
 const BASE_MAX_FATIGUE := 100.0
-const BASE_RECOVERY := 3.0
+const BASE_RECOVERY := 1.5
 # Seconds after the Fatica is spent before it starts to recover
 const FATIGUE_RECOVERY_DELAY := 3.0
 const RESTORE_PAID_WAIT := 5.0
@@ -126,7 +126,7 @@ func restore_fatigue_cost() -> float:
 func restore_paid_wait() -> float:
 	return _restore_paid_wait
 
-func _wave_active() -> bool:
+func wave_active() -> bool:
 	var level = get_parent().get_parent()
 	return level.next_wave_timer.is_stopped() and level.defeated_level < level.total_enemies
 
@@ -136,7 +136,7 @@ func _restore_useful() -> bool:
 
 func _first_whistle_needs_enemies() -> bool:
 	var level = get_parent().get_parent()
-	if not _wave_active() or _whistle_used_wave == level.wave:
+	if not wave_active() or _whistle_used_wave == level.wave:
 		return false
 	return not _enough_visible_enemies(get_tree().get_nodes_in_group("enemy"))
 
@@ -150,13 +150,14 @@ static func _enough_visible_enemies(enemies: Array) -> bool:
 	return false
 
 func is_ready(id: String) -> bool:
-	if not is_owned(id) or Global.is_in_purchase or Global.game_over_sequence or Global.intro_sequence or get_tree().paused or not _pending.is_empty():
+	# Between waves every ability is off (cooldowns and Fatigue keep running); it is usable again as the next wave starts
+	if not is_owned(id) or not wave_active() or Global.is_in_purchase or Global.game_over_sequence or Global.intro_sequence or get_tree().paused or not _pending.is_empty():
 		return false
 	if id == "restore":
-		return _wave_active() and _restore_useful() and Global.currency >= restore_price() \
+		return wave_active() and _restore_useful() and Global.currency >= restore_price() \
 			and fatigue >= restore_fatigue_cost() and (cooldown_left(id) <= 0.0 or _restore_paid_wait <= 0.0)
 	if id == "whistle":
-		if not _wave_active():
+		if not wave_active():
 			return false
 		if cooldown_left(id) <= 0.0 and fatigue >= fatigue_cost(id) and _first_whistle_needs_enemies():
 			return false
@@ -175,7 +176,7 @@ func activate(id: String) -> bool:
 		if was_same:
 			return false
 	if id == "restore" and is_owned(id) and not Global.is_in_purchase and not Global.game_over_sequence and not get_tree().paused:
-		if not _wave_active():
+		if not wave_active():
 			ability_notice.emit(tr("skill_restore_wave_only"))
 		elif not _restore_useful():
 			ability_notice.emit(tr("skill_restore_full"))
@@ -184,7 +185,7 @@ func activate(id: String) -> bool:
 			var paid := ceili(_restore_paid_wait)
 			ability_notice.emit(tr("skill_restore_wait") % [remaining, paid] if paid > 0 else tr("skill_restore_wait_paid_ready") % remaining)
 	if not is_ready(id):
-		if id == "whistle" and is_owned(id) and not Global.is_in_purchase and not Global.game_over_sequence and not get_tree().paused and not _wave_active():
+		if id == "whistle" and is_owned(id) and not Global.is_in_purchase and not Global.game_over_sequence and not get_tree().paused and not wave_active():
 			ability_notice.emit(tr("skill_whistle_wave_only"))
 		elif id == "whistle" and is_owned(id) and not Global.is_in_purchase and not Global.game_over_sequence and not get_tree().paused and _first_whistle_needs_enemies():
 			ability_notice.emit(tr("skill_whistle_min_enemies") % WHISTLE_FIRST_MIN_ENEMIES)
@@ -257,7 +258,7 @@ func apply_pending():
 	var cost: float = _pending.get("fatigue_cost", fatigue_cost(id))
 	var coin_price: int = _pending.get("price", 0)
 	_pending = {}
-	if id == "restore" and (not _wave_active() or not _restore_useful()):
+	if id == "restore" and (not wave_active() or not _restore_useful()):
 		return
 	var definition: Dictionary = definitions[id]
 	var rank := AbilityCatalog.level_at(definition, _levels[id])

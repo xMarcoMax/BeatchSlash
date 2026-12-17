@@ -59,8 +59,10 @@ func _focus_current_page() -> void:
 	if current_page == "menu":
 		$MotionPreview.buttons[0].grab_focus()
 	else:
-		var first_control: Control = pages[current_page].get_node("VBoxContainer/VolumeOptions/HSlider" if current_page == "options" else "VBoxContainer/Back")
-		first_control.grab_focus()
+		if current_page == "options":
+			pages["options"].focus_first()
+		else:
+			pages[current_page].get_node("VBoxContainer/Back").grab_focus()
 
 
 func _add_logo(parent: Control, anchor_x: float, anchor_y: float, logo_size: Vector2) -> TextureRect:

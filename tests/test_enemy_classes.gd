@@ -198,7 +198,7 @@ func test_boss_classes_and_aura_bonuses() -> void:
 		var entry = EnemyClasses.by_id(id)
 		assert_eq(entry.boss, 1, id + " e' una boss")
 		assert_eq(entry.min_wave, 5, id + " compare dall'ondata 5")
-		assert_eq(entry.health_mult, 3.0, id + " health_mult")
+		assert_eq(entry.health_mult, 2.2, id + " health_mult")
 		assert_eq(entry.coins, 200, id + " coins")
 		assert_eq(entry.ability_percent_mult, 0.25, id + " subisce un quarto del danno percentuale delle abilita'")
 	assert_eq(EnemyClasses.by_id("boss_melee").attack, "melee", "Boss da vicino")

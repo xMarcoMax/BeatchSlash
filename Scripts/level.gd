@@ -322,7 +322,7 @@ func _on_defeated(defeated_enemy):
 		wave_boss_defeated = true
 		if remain > 0:
 			# La boss cade con l'ondata ancora in corso: jingle di vittoria sulla boss e poi un brano d'ondata normale
-			Sfx.play(Sfx.BOSS_DEFEAT)
+			Sfx.play_jingle(Sfx.BOSS_DEFEAT)
 			MusicManager.after_jingle(Sfx.BOSS_DEFEAT, "wave")
 		var shield_before: float = target.shield
 		var hp_before: float = target.hp

@@ -33,6 +33,9 @@ func _ready() -> void:
 # lo stesso suono più volte nello stesso istante (volume sommato)
 const MIN_REPEAT_MS = 60
 var _last_played := {}
+# Durante un jingle che deve spiccare (`play_jingle`) gli effetti che partono dopo suonano più piano, così non lo coprono
+const JINGLE_DUCK_DB = -12.0
+var _duck_until_ms := 0
 
 func play(stream: AudioStream) -> void:
 	var now := Time.get_ticks_msec()
@@ -41,6 +44,14 @@ func play(stream: AudioStream) -> void:
 	_last_played[stream] = now
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
+	player.bus = &"SFX"
+	if now < _duck_until_ms:
+		player.volume_db = JINGLE_DUCK_DB
 	player.finished.connect(player.queue_free)
 	add_child(player)
 	player.play()
+
+# Come `play`, ma per la durata del jingle abbassa gli effetti successivi (i colpi dello scontro in corso)
+func play_jingle(stream: AudioStream) -> void:
+	play(stream)
+	_duck_until_ms = Time.get_ticks_msec() + int(stream.get_length() * 1000.0)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0ojc83pbuhu3"
-path="res://.godot/imported/menu_title_tutorial.png-83c1189207ef70c3a84dcb500008e7a8.ctex"
+uid="uid://c17317ff4uwmj"
+path="res://.godot/imported/menu_title_game_it.png-2acf8baa173351dd3094ca8eec286a4d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/UI/menu_title_tutorial.png"
-dest_files=["res://.godot/imported/menu_title_tutorial.png-83c1189207ef70c3a84dcb500008e7a8.ctex"]
+source_file="res://Assets/UI/menu_title_game_it.png"
+dest_files=["res://.godot/imported/menu_title_game_it.png-2acf8baa173351dd3094ca8eec286a4d.ctex"]
 
 [params]
 

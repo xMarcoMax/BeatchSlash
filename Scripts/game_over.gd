@@ -17,6 +17,8 @@ func set_victory(value: int) -> void:
 
 func _on_restart_pressed():
 	Global.play_intro = false
+	if not ScreenFade.busy:
+		MusicManager.fade_out(ScreenFade.FADE_TIME)   # la musica sfuma insieme al video
 	ScreenFade.change_scene(get_tree(), "res://Scenes/level.tscn")
 
 func _on_back_menu_pressed():

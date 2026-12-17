@@ -198,7 +198,7 @@ func _on_item_expired(data: Dictionary):
 
 #Number above his head with the change of a bar ("-10", "+25")
 func show_change(amount, color: Color, shift := Vector2.ZERO):
-	if roundi(amount) != 0:
+	if roundi(amount) != 0 and not (amount < 0 and Settings.hide_damage_numbers):
 		FloatingText.spawn(get_parent(), position + FloatingText.HEAD_OFFSET + shift, "%+d" % roundi(amount), color)
 
 func set_hp(value):

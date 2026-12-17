@@ -24,11 +24,15 @@ func _notification(what: int) -> void:
 
 
 func _update_artwork() -> void:
-	var path := "res://Assets/UI/menu_title_tutorial.png"
 	var language := "it" if TranslationServer.get_locale().begins_with("it") else "en"
+	# Ogni titolo ha un'immagine per lingua (`_it`, `_en`), anche quando la parola è uguale
+	var art := "tutorial"
 	match text:
-		"menu_options": path = "res://Assets/UI/menu_title_options_%s.png" % language
-		"menu_pause": path = "res://Assets/UI/menu_title_pause_%s.png" % language
-		"menu_victory": path = "res://Assets/UI/menu_title_victory_%s.png" % language
-		"Game Over!": path = "res://Assets/UI/menu_title_game_over.png"
-	artwork.texture = load(path)
+		"menu_options": art = "options"
+		"menu_pause": art = "pause"
+		"menu_victory": art = "victory"
+		"Game Over!": art = "game_over"
+		"settings_audio": art = "audio"
+		"settings_video": art = "video"
+		"settings_game": art = "game"
+	artwork.texture = load("res://Assets/UI/menu_title_%s_%s.png" % [art, language])

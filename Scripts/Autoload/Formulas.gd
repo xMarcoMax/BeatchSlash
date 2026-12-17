@@ -4,8 +4,8 @@ extends Node
 # Ultima ondata: finita questa, la partita si vince
 const FINAL_WAVE = 30
 const ENEMIES_PER_WAVE = 0.8    # nemiche in più a ogni ondata (lineare, senza tetto)
-const HEALTH_LINEAR = 0.06      # salute: crescita lineare
-const HEALTH_QUADRATIC = 0.003  # salute: termine che accelera la crescita nelle ondate avanzate
+const HEALTH_LINEAR = 0.055     # salute: crescita lineare
+const HEALTH_QUADRATIC = 0.0018 # salute: termine che accelera la crescita nelle ondate avanzate
 const DAMAGE_LINEAR = 0.05      # danno: cresce più piano della salute
 
 func enemy_speed_multiplier(wave: int, enemy_class: Dictionary) -> float:

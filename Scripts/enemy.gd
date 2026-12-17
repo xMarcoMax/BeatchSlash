@@ -683,7 +683,8 @@ func take_damage(amount, from_direction = Vector2.ZERO, push := 1.0, source := "
 	hp -= amount - absorbed
 	SignalManager.enemy_damaged.emit(self, amount, source)
 	Sfx.play(Sfx.ENEMY_DEFEAT if hp <= 0 else Sfx.ENEMY_HIT)
-	FloatingText.spawn(get_parent(), position + FloatingText.HEAD_OFFSET, "-%d" % amount, SHIELD_TEXT_COLOR if absorbed > 0 else DAMAGE_TEXT_COLOR)
+	if not Settings.hide_damage_numbers:
+		FloatingText.spawn(get_parent(), position + FloatingText.HEAD_OFFSET, "-%d" % amount, SHIELD_TEXT_COLOR if absorbed > 0 else DAMAGE_TEXT_COLOR)
 	flash_left = HIT_FLASH_TIME
 	knockback = Vector2.ZERO if is_attacking else from_direction.normalized() * HIT_KNOCKBACK * enemy_class.knockback_mult * push
 	if hp <= 0:

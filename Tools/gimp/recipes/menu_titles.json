@@ -66,8 +66,14 @@
                    {
                        "left":  "TUTO",
                        "right":  "RIAL",
-                       "xcf":  "Tools/gimp/menu_title_tutorial.xcf",
-                       "png":  "Assets/UI/menu_title_tutorial.png"
+                       "xcf":  "Tools/gimp/menu_title_tutorial_it.xcf",
+                       "png":  "Assets/UI/menu_title_tutorial_it.png"
+                   },
+                   {
+                       "left":  "TUTO",
+                       "right":  "RIAL",
+                       "xcf":  "Tools/gimp/menu_title_tutorial_en.xcf",
+                       "png":  "Assets/UI/menu_title_tutorial_en.png"
                    },
                    {
                        "left":  "PA",
@@ -84,8 +90,14 @@
                    {
                        "left":  "GAME",
                        "right":  " OVER!",
-                       "xcf":  "Tools/gimp/menu_title_game_over.xcf",
-                       "png":  "Assets/UI/menu_title_game_over.png"
+                       "xcf":  "Tools/gimp/menu_title_game_over_it.xcf",
+                       "png":  "Assets/UI/menu_title_game_over_it.png"
+                   },
+                   {
+                       "left":  "GAME",
+                       "right":  " OVER!",
+                       "xcf":  "Tools/gimp/menu_title_game_over_en.xcf",
+                       "png":  "Assets/UI/menu_title_game_over_en.png"
                    },
                    {
                        "left":  "VIT",
@@ -98,6 +110,42 @@
                        "right":  "TORY!",
                        "xcf":  "Tools/gimp/menu_title_victory_en.xcf",
                        "png":  "Assets/UI/menu_title_victory_en.png"
+                   },
+                   {
+                       "left":  "AU",
+                       "right":  "DIO",
+                       "xcf":  "Tools/gimp/menu_title_audio_it.xcf",
+                       "png":  "Assets/UI/menu_title_audio_it.png"
+                   },
+                   {
+                       "left":  "AU",
+                       "right":  "DIO",
+                       "xcf":  "Tools/gimp/menu_title_audio_en.xcf",
+                       "png":  "Assets/UI/menu_title_audio_en.png"
+                   },
+                   {
+                       "left":  "VI",
+                       "right":  "DEO",
+                       "xcf":  "Tools/gimp/menu_title_video_it.xcf",
+                       "png":  "Assets/UI/menu_title_video_it.png"
+                   },
+                   {
+                       "left":  "VI",
+                       "right":  "DEO",
+                       "xcf":  "Tools/gimp/menu_title_video_en.xcf",
+                       "png":  "Assets/UI/menu_title_video_en.png"
+                   },
+                   {
+                       "left":  "GIO",
+                       "right":  "CO",
+                       "xcf":  "Tools/gimp/menu_title_game_it.xcf",
+                       "png":  "Assets/UI/menu_title_game_it.png"
+                   },
+                   {
+                       "left":  "GA",
+                       "right":  "ME",
+                       "xcf":  "Tools/gimp/menu_title_game_en.xcf",
+                       "png":  "Assets/UI/menu_title_game_en.png"
                    }
                ],
     "padding":  5

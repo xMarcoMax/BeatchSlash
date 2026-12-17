@@ -23,6 +23,7 @@ config/icon="res://Assets/Images/game_icon.png"
 
 Formulas="*res://Scripts/Autoload/Formulas.gd"
 SignalManager="*res://Scripts/Autoload/SignalManager.gd"
+Settings="*res://Scripts/Autoload/Settings.gd"
 MusicManager="*res://Scripts/Autoload/MusicManager.gd"
 Global="*res://Scripts/Autoload/Global.gd"
 Sfx="*res://Scripts/Autoload/Sfx.gd"

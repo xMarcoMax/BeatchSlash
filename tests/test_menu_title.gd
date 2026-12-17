@@ -28,14 +28,16 @@ func test_options_artwork_follows_language() -> void:
 	_assert_artwork(title, "res://Assets/UI/menu_title_options_it.png")
 
 
-func test_tutorial_artwork_is_the_same_in_both_languages() -> void:
-	TranslationServer.set_locale("it")
-	var title := _make_title("menu_tutorial")
-	if title == null:
-		return
-	_assert_artwork(title, "res://Assets/UI/menu_title_tutorial.png")
-	TranslationServer.set_locale("en")
-	_assert_artwork(title, "res://Assets/UI/menu_title_tutorial.png")
+func test_every_title_has_a_picture_per_language() -> void:
+	for key in ["menu_options", "menu_pause", "menu_victory", "menu_tutorial", "Game Over!", "settings_audio", "settings_video", "settings_game"]:
+		for language in ["it", "en"]:
+			TranslationServer.set_locale(language)
+			var title := _make_title(key)
+			if title == null:
+				return
+			var image := title.get("artwork") as TextureRect
+			assert_true(image != null and image.texture != null and image.texture.resource_path.ends_with("_%s.png" % language),
+					"Titolo %s senza immagine %s" % [key, language])
 
 
 func _assert_artwork(title: Label, expected_path: String) -> void:

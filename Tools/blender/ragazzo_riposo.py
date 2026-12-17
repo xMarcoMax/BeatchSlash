@@ -93,10 +93,15 @@ REST_GESTURES.update({
 })
 
 
+# fotogrammi con gli occhi aperti per gesto (primo, ultimo inclusi); fuori da questi, e nei gesti non elencati, sono chiusi come nell'idle
+EYES_OPEN_FRAMES = {"rest_look": (2, 19)}
+
+
 def rest_pose(name, f):
     global EYES_CLOSED
     n, fps, keys, extra_fn = REST_GESTURES[name]
-    EYES_CLOSED = True                      # a riposo sta al sole con gli occhi chiusi, come l'idle
+    first, last = EYES_OPEN_FRAMES.get(name, (1, 0))
+    EYES_CLOSED = not (first <= f <= last)  # a riposo sta al sole con gli occhi chiusi, come l'idle; li apre solo dove indicato sopra
     clear_pose()
     pose = sample(keys, f)
     if name == "rest_scratch":
@@ -119,7 +124,7 @@ for _n in REST_GESTURES:
 
 
 def build_rest_steps(only=None):
-    """una posa per next(), solo la vista frontale: scrive l'atlante (celle degli altri gruppi copiate dall'atlante esistente, identiche al pixel)
+    """una posa per next(), solo la vista frontale: scrive l'atlante (celle degli altri gruppi e dei gesti non richiesti copiate dall'atlante esistente, identiche al pixel)
     e riscrive il .tres. Solo StopIteration conferma la scrittura"""
     global EYES_CLOSED
     bpy.data.objects["SandBall"].hide_render = True
@@ -127,9 +132,11 @@ def build_rest_steps(only=None):
     old = grab(path)
     width = max(n for _, n, _, _ in ANIMS) * SIZE
     sheet = np.zeros((len(ANIMS) * 8 * SIZE, width, 4))
-    first_rest = next(i for i, a in enumerate(ANIMS) if a[0] in REST_GESTURES)
-    keep = min(old.shape[0], first_rest * 8 * SIZE, sheet.shape[0])
-    sheet[:keep, :min(width, old.shape[1])] = old[:keep, :width]      # gruppi non di riposo copiati identici; i gesti si rifanno da capo
+    rows = min(old.shape[0], sheet.shape[0])
+    sheet[:rows, :min(width, old.shape[1])] = old[:rows, :width]      # tutti i gruppi copiati identici; si rifanno da capo solo i gesti richiesti
+    for g_i, (name, *_) in enumerate(ANIMS):
+        if name in REST_GESTURES and (only is None or name in only):
+            sheet[g_i * 8 * SIZE:(g_i + 1) * 8 * SIZE] = 0
     d = DIR_NAMES.index(REST_DIR)
     for g_i, (name, n, fps, loop) in enumerate(ANIMS):
         if name not in REST_GESTURES or (only is not None and name not in only): continue

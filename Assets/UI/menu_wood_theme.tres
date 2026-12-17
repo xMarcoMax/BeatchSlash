@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://w78gr8ehlbnn"]
 
-[ext_resource type="Texture2D" uid="uid://mum2npvrrmd6" path="res://Assets/UI/ability_beam.png" id="1_board"]
+[ext_resource type="Texture2D" path="res://Assets/UI/menu_board_wood.png" id="1_board"]
 [ext_resource type="Texture2D" uid="uid://ioj604fpf5da" path="res://Assets/UI/menu_slider_knob.png" id="2_knob"]
 
 [sub_resource type="StyleBoxTexture" id="BoardDisabled"]
@@ -9,7 +9,7 @@ content_margin_top = 8.0
 content_margin_right = 48.0
 content_margin_bottom = 8.0
 texture = ExtResource("1_board")
-region_rect = Rect2(35, 517, 1184, 220)
+region_rect = Rect2(0, 0, 1184, 220)
 modulate_color = Color(0.65, 0.62, 0.58, 0.8)
 
 [sub_resource type="StyleBoxFlat" id="Focus"]
@@ -30,7 +30,7 @@ content_margin_top = 8.0
 content_margin_right = 48.0
 content_margin_bottom = 8.0
 texture = ExtResource("1_board")
-region_rect = Rect2(35, 517, 1184, 220)
+region_rect = Rect2(0, 0, 1184, 220)
 modulate_color = Color(1.12, 1.08, 0.94, 1)
 
 [sub_resource type="StyleBoxTexture" id="Board"]
@@ -39,7 +39,7 @@ content_margin_top = 8.0
 content_margin_right = 48.0
 content_margin_bottom = 8.0
 texture = ExtResource("1_board")
-region_rect = Rect2(35, 517, 1184, 220)
+region_rect = Rect2(0, 0, 1184, 220)
 
 [sub_resource type="StyleBoxTexture" id="BoardPressed"]
 content_margin_left = 48.0
@@ -47,7 +47,7 @@ content_margin_top = 8.0
 content_margin_right = 48.0
 content_margin_bottom = 8.0
 texture = ExtResource("1_board")
-region_rect = Rect2(35, 517, 1184, 220)
+region_rect = Rect2(0, 0, 1184, 220)
 modulate_color = Color(0.82, 0.75, 0.65, 1)
 
 [sub_resource type="StyleBoxEmpty" id="CheckboxEmpty"]

@@ -68,7 +68,9 @@ func _ready():
 		Global.play_intro = false
 		_start_intro()
 	else:
-		MusicManager.play_group("wave")
+		# Ricomincia: niente scenetta, parte subito la prima ondata con il suo jingle
+		Sfx.play(Sfx.WAVE_START)
+		MusicManager.after_jingle(Sfx.WAVE_START, "wave")
 
 # Scenetta introduttiva: il livello resta fermo finché non arriva gameplay_start (fine scenetta o Salta)
 func _start_intro():

@@ -5,11 +5,11 @@ signal selected(index: int)
 @export var labels: Array[String] = []
 @export_file("*.json") var motion_path := "res://Files/menu_motion.json"
 
-const BOARD := preload("res://Assets/UI/menu_animated_board.png")
+const BOARD := preload("res://Assets/UI/menu_board_wood.png")
 const KNOT := preload("res://Assets/UI/menu_rope_knot.png")
 const WOOD_THEME := preload("res://Assets/UI/menu_wood_theme.tres")
 const ENGRAVED_BUTTON := preload("res://Scripts/menu_engraved_button.gd")
-const BOARD_REGION := Rect2(35, 517, 1184, 220)
+const BOARD_REGION := Rect2(0, 0, 1184, 220)
 const REFERENCE_BOARD_WIDTH := 406.0
 const MENU_BOARD_WIDTH := 520.0
 const VERTICAL_SCALE := 458.0 / REFERENCE_BOARD_WIDTH

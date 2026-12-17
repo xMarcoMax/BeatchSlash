@@ -2,6 +2,15 @@ extends Control
 
 signal back_requested
 
+const HANGING_BOARDS = preload("res://Scripts/menu_hanging_boards.gd")
+
+# Pagina per il menu di pausa: stesse voci, ma tavole e corde ferme come nel resto della pausa (senza il movimento del menù
+# principale). Lo script della scatola va cambiato prima che la scena entri nell'albero, così quello animato non parte mai.
+static func create_static() -> Control:
+	var page: Control = load("res://Scenes/options.tscn").instantiate()
+	page.get_node("VBoxContainer").set_script(HANGING_BOARDS)
+	return page
+
 @onready var main_volume = $VBoxContainer/VolumeOptions/HSlider
 @onready var language_select: OptionButton = $VBoxContainer/LanguageOptions/LanguageSelect
 

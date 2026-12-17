@@ -26,6 +26,8 @@ const FOLLOW_RAMP := 1.0       # secondi per arrivare alla velocità piena
 const FOLLOW_ZOOM_SPEED := 0.15
 const FOLLOW_RIGHT_LIMIT := 1250.0
 const MAP_RECT := Rect2(-1576, -1057, 3968, 2688)
+# Bordo sinistro massimo della telecamera nella scenetta (poco a sinistra del bordo sinistro dell'inquadratura di gioco)
+const CAMERA_LEFT_LIMIT := -1070.0
 const ZONE_A_CENTER := Vector2(-440, 600)
 const ZONE_B_CENTER := Vector2(1470, 580)
 const BOY_LIE_POS := Vector2(-300, 665)
@@ -521,6 +523,12 @@ func _finish(_skipped: bool) -> void:
 		gameplay_start.emit()
 	finished.emit()
 
+# Esc ha la stessa funzione del pulsante Salta
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("esc") and not _skipping and not _finished:
+		get_viewport().set_input_as_handled()
+		_on_skip_pressed()
+
 func _on_skip_pressed() -> void:
 	if _skipping or _finished:
 		return
@@ -712,6 +720,7 @@ func _set_camera(pos: Vector2, zoom: float) -> void:
 	var view_size := get_viewport().get_visible_rect().size
 	var half := view_size / (2.0 * zoom)
 	var min_pos := MAP_RECT.position + half
+	min_pos.x = maxf(min_pos.x, CAMERA_LEFT_LIMIT + half.x)
 	var max_pos := MAP_RECT.end - half
 	camera.global_position = pos.clamp(min_pos, max_pos)
 	camera.zoom = Vector2(zoom, zoom)

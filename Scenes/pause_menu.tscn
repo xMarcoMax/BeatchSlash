@@ -28,10 +28,10 @@ theme_type_variation = "TitleLabel"
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -248.5
-offset_top = 54.0
-offset_right = 248.5
-offset_bottom = 179.0
+offset_left = -250.0
+offset_top = 28.0
+offset_right = 250.0
+offset_bottom = 128.0
 grow_horizontal = 2
 text = "menu_pause"
 horizontal_alignment = 1
@@ -44,9 +44,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -250.0
-offset_top = -88.0
+offset_top = -167.0
 offset_right = 250.0
-offset_bottom = 160.0
+offset_bottom = 167.0
 grow_horizontal = 2
 grow_vertical = 2
 texture_repeat = 2
@@ -59,6 +59,13 @@ mouse_default_cursor_shape = 2
 layout_mode = 2
 size_flags_vertical = 3
 text = "menu_resume"
+script = ExtResource("engraved")
+
+[node name="Options" type="Button" parent="VBoxContainer"]
+mouse_default_cursor_shape = 2
+layout_mode = 2
+size_flags_vertical = 3
+text = "menu_options"
 script = ExtResource("engraved")
 
 [node name="Restart" type="Button" parent="VBoxContainer"]
@@ -76,5 +83,6 @@ text = "menu_return"
 script = ExtResource("engraved")
 
 [connection signal="pressed" from="VBoxContainer/Resume" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="VBoxContainer/Options" to="." method="_on_options_pressed"]
 [connection signal="pressed" from="VBoxContainer/Restart" to="." method="_on_restart_pressed"]
 [connection signal="pressed" from="VBoxContainer/BackMenu" to="." method="_on_back_menu_pressed"]

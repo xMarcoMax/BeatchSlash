@@ -58,6 +58,7 @@ func _ready() -> void:
 	SignalManager.wave_purchase_item.connect(_on_wave_end)
 	SignalManager.game_over.connect(_on_game_over)
 	SignalManager.victory.connect(_on_victory)
+	SignalManager.revived.connect(_on_revived)
 
 
 func _process(delta: float) -> void:
@@ -250,7 +251,7 @@ func _wave_started() -> void:
 		"hp_total": 0.0, "alive_peak": 0, "attackers_peak": 0,
 		"spawn_cls": {}, "life_cls": {}, "morale_cls": {}, "loyalty_cls": {}, "whistle_es": 0.0, "whistle_dmg": 0,
 		"frames": 0, "ft_sum": 0.0, "ft_max": 0.0, "ft_alive": 0, "slow": 0, "very_slow": 0, "draws_max": 0, "nodes_max": 0}
-	var mult: float = _level.currency_multiplier
+	var mult: float = _level.currency_multiplier + Perks.coin_bonus()
 	var player = _player()
 	var abilities = _abilities()
 	var gear := ""
@@ -264,6 +265,8 @@ func _wave_started() -> void:
 		for id in abilities._levels:
 			levels[id] = abilities._levels[id]
 		skills = " fatigue=%d/%d recovery=%.1f skills=%s" % [int(abilities.fatigue), int(abilities.max_fatigue), abilities.recovery, _kv(levels)]
+	# Oggetti con effetto fisso (livello per id) e critici messi a segno finora
+	skills += " perks=%s crits=%d" % [_kv(Perks.levels), Perks.crit_count]
 	_log("WAVE_START wave=%d enemies=%d coins=%d pause_spent=%d pause_s=%.1f shop_s=%.1f coin_mult=%.2f per_kill=%d %s guard_morale=%s guard_loyalty=%s armor_morale=%s armor_loyalty=%s%s%s" % [
 		_wave, _level.total_enemies, Global.currency, _pause_spent, _now() - _pause_t0 if _pause_t0 > 0.0 else 0.0, _shop_s, mult,
 		roundi(mult * EnemyClasses.base().coins), _state(), str(b.get("guard_shield")), str(b.get("guard_health")), str(b.get("armor_shield")), str(b.get("armor_health")), gear, skills])
@@ -432,6 +435,11 @@ func _on_victory() -> void:
 	_log("RUN_ABILITY_USES %s" % _kv(_uses))
 	_in_wave = false
 	_ended = true
+
+
+func _on_revived() -> void:
+	if _level != null and not _ended:
+		_log("REVIVE wave=%d %s" % [_wave, _state()])
 
 
 func _on_game_over(last_attacker) -> void:

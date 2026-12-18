@@ -27,6 +27,9 @@ var max_shield
 #Starting maximums: every "raise maximum" purchase adds a fraction of these, not of the current maximum
 var base_max_hp
 var base_max_shield
+#Maximums before the Cuscini a Cuore multiplier (base plus the shop's "raise maximum" items): the pact multiplies this total
+var _raw_max_hp
+var _raw_max_shield
 #Fraction of incoming damage absorbed by temporary "guard" items, one per bar (0.5 = half the damage)
 var guard_shield = 0.0
 var guard_health = 0.0
@@ -45,13 +48,23 @@ var engaged_boss = null
 var look_left = 0.0
 #Game over scene: GameOverSequence moves him and picks his animations
 var scripted = false
+#Defibrillatore da Bagnino: once per game; afterwards he cannot be hurt for a few seconds
+var defibrillator_used := false
+var invulnerable_left := 0.0
+#Crema Solare Rigenerante: seconds since the last attack, and the morality regained but not yet applied (applied once a second)
+var _calm_time := 0.0
+var _regen_pool := 0.0
+var _regen_tick := 0.0
 
 func _ready():
 	max_hp = hp
 	max_shield = shield
 	base_max_hp = hp
 	base_max_shield = shield
+	_raw_max_hp = hp
+	_raw_max_shield = shield
 	SignalManager.item_target_purchased.connect(_apply_bonus)
+	SignalManager.perk_acquired.connect(_on_perk)
 	SignalManager.item_expired.connect(_on_item_expired)
 	SignalManager.attack_target.connect(_on_enemy_attack)
 	area.body_entered.connect(_on_body_entered)
@@ -70,6 +83,26 @@ func _on_body_exited(body):
 func _process(delta):
 	if not scripted:
 		update_animation(delta)
+	invulnerable_left = maxf(invulnerable_left - delta, 0.0)
+	_regen_shield(delta)
+
+#Crema Solare Rigenerante: after REGEN_DELAY seconds without attacks morality climbs back, a share of the maximum per second
+func _regen_shield(delta):
+	_calm_time += delta
+	var rate := Perks.shield_regen_rate()
+	if rate <= 0.0 or _calm_time < Perks.REGEN_DELAY or shield >= max_shield or Global.game_over_sequence or Global.intro_sequence:
+		_regen_pool = 0.0
+		_regen_tick = 0.0
+		return
+	_regen_pool += max_shield * rate * delta
+	_regen_tick += delta
+	if _regen_tick >= 1.0:
+		var gained := minf(_regen_pool, max_shield - shield)
+		shield += gained
+		show_change(gained, SHIELD_TEXT_COLOR)
+		_regen_pool = 0.0
+		_regen_tick = 0.0
+		SignalManager.update_health_shield.emit(hp, shield)
 
 #Sunbathing when nobody attacks. Under attack: with morality left (any fidelity) an occasional glance at the girl who hit him last;
 #with no morality, admires a girl and shows off his muscles once fidelity is at half or less: exactly every LOOK_REFRESH seconds he turns
@@ -127,15 +160,37 @@ func _nearest_attacker():
 
 #The attack that empties fidelity starts the game over, once, with the girl who made it
 func _on_enemy_attack(damage, attacker):
-	if Global.game_over_sequence or Global.intro_sequence:
+	if Global.game_over_sequence or Global.intro_sequence or invulnerable_left > 0.0:
 		return
+	_calm_time = 0.0
 	last_attacker = attacker
-	if attacker.is_in_group("boss"):
+	# A kiss that lands after its girl is gone arrives with a null attacker
+	if attacker != null and attacker.is_in_group("boss"):
 		engaged_boss = attacker
-	calculate_health_values(damage)
+	var ranged: bool = attacker == null or attacker.enemy_class.attack == "kiss"
+	calculate_health_values(damage * Perks.damage_taken_mult(ranged))
 	if hp <= 0:
+		if Perks.has("defibrillator") and not defibrillator_used:
+			_revive()
+			return
 		Global.game_over_sequence = true
 		SignalManager.game_over.emit(attacker)
+
+#Defibrillatore da Bagnino: fidelity at zero, he comes back with half of both bars and is untouchable for a few seconds
+func _revive():
+	defibrillator_used = true
+	invulnerable_left = Perks.DEFIBRILLATOR_INVULNERABLE
+	var shield_before = shield
+	var hp_before = max(hp, 0)
+	hp = roundi(max_hp * Perks.DEFIBRILLATOR_SHARE)
+	shield = roundi(max_shield * Perks.DEFIBRILLATOR_SHARE)
+	show_change(shield - shield_before, SHIELD_TEXT_COLOR, Vector2(-BOTH_TEXT_SPREAD, 0))
+	show_change(hp - hp_before, HEALTH_TEXT_COLOR, Vector2(BOTH_TEXT_SPREAD, 0))
+	RestoreEffect.show_on(self, false)
+	Sfx.play(Sfx.RESTORE_WAVE)
+	Sfx.play(Sfx.RESTORE_SPARKLE)
+	SignalManager.update_health_shield.emit(hp, shield)
+	SignalManager.revived.emit()
 
 static func damage_taken(damage: float, guard: float, armor: float) -> float:
 	return maxf(0.0, damage * (1.0 - guard) * (1.0 - armor))
@@ -212,10 +267,26 @@ func set_shield(value):
 
 #Raising a maximum also fills the added amount
 func set_max_hp(value):
-	max_hp += value
-	hp += value
-	SignalManager.update_max_health_shield.emit(max_hp, max_shield)
+	_raw_max_hp += value
+	_refresh_max()
 func set_max_shield(value):
-	max_shield += value
-	shield += value
+	_raw_max_shield += value
+	_refresh_max()
+
+#Maximums = raw total times the Cuscini a Cuore multiplier; whatever the maximums gain also fills the bars
+func _refresh_max():
+	var new_hp := roundi(_raw_max_hp * Perks.bars_max_mult())
+	var new_shield := roundi(_raw_max_shield * Perks.bars_max_mult())
+	hp += new_hp - max_hp
+	shield += new_shield - max_shield
+	max_hp = new_hp
+	max_shield = new_shield
 	SignalManager.update_max_health_shield.emit(max_hp, max_shield)
+
+func _on_perk(id: String, _level: int):
+	if id == "heart_cushions":
+		_refresh_max()
+
+#Lettera d'Amore: fidelity back by a share of its maximum
+func restore_loyalty(fraction: float):
+	_apply_bonus({"category": "Target", "effect": "restore", "sub_category": "Health", "bonus": fraction})

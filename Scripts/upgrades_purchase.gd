@@ -6,7 +6,7 @@ class_name UpgradesPurchase
 const ROW_ORDER := {
 	"Player": ["Throw", "Melee", "Active", "Fatigue"],
 	"Target": ["Shield", "Health"],
-	"Bonus": ["Bonus"],
+	"Bonus": ["Bonus", "Pact"],
 	"Reward": ["Rewards"],
 }
 
@@ -19,6 +19,7 @@ const ROW_LABELS := {
 	"Shield": "shop_morale",
 	"Health": "shop_loyalty",
 	"Bonus": "Bonus",
+	"Pact": "shop_row_pacts",
 }
 
 # Icona a inizio riga, per tab e chiave di riga ("<categoria>/<chiave>"). Le righe senza icona propria usano il segnaposto.
@@ -31,6 +32,7 @@ const ROW_ICONS := {
 	"Player/Fatigue": "res://Assets/Icons/fatigue.png",
 	"Reward/Rewards": "res://Assets/Icons/row_rewards.png",
 	"Bonus/Bonus": "res://Assets/Icons/row_bonus.png",
+	"Bonus/Pact": "res://Assets/Icons/row_pacts.png",
 }
 const PLACEHOLDER_ROW_ICON := "res://Assets/icon.svg"
 const ROW_ICON_SIZE := 52
@@ -89,7 +91,8 @@ func populate_tab(type: String):
 		if type == "Reward":
 			key = REWARD_ROW
 		elif type == "Bonus":
-			key = "Bonus"
+			# I patti (sub_category Pact) hanno la loro riga; ogni altro bonus sta in quella dei Bonus
+			key = "Pact" if key == "Pact" else "Bonus"
 		if not groups.has(key):
 			groups[key] = []
 		groups[key].append(item)
@@ -276,6 +279,9 @@ func _purchase_item(item: Item):
 	data["bonus"] = item.effective_bonus()
 	if data["effect"] == "ability":
 		data["ability_level"] = item.purchases
+	elif data["effect"] == "perk":
+		data["item_level"] = item.purchases
+		Perks.set_level(data["id"], item.purchases)
 	item.waves_left = data["duration"]
 	# Il cambio di valuta aggiorna tutte le schede, compreso il contatore di questa
 	Global.currency -= cost
@@ -288,6 +294,8 @@ func _purchase_item(item: Item):
 			SignalManager.item_target_purchased.emit(data)
 		"Bonus":
 			SignalManager.item_bonus_purchased.emit(data)
+	if data["effect"] == "perk":
+		SignalManager.perk_acquired.emit(data["id"], item.purchases)
 	# Comprare un oggetto può far comparire i bonus che lo richiedono
 	_refresh_items()
 	_update_visibility()

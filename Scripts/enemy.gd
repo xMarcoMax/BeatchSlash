@@ -90,6 +90,8 @@ var scripted = false
 var enemy_class: Dictionary
 #A boss is alive: this enemy gets the aura bonuses of her class (EnemyClasses aura_*); a ring on the sand shows it
 var aura_on := false
+#Seconds left of the Sabbia Appiccicosa slow-down
+var slow_left := 0.0
 #Hearts of the current burst not thrown yet: indexes into enemy_class.attack_frames
 var burst_pending: Array = []
 #Her fall still has to throw the last kiss (EnemyClasses dead_kiss_frame)
@@ -403,6 +405,7 @@ func _physics_process(delta):
 			update_animation(delta)
 		return
 	stun_left = maxf(stun_left - delta, 0.0)
+	slow_left = maxf(slow_left - delta, 0.0)
 	if frozen:
 		velocity = Vector2.ZERO
 		knockback = knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
@@ -423,9 +426,15 @@ func _physics_process(delta):
 	blocked_normal = get_slide_collision(0).get_normal() if get_slide_collision_count() > 0 else Vector2.ZERO
 	update_animation(delta)
 
-#Walking speed with the conchs slow-down and the boss aura
+#Walking speed with the boss aura, the pacts (Lingotto d'Oro) and the Sabbia Appiccicosa slow-down
 func _walk_speed() -> float:
-	return speed * (enemy_class.aura_speed if aura_on else 1.0)
+	var sticky := 1.0 - Perks.STICKY_SLOW if slow_left > 0.0 else 1.0
+	return speed * (enemy_class.aura_speed if aura_on else 1.0) * Perks.enemy_speed_mult() * sticky
+
+#Sabbia Appiccicosa: a ball that hits slows her for a few seconds (never a boss)
+func apply_sticky_slow():
+	if not is_boss():
+		slow_left = Perks.STICKY_TIME
 
 func is_boss() -> bool:
 	return enemy_class.boss > 0
@@ -636,7 +645,7 @@ func set_spawn_values(target_body, hp_value, damage_value, class_data := {}, wav
 		add_to_group("boss")
 	hp = roundi(hp_value * enemy_class.health_mult)
 	# snapped: 5 * 0.8 must give 4, not 5 through a float error
-	damage = ceili(snappedf(damage_value * enemy_class.damage_mult, 0.001))
+	damage = ceili(snappedf(damage_value * enemy_class.damage_mult * Perks.enemy_damage_mult(), 0.001))
 	progress_bar.max_value = hp
 	shield = roundi(hp * enemy_class.shield_mult)
 	if shield > 0:
@@ -678,13 +687,32 @@ static func _placeholder_frames_from(source: SpriteFrames) -> SpriteFrames:
 func take_damage(amount, from_direction = Vector2.ZERO, push := 1.0, source := ""):
 	if hp <= 0 or Global.intro_sequence:
 		return
+	# Cornetto Portafortuna: il critico raddoppia il colpo; su chi ha ancora lo scudo (la boss) il colpo va allo scudo come sempre e in più
+	# la salute perde una quota a caso del danno (tra CRIT_MIN_SHARE e il tetto del livello), ignorando lo scudo
+	var crit := Perks.roll_crit(source)
+	var crit_extra := 0
+	if crit:
+		Perks.crit_count += 1
+		if shield > 0:
+			crit_extra = maxi(1, roundi(amount * Perks.crit_health_share()))
+		else:
+			amount *= 2
 	var absorbed := mini(int(amount), shield)
 	shield -= absorbed
-	hp -= amount - absorbed
-	SignalManager.enemy_damaged.emit(self, amount, source)
-	Sfx.play(Sfx.ENEMY_DEFEAT if hp <= 0 else Sfx.ENEMY_HIT)
+	hp -= amount - absorbed + crit_extra
+	SignalManager.enemy_damaged.emit(self, amount + crit_extra, source)
+	# Il critico ha il suo suono al posto di quello del colpo normale (se è anche il colpo che la sconfigge suona pure la caduta)
+	if crit:
+		Sfx.play(Sfx.CRIT_HIT)
+	if hp <= 0:
+		Sfx.play(Sfx.ENEMY_DEFEAT)
+	elif not crit:
+		Sfx.play(Sfx.ENEMY_HIT)
 	if not Settings.hide_damage_numbers:
-		FloatingText.spawn(get_parent(), position + FloatingText.HEAD_OFFSET, "-%d" % amount, SHIELD_TEXT_COLOR if absorbed > 0 else DAMAGE_TEXT_COLOR)
+		if crit:
+			FloatingText.spawn_crit(get_parent(), position + FloatingText.HEAD_OFFSET, "-%d" % (amount + crit_extra))
+		else:
+			FloatingText.spawn(get_parent(), position + FloatingText.HEAD_OFFSET, "-%d" % amount, SHIELD_TEXT_COLOR if absorbed > 0 else DAMAGE_TEXT_COLOR)
 	flash_left = HIT_FLASH_TIME
 	knockback = Vector2.ZERO if is_attacking else from_direction.normalized() * HIT_KNOCKBACK * enemy_class.knockback_mult * push
 	if hp <= 0:

@@ -229,7 +229,11 @@ func _heart_smoke() -> void:
 
 func _physics_process(delta: float) -> void:
 	for body in _walks.keys():
-		_step_walk(body, delta)
+		# A body freed during the scene (the winner, if something removes her) just ends its walk instead of breaking the loop
+		if is_instance_valid(body):
+			_step_walk(body, delta)
+		else:
+			_walks.erase(body)
 	if _player_watches_boy and not _walks.has(player):
 		_face(player, boy.global_position - player.global_position)
 

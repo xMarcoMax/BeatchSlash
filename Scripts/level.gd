@@ -53,6 +53,7 @@ var player_home: Vector2
 func _ready():
 	Global.game_over_sequence = false
 	Global.intro_sequence = false
+	Perks.reset()
 	player_home = player.global_position
 	player.play_area = _play_area()
 	wave_wait = next_wave_timer.wait_time
@@ -150,6 +151,8 @@ func check_all_eliminated():
 			MusicManager.fade_out()
 			_win()
 			return
+		if Perks.has("love_letter"):
+			target.restore_loyalty(Perks.LOVE_LETTER_SHARE)
 		MusicManager.after_jingle(Sfx.WAVE_COMPLETE, "pause")
 		next_wave.visible = true
 		next_wave_timer.start(wave_wait)
@@ -315,7 +318,7 @@ func _on_defeated(defeated_enemy):
 	defeated_level += 1
 	remain -= 1
 	points = points + (point_multiplier * base_enemy_points)
-	var earned = roundi(currency_multiplier * defeated_enemy.enemy_class.coins)
+	var earned = roundi((currency_multiplier + Perks.coin_bonus()) * defeated_enemy.enemy_class.coins)
 	Global.currency += earned
 	wave_currency += earned
 	if defeated_enemy.enemy_class.boss > 0:
@@ -374,6 +377,7 @@ func set_next_wave():
 	wave += 1
 	hud.set_wave(wave)
 	total_enemies = Formulas.calculate("enemies", wave, base_enemy_number)
+	total_enemies += Perks.extra_enemies(total_enemies)
 	remain = total_enemies
 	hud.set_remain(remain)
 	spawn_number = total_enemies

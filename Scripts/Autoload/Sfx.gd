@@ -5,6 +5,8 @@ extends Node
 
 const ENEMY_HIT = preload("res://Assets/Sfx/enemy_hit_randomizer.tres")
 const ENEMY_DEFEAT = preload("res://Assets/Sfx/enemy_defeat.wav")
+# Colpo critico: il tonfo dell'impatto (più grave), lo schiocco del Telo e il tintinnio del Frullato, mixati; sostituisce ENEMY_HIT
+const CRIT_HIT = preload("res://Assets/Sfx/crit_hit.wav")
 const WAVE_COMPLETE = preload("res://Assets/Sfx/wave_complete.wav")
 const WAVE_START = preload("res://Assets/Sfx/wave_start.wav")
 const WAVE_START_BOSS = preload("res://Assets/Sfx/wave_start_boss.wav")
@@ -37,7 +39,8 @@ var _last_played := {}
 const JINGLE_DUCK_DB = -12.0
 var _duck_until_ms := 0
 
-func play(stream: AudioStream) -> void:
+# `pitch` e `volume_db` permettono una variante dello stesso suono (es. il colpo critico)
+func play(stream: AudioStream, pitch := 1.0, volume_db := 0.0) -> void:
 	var now := Time.get_ticks_msec()
 	if now - _last_played.get(stream, -MIN_REPEAT_MS) < MIN_REPEAT_MS:
 		return
@@ -45,8 +48,10 @@ func play(stream: AudioStream) -> void:
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.bus = &"SFX"
+	player.pitch_scale = pitch
+	player.volume_db = volume_db
 	if now < _duck_until_ms:
-		player.volume_db = JINGLE_DUCK_DB
+		player.volume_db += JINGLE_DUCK_DB
 	player.finished.connect(player.queue_free)
 	add_child(player)
 	player.play()

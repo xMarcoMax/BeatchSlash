@@ -25,6 +25,8 @@ const PREVIEW_SIDE_SOLID := 0.93
 
 var fatigue := BASE_MAX_FATIGUE
 var max_fatigue := BASE_MAX_FATIGUE
+# Maximum without the Pettorale da Maratona multiplier: the shop items add to it, the pact multiplies the total
+var _raw_max_fatigue := BASE_MAX_FATIGUE
 var recovery := BASE_RECOVERY
 var definitions: Dictionary = {}
 var _levels := {}
@@ -37,7 +39,8 @@ var throw_blocked := false
 var _pending := {}
 var _recovery_pause := 0.0
 var _restore_paid_wait := 0.0
-var _whistle_used_wave := -1
+# Wave whose whistle gate is open: from the moment WHISTLE_FIRST_MIN_ENEMIES enemies were seen at once, the whistle works for the rest of that wave
+var _whistle_open_wave := -1
 var _towel_left := 0.0
 var _towel_radius := 0.0
 var _towel_damage := 0
@@ -47,6 +50,8 @@ func _ready():
 	process_physics_priority = -10
 	Global.whistle_left = 0.0
 	SignalManager.item_player_purchased.connect(_on_purchase)
+	SignalManager.perk_acquired.connect(_on_perk)
+	SignalManager.defeated.connect(_on_enemy_defeated)
 
 func _exit_tree():
 	Global.whistle_left = 0.0
@@ -73,6 +78,8 @@ func _physics_process(delta: float):
 		_cooldowns[id] = maxf(_cooldowns[id] - delta, 0.0)
 	_restore_paid_wait = maxf(_restore_paid_wait - delta, 0.0)
 	Global.whistle_left = maxf(Global.whistle_left - delta, 0.0)
+	if is_owned("whistle"):
+		_first_whistle_needs_enemies()
 	if _towel_left > 0.0:
 		_towel_left -= delta
 		_hit_towel()
@@ -113,7 +120,7 @@ func fatigue_cost(id: String, level: int = 0) -> int:
 	return AbilityCatalog.fatigue_cost(definitions[id], level if level > 0 else level_of(id))
 
 func cooldown_duration(id: String) -> float:
-	return float(definitions[id]["cooldown"]) + maxi(level_of(id) - 1, 0)
+	return (float(definitions[id]["cooldown"]) + maxi(level_of(id) - 1, 0)) * Perks.cooldown_mult()
 
 func restore_price() -> int:
 	var level := level_of("restore")
@@ -136,9 +143,12 @@ func _restore_useful() -> bool:
 
 func _first_whistle_needs_enemies() -> bool:
 	var level = get_parent().get_parent()
-	if not wave_active() or _whistle_used_wave == level.wave:
+	if not wave_active() or _whistle_open_wave == level.wave:
 		return false
-	return not _enough_visible_enemies(get_tree().get_nodes_in_group("enemy"))
+	if _enough_visible_enemies(get_tree().get_nodes_in_group("enemy")):
+		_whistle_open_wave = level.wave
+		return false
+	return true
 
 static func _enough_visible_enemies(enemies: Array) -> bool:
 	var visible_count := 0
@@ -280,7 +290,6 @@ func apply_pending():
 			get_parent().launch_sand_burst(rank["damage_percent"], rank["projectile_count"], aim)
 			Sfx.play(Sfx.SAND_BUCKET_TOSS)
 		"whistle":
-			_whistle_used_wave = get_parent().get_parent().wave
 			Global.whistle_left = rank["duration"]
 			Sfx.play(Sfx.WHISTLE_BLOW)
 		"restore":
@@ -342,6 +351,20 @@ func _on_purchase(data: Dictionary):
 			if definitions.has(id):
 				_levels[id] = data["ability_level"]
 		"fatigue_max":
-			max_fatigue += roundi(BASE_MAX_FATIGUE * data["bonus"])
+			_raw_max_fatigue += roundi(BASE_MAX_FATIGUE * data["bonus"])
+			_refresh_max_fatigue()
 		"fatigue_recovery":
 			recovery += BASE_RECOVERY * data["bonus"]
+
+func _refresh_max_fatigue():
+	max_fatigue = roundi(_raw_max_fatigue * Perks.fatigue_max_mult())
+
+func _on_perk(id: String, _level: int):
+	if id == "marathon_bib":
+		_refresh_max_fatigue()
+
+# Spuntino da Campione: ogni nemica sconfitta restituisce una quota della Fatica massima
+func _on_enemy_defeated(_enemy):
+	var share := Perks.snack_share()
+	if share > 0.0:
+		restore_fatigue(share)

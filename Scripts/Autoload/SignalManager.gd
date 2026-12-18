@@ -17,6 +17,8 @@ signal ability_used(id, level, fatigue_left)
 signal item_target_purchased(data)
 signal item_player_purchased(data)
 signal item_bonus_purchased(data)
+#Un oggetto con effetto fisso (Perks) è stato acquistato: `level` è il livello raggiunto
+signal perk_acquired(id, level)
 #Un oggetto temporaneo ha finito le sue ondate: chi ne applicava l'effetto lo toglie
 signal item_expired(data)
 
@@ -29,5 +31,7 @@ signal wave_purchase_item(wave)
 
 #Fedeltà a zero: `last_attacker` è la nemica che ha dato l'ultimo colpo (emesso una sola volta)
 signal game_over(last_attacker)
+#Il Defibrillatore da Bagnino ha rianimato il ragazzo a fedeltà zero (una volta per partita)
+signal revived
 signal victory   # last wave cleared
 signal game_started

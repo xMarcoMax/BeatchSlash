@@ -147,6 +147,8 @@ func refresh(currency: int):
 		var level := mini(purchases + 1, max_count)
 		var ability: Dictionary = data["ability"]
 		item_description.text = "L.%d - %s" % [level, AbilityCatalog.describe(ability, level)]
+	elif data.get("effect", "") == "perk":
+		item_description.text = _perk_description(max_count)
 	else:
 		var description: String = tr(data["description"])
 		item_description.text = description % roundi(effective_bonus() * 100.0) if data.get("early_bonus", 0.0) > 0.0 else description
@@ -166,6 +168,18 @@ func refresh(currency: int):
 		item_image.material = null
 	# Solo sul pulsante: sulla scheda intera il motivo del blocco compariva appena il mouse ci passava sopra
 	buy_button.tooltip_text = block_text(currency)
+
+# Descrizione di un oggetto con effetto fisso (Perks): i segnaposto %s si riempiono con i valori v1, v2 del livello che si compra
+func _perk_description(max_count: int) -> String:
+	var description: String = tr(data["description"])
+	var placeholders := description.count("%s")
+	if placeholders > 0:
+		var level := mini(purchases + 1, maxi(Perks.table_levels(data["id"]), 1))
+		var values := []
+		for column in placeholders:
+			values.append(Perks.format(Perks.value(data["id"], column + 1, level)))
+		description = description % values
+	return description + (" (%d/%d)" % [purchases, max_count] if max_count > 0 else "")
 
 func get_data() -> Dictionary:
 	return data

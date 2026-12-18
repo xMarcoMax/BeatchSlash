@@ -1,4 +1,4 @@
-﻿id;name;description;bonus;order;category;sub_category;image;price;max_purchases;effect;duration;min_wave;every;cooldown;per_waves;group;early_bonus;full_from_wave;requires;replaces
+id;name;description;bonus;order;category;sub_category;image;price;max_purchases;effect;duration;min_wave;every;cooldown;per_waves;group;early_bonus;full_from_wave;requires;replaces
 medium_shield;item_lemon_slush;item_restore_morality_50;0.5;1;Target;Shield;lemon_granita.png;75;0;restore;0;0;0;0;0;;;;;
 little_shield;item_tonic_water;item_restore_morality_25;0.25;0;Target;Shield;tonic_water.png;45;0;restore;0;0;0;0;0;;;;;
 max_shield;item_sunscreen;item_max_morality_25;0.25;3;Target;Shield;sunscreen.png;300;4;max;0;5;0;0;0;;;;;
@@ -29,4 +29,19 @@ fatigue_max;item_workout;item_stamina_max_25;0.25;0;Player;Fatigue;energy_bar.pn
 fatigue_recovery;item_breathing;item_stamina_recovery_50;0.5;1;Player;Fatigue;smash_course.png;200;3;fatigue_recovery;0;10;0;0;0;;;;towel|sand_burst|whistle|restore;
 coin_reward;item_tips;item_coins_5;0.05;4;Bonus;Coins;tip_jar.png;0;0;coin_bonus;0;5;0;0;5;reward;;;;
 continuous_melee;item_wristband;item_auto_paddle;1;3;Player;Melee;tireless_wristband.png;250;1;continuous_melee;0;10;0;0;0;;;;melee_unlock;
+crit_charm;item_crit_charm;item_crit_charm_desc;0;3;Player;Throw;crit_charm.png;250;4;perk;0;15;0;0;0;;;;;
+aim_glasses;item_aim_glasses;item_aim_glasses_desc;0;4;Player;Throw;aim_glasses.png;200;3;perk;0;10;0;0;0;;;;;
+sticky_sand;item_sticky_sand;item_sticky_sand_desc;0;5;Player;Throw;sticky_sand.png;200;1;perk;0;12;0;0;0;;;;;
+sand_shrapnel;item_sand_shrapnel;item_sand_shrapnel_desc;0;6;Player;Throw;sand_shrapnel.png;300;3;perk;0;18;0;0;0;;;;;
+ice_bottle;item_ice_bottle;item_ice_bottle_desc;0;2;Player;Fatigue;ice_bottle.png;250;3;perk;0;12;0;0;0;;;;towel|sand_burst|whistle|restore;
+champion_snack;item_champion_snack;item_champion_snack_desc;0;3;Player;Fatigue;champion_snack.png;200;3;perk;0;14;0;0;0;;;;towel|sand_burst|whistle|restore;
+sun_cream_regen;item_sun_cream_regen;item_sun_cream_regen_desc;0;6;Target;Shield;sun_cream_regen.png;300;3;perk;0;14;0;0;0;;;;;
+earplugs;item_earplugs;item_earplugs_desc;0;7;Target;Shield;earplugs.png;200;3;perk;0;12;0;0;0;;;;;
+life_ring;item_life_ring;item_life_ring_desc;0;6;Target;Health;life_ring.png;200;3;perk;0;10;0;0;0;;;;;
+love_letter;item_love_letter;item_love_letter_desc;0;7;Target;Health;love_letter.png;250;1;perk;0;16;0;0;0;;;;;
+defibrillator;item_defibrillator;item_defibrillator_desc;0;8;Target;Health;defibrillator.png;1000;1;perk;0;20;0;0;0;;;;;
+gold_bar;item_gold_bar;item_gold_bar_desc;0;0;Bonus;Pact;gold_bar.png;350;1;perk;0;10;0;0;0;;;;;
+megaphone;item_megaphone;item_megaphone_desc;0;1;Bonus;Pact;megaphone.png;350;1;perk;0;12;0;0;0;;;;;
+heart_cushions;item_heart_cushions;item_heart_cushions_desc;0;2;Bonus;Pact;heart_cushions.png;350;1;perk;0;14;0;0;0;;;;;
+marathon_bib;item_marathon_bib;item_marathon_bib_desc;0;3;Bonus;Pact;marathon_bib.png;350;1;perk;0;16;0;0;0;;;;;
 ;;;;;;;;;;;;;;;;;;;;

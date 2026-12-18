@@ -10,6 +10,11 @@ var is_impacting := false
 var is_landing := false
 var _burst_damage_percent := 0
 var _burst_distance_left := 0.0
+# Occhiali da Mira: la palla (non quelle della Secchiata) curva un poco verso la nemica più vicina davanti a lei
+const AIM_RADIUS := 650.0
+const AIM_TURN_RATE := 2.2
+const AIM_CONE := deg_to_rad(55.0)
+var _homing := false
 
 @onready var animations: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -23,6 +28,7 @@ func configure_burst(damage_percent: int, speed_factor: float, range_factor: flo
 
 func _ready():
 	animations.play(&"flight")
+	_homing = _burst_damage_percent == 0 and randf() < Perks.aim_chance()
 	# The launch transform is assigned after add_child(): read the direction once it is set.
 	_face_upright.call_deferred()
 
@@ -46,6 +52,8 @@ func _physics_process(delta):
 		if _burst_damage_percent > 0:
 			return
 		speed = maxf(speed - LAND_DECEL * delta, 0.0)
+	if _homing and not is_landing:
+		_steer_towards_enemy(delta)
 	var travel = speed * delta
 	if _burst_damage_percent > 0:
 		travel = minf(travel, _burst_distance_left)
@@ -71,6 +79,27 @@ func _on_body_entered(body):
 			hit_damage = body.percent_damage(_burst_damage_percent)
 		if hit_damage > 0:
 			body.take_damage(hit_damage, transform.x, push_strength, "burst" if _burst_damage_percent > 0 else "ball")
+			if Perks.has("sticky_sand"):
+				body.apply_sticky_slow()
+			# Sabbia Scoppiettante: solo le palle normali, con la probabilità del livello
+			if _burst_damage_percent == 0 and Perks.has("sand_shrapnel") and randf() < Perks.shrapnel_chance():
+				var fragment_damage := maxi(1, roundi(hit_damage * Perks.shrapnel_damage_share()))
+				SandShrapnel.burst(get_parent(), global_position, fragment_damage, body)
+
+# Sterza di poco verso la nemica viva più vicina nel cono davanti alla palla (non è un inseguimento: la rotazione al secondo è limitata)
+func _steer_towards_enemy(delta: float):
+	var best: Node2D = null
+	var best_distance := AIM_RADIUS
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if enemy.hp <= 0 or not enemy.is_sprite_on_screen():
+			continue
+		var to_enemy: Vector2 = enemy.global_position - global_position
+		if absf(transform.x.angle_to(to_enemy)) <= AIM_CONE and to_enemy.length() < best_distance:
+			best = enemy
+			best_distance = to_enemy.length()
+	if best != null:
+		var difference := global_transform.x.angle_to(best.global_position - global_position)
+		global_rotation += clampf(difference, -AIM_TURN_RATE * delta, AIM_TURN_RATE * delta)
 
 # Lock the hit before damage/death signals can trigger another contact.
 func _impact():
